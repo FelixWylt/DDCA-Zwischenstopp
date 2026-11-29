@@ -321,4 +321,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-29 | da-v252: short story origin names (Who the stories were made for) + XPW/XU/Q/strips, note | 3–4 min (incl. ~2 min waiting) | 3–4 min incl. ~2.5 min waiting (12:34 → code 12:34:55, check read 12:37:51) |
 | 2026-11-29 | Plan: story series descriptions, sort arrows, Topolibri count, How complete (backup checked) | 2–3 min | 1–2 min (12:46 → 12:47:51) |
 | 2026-11-29 | Check: Duckipedia story series pages reachable (WebFetch DoubleDuck: yes) | 1–2 min | 1–2 min (12:54 → 12:55:21) |
+| 2026-11-29 | Answer: how useful the How complete changes are | under 1 min | 0–1 min (12:58 → 12:58:39) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
