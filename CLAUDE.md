@@ -71,6 +71,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (DKV hardcover 1994, Ex Libris doesn't carry it) 70/vol (ZVAB 2026-11-27: used sets 144–150 €, one like new 399 €). 2026-11-27 17:00: Ex Libris pages: Jonathan Strange HC 38.80, And Then There Were
   None 14.60 → latest file wishlist-book-values-2026-11-27d.json (63 books, updatedAt = backup + 4 s) replaces the earlier ones. Dark Lord: Amazon paperbacks
   (Bongosian Press), 8 CHF each with free shipping (the user's price, 2026-11-27).
+- **da-v252 published 2026-11-29 12:35 (check run stats-stories: no errors, shot OK):** Stats › Stories › "Who the stories were made for": short names (labels
+  cut at ~25 letters), all Y/Z codes = Newspaper strips, XPW(C) / XU(C) = Film & TV comics · Italy / USA, Qit/Qdk/Qse = Unidentified · country; details in the note.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

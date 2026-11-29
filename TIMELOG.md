@@ -318,5 +318,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-27 | Lookup: "Other (XPW)" vs "Other (XU)" in Stats › Stories (read-only copy) | under 1 min | 1–2 min (21:59 → 22:00:34) |
 | 2026-11-29 | Plan: clearer names for "Other (…)" in Stories › Who the stories were made for (backup counted) | 1–2 min | 0–1 min (12:28 → 12:29:02) |
 | 2026-11-29 | Lookup: space for the bar labels in Stats cards (11rem, one line, cut with …) | under 1 min | 0–1 min (12:32 → 12:32:14) |
-| 2026-11-29 | da-v252: short story origin names (Who the stories were made for) + XPW/XU/Q/strips, note | 3–4 min (incl. ~2 min waiting) | code 12:34:55 (from 12:34) |
+| 2026-11-29 | da-v252: short story origin names (Who the stories were made for) + XPW/XU/Q/strips, note | 3–4 min (incl. ~2 min waiting) | 3–4 min incl. ~2.5 min waiting (12:34 → code 12:34:55, check read 12:37:51) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
