@@ -816,6 +816,7 @@ async function boot() {
     S.priceBatchDone = await getConfig("priceBatchDone") || [];
     S.lastRuns = await getConfig("lastRuns") || {};
     S.storyKinds = await getConfig("storyKinds") || {};   // kind of each story series (da-v237)
+    S.sserDk = await getConfig("storySeriesDk") || {};   // story series intros found on Duckipedia (da-v253)
     S.todoHidden = await getConfig("todoHidden") || [];   // Stats › To do lines hidden with "Not now" (da-v237)
     // once: genres filled in by the book databases before October 2026 were lists or catalogue codes; keep one clean genre
     // (run again in version 51: genres from different databases now share one English name)
@@ -1342,7 +1343,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 252;
+const APP_BUILD = 253;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;
@@ -1407,6 +1408,21 @@ function setSlimIndex(list) {
   S.slimCat = { byCode, byName };
 }
 const catEntryByFile = file => (S.catalogue && Object.values(S.catalogue.series || {}).find(x => x.file === file)) || (S.slimCat && Object.values(S.slimCat.byCode).find(x => x.file === file)) || null;
+// numbered series whose INDUCKS list has big jumps (Topolibri: 3629, 3642 … numbered after the Topolino issue they came with, da-v253):
+// count and show only the listed numbers, plus numbers of your own comics above the list's last one. null = an ordinary run.
+// { loading: entry } while the catalogue file isn't loaded yet.
+function sparseRun(se, mine) {
+  if (!se || se.numbering === "year") return null;
+  const e = catEntry(se); if (!e || !+e.issues) return null;
+  const first = Math.max(1, +se.first || 1), latest = +se.latest || 0;
+  if (!latest || +e.issues * 1.5 + 3 >= latest - first + 1) return null;
+  const f = S.catCache[e.file]; if (!f) return { loading: e };
+  const nums = new Set(Object.keys(f.issues || {}).filter(k => /^\d+$/.test(k)).map(Number).filter(n => n >= first && n <= latest));
+  if (!nums.size) return null;
+  const top = Math.max(...nums);
+  (mine || []).forEach(c => { const l = c.issueLabel || ""; if (/^\d+$/.test(l) && +l > top && +l <= latest) nums.add(+l); });
+  return { nums: [...nums].sort((a, b) => a - b), set: nums };
+}
 function gridCat(se) { const e = catEntry(se); return (e && S.catCache[e.file]) || ownIssueCat(se); }
 function catEntry(se) {
   const all = S.catalogue && S.catalogue.series; if (!se || !all) return null;

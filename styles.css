@@ -617,6 +617,8 @@ body.kb .savebar { position: static; border-top: 0; }
 .banner.hadst ul { margin: 6px 0 0; padding-left: 18px; }
 .banner.hadst li { margin: 2px 0; }
 .personcard summary { cursor: pointer; }
+.sserdesc { line-height: 1.45; }
+.folder .sserline { white-space: normal; color: inherit; opacity: .85; }
 .vhist { width: 100%; height: auto; font-size: 10px; fill: var(--muted); }
 .vhist .grid { stroke: var(--line, #e3e6ee); stroke-width: 1; }
 .vhist path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
@@ -688,9 +690,10 @@ button.card.highlight { display: grid; gap: 2px; text-align: left; width: 100%; 
 .yax span { position: absolute; right: 0; transform: translateY(-50%); font-size: 0.68rem; line-height: 1; color: var(--muted); font-family: var(--f-mono); white-space: nowrap; }
 .vhist rect.gbar { fill: var(--accent); opacity: 0.22; }
 .key.gbar { background: var(--accent); opacity: 0.35; }
-.sortdir { min-width: 2em; padding: 2px 6px; font-size: 0.85rem; line-height: 1.2; vertical-align: middle; }
-.cardhead h3 .sortdir { margin-left: 4px; }
-.sortdir.big { font-size: 1.35rem; min-width: 2.4em; min-height: 40px; padding: 4px 10px; }
+/* sort direction: a framed button with words, so it isn't missed (da-v253) */
+.sortdir { display: inline-flex; align-items: center; gap: 2px; padding: 2px 9px; min-height: 0; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.75rem; font-weight: 600; line-height: 1.4; white-space: nowrap; text-transform: none; letter-spacing: 0; vertical-align: middle; }
+.cardhead h3 .sortdir { margin-left: 6px; }
+.sortdir.big { font-size: 0.88rem; min-height: 40px; padding: 4px 12px; }
 .dkstory .srate { font-size: 0.8rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
 .key.gbar { width: 8px; height: 8px; }
 

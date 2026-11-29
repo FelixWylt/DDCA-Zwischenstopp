@@ -92,7 +92,7 @@ function pickBars(list, cls) {
 // sort direction of a ranked list: ↓ biggest first (the usual), ↑ smallest first; remembered while the app is open
 const isAsc = id => !!(S.statAsc || {})[id];
 const ordered = (id, arr) => id && isAsc(id) ? arr.slice().reverse() : arr;
-const sortBtn = id => `<button type="button" class="ghost tiny sortdir" data-sortdir="${id}" title="Turn the order round" aria-label="${isAsc(id) ? "Smallest first" : "Biggest first"}, tap to turn round">${isAsc(id) ? "↑" : "↓"}</button>`;
+const sortBtn = id => `<button type="button" class="sortdir" data-sortdir="${id}" title="Turn the order round" aria-label="${isAsc(id) ? "Low to high" : "High to low"}, tap to turn round">${isAsc(id) ? "↑ Low to high" : "↓ High to low"}</button>`;
 const tallyOf = (list, f, n, id) => { const m = {}; list.forEach(c => f(c).forEach(x => { if (x) m[x] = (m[x] || 0) + 1; })); return ordered(id, Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de", { numeric: true }))).slice(0, n || 99); };
 // the scale on the left of a bar chart: a round top (1, 2, 2.5, 5 × 10ⁿ), its half and 0, with light guide lines
 const niceMax = m => { if (!(m > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))); return [1, 2, 2.5, 5, 10].map(f => f * p).find(v => v >= m - 1e-9); };
@@ -195,9 +195,12 @@ VIEWS.stats = {
       const ce = catEntry(s), gridN = s.numbering === "year" ? yearGridTotal(s) : null, catN = gridN || (ce && +ce.issues) || 0;
       if (s.numbering === "year" && ce && gridN == null && !S.catCache[ce.file] && !(S.statCat || {})[ce.file]) { S.statCat = Object.assign({}, S.statCat, { [ce.file]: 1 }); loads.push(catalogueFile(ce).catch(() => {})); }
       const zero = zeroSquares(s, ce && S.catCache[ce.file], allBy.get(s.id) || []);
-      const tot = s.numbering === "year" ? (catN || Math.max(0, perYearTotal(s))) : Math.max(0, (+s.latest || 0) - Math.max(1, +s.first || 1) + 1) + (zero.has("run") ? 1 : 0);
+      const sp = sparseRun(s, allBy.get(s.id) || []);   // Topolibri: only the numbers INDUCKS lists
+      if (sp && sp.loading && !S.catCache[ce.file] && !(S.statCat || {})[ce.file]) { S.statCat = Object.assign({}, S.statCat, { [ce.file]: 1 }); loads.push(catalogueFile(ce).catch(() => {})); }
+      const tot = s.numbering === "year" ? (catN || Math.max(0, perYearTotal(s))) : sp ? (sp.nums ? sp.nums.length : +sp.loading.issues) : Math.max(0, (+s.latest || 0) - Math.max(1, +s.first || 1) + 1) + (zero.has("run") ? 1 : 0);
       const inGrid = k => { const m = /^(\d{4})\/(\d{2,3})$/.exec(k); if (m && +m[2] === 0) return zero.has(m[1]); if (/^\d{4}X\d{2,3}$/.test(k)) return !!catN;
         if (splitLabel(ce && S.catCache[ce.file], k)) return true;
+        if (sp) return /^\d+$/.test(k) && !!sp.nums && sp.set.has(+k);
         return s.numbering === "year" ? !!m && +m[2] >= 1 && (catN ? true : +m[1] >= +s.firstYear && +m[1] <= +s.lastYear && +m[2] <= Math.max(perYearOf(s, +m[1]), 1)) : /^\d+$/.test(k) && +k >= Math.max(1, +s.first || 1) && +k <= +s.latest; };
       const gc = s.numbering === "year" ? gridCat(s) : null, n = new Set(mine.filter(c => !c.facsimile).flatMap(c => { const f = gc && fusedSquare(gc, c.issueLabel || c.issue); return f ? [f] : issueSquares(c.issueLabel || c.issue); }).filter(k => /^\d{4}-\d{2,3}-\d{2,3}$/.test(k) ? !!catN : inGrid(k))).size;   // a double issue counts once
       return { s, n, tot };
@@ -317,7 +320,7 @@ VIEWS.stats = {
         `<div class="hbars">${shown.map(({ s, n, tot }) => `<button class="hbar" data-gap="${esc(s.id)}" title="${esc(s.name)}: ${n} of ${tot}"><span class="lab">${esc(seriesLabel(s))}${n >= tot ? ' <span class="chip complete">Complete</span>' : ""}</span><span class="track"><span class="fill owned" style="width:${Math.max(1, Math.min(100, n / tot * 100)).toFixed(1)}%"></span></span><span class="n">${fewest ? nf(tot - n) + "<small>missing</small>" : pct(n, tot) + " %<small>" + nf(n) + " / " + nf(tot) + "</small>"}</span></button>`).join("")}</div>
         ${cl.length > 8 ? `<button class="ghost" id="stAllSeries" type="button">${S.statAllSeries ? "Show fewer" : "Show all " + cl.length + " series"}</button>` : ""}
         ${noEnd.length ? `<p class="small muted" style="margin:8px 0 0">Not counted: ${noEnd.length} ${noEnd.length === 1 ? "series has" : "series have"} no Latest issue (or years) set yet. Tap one to add it in Series: ${noEnd.map(s => `<button type="button" class="link" data-snoend="${esc(s.id)}">${esc(seriesLabel(s))}</button>`).join(", ")}</p>` : ""}
-        ${note(fewest ? "Series with the fewest issues missing. " + (cl[0] ? nf(wishIn(cl[0].s.id).length) + " of " + esc(seriesLabel(cl[0].s)) + "'s missing ones are on your wishlist. " : "") + "Tap a series for its gap grid." : "Biggest first. Tap a series for its gap grid.")}`) : "";
+        ${note((fewest ? "Series with the fewest issues missing. " + (cl[0] ? nf(wishIn(cl[0].s.id).length) + " of " + esc(seriesLabel(cl[0].s)) + "'s missing ones are on your wishlist. " : "") + "Tap a series for its gap grid." : "Most owned first. Tap a series for its gap grid.") + " How it counts: a series has the issues INDUCKS lists for it (or Latest issue − First issue + 1, or issues per year × years, as set in Series); you have the different numbers you own of them. Facsimiles don't count, a double issue counts once.")}`) : "";
       // when your copies came out: decades, oldest, newest, median
       const ys = sel.map(c => ({ c, y: yearOf(c.date) || c.issueYear || 0 })).filter(x => x.y > 1400).sort((a, b) => a.y - b.y);
       const dec = {}; ys.forEach(({ y }) => { const d = Math.floor(y / 10) * 10; dec[d] = (dec[d] || 0) + 1; });

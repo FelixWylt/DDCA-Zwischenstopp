@@ -130,7 +130,35 @@ const STORY_KINDS = [["cont", "Continuing story"], ["loose", "Loose series"], ["
 const storyKindOf = code => { const u = (S.storyKinds || {})[code]; return u === "none" ? "" : u || (SKINDS && SKINDS[code]) || ""; };
 const storyKindPreset = code => !(S.storyKinds || {})[code] && !!(SKINDS && SKINDS[code]);
 let SKINDS = null;
-function loadStoryKinds() { if (SKINDS) return; SKINDS = {}; fetch("catalogue/story-kinds.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.kinds) { SKINDS = j.kinds; if (S.view === "stories") drawStories(); } }).catch(() => {}); }
+// story series descriptions (da-v253): Duckipedia's intro when it has a page (fetched when you open the series, kept in
+// config storySeriesDk; a miss is tried again after 30 days), else one written by Claude (catalogue/story-series-desc.json)
+let SDESC = null; const sserBusy = new Set();
+function sserDesc(code) {
+  const d = (S.sserDk || {})[code];
+  if (d && d.text) return { text: d.text, src: "dk", url: d.url, authors: d.authors };
+  const c = SDESC && SDESC[code]; return c ? { text: c, src: "claude" } : null;
+}
+const sserFirst = t => (String(t || "").split(/(?<=[a-zäöüß)"“'0-9]{2}[.!?])\s+(?=[A-ZÄÖÜ„"(])/)[0] || "").slice(0, 160);
+function sserFetch(code) {
+  const d = (S.sserDk || {})[code];
+  if (!window.Duckipedia || !navigator.onLine || sserBusy.has(code) || (d && (d.text || Date.now() - (d.at || 0) < 30 * 864e5))) return false;
+  sserBusy.add(code);
+  const info = (SINFO && SINFO.series[code]) || {}, names = [code, info.n].concat(info.a || []);
+  Duckipedia.fetchIntro(names, 6).then(async r => {
+    S.sserDk = Object.assign({}, S.sserDk, { [code]: r ? { text: r.text, url: r.url, authors: r.authors, page: r.page, at: Date.now() } : { at: Date.now() } });
+    await setConfig("storySeriesDk", S.sserDk).catch(() => {});
+  }).catch(() => {}).finally(() => { sserBusy.delete(code); if (S.view === "stories" && S.st && S.st.who && S.st.who.name === code) render(); });
+  return true;
+}
+function sserDescHtml(code) {
+  const looking = sserFetch(code) || sserBusy.has(code), d = sserDesc(code);
+  if (!d) return looking ? `<p class="muted" style="margin:0">Looking for a description on Duckipedia …</p>` : "";
+  return `<div class="sserdesc"><p style="margin:0">${esc(d.text)}</p><p class="muted" style="margin:4px 0 0">${d.src === "dk"
+    ? `Text: <a href="${esc(d.url)}" target="_blank" rel="noopener">Duckipedia</a> (GNU FDL 1.2, <a href="${esc(d.authors)}" target="_blank" rel="noopener">authors</a>)`
+    : "Written by Claude, not from INDUCKS or Duckipedia: may contain mistakes." + (looking ? " · Looking on Duckipedia …" : "")}</p></div>`;
+}
+function loadStoryKinds() { if (!SDESC) { SDESC = {}; fetch("catalogue/story-series-desc.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.desc) { SDESC = j.desc; if (S.view === "stories") drawStories(); } }).catch(() => {}); }
+  if (SKINDS) return; SKINDS = {}; fetch("catalogue/story-kinds.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.kinds) { SKINDS = j.kinds; if (S.view === "stories") drawStories(); } }).catch(() => {}); }
 const storyKindLabel = k => (STORY_KINDS.find(x => x[0] === k) || [, "Not set"])[1];
 async function setStoryKind(code, k) {
   S.storyKinds = Object.assign({}, S.storyKinds); if (k) S.storyKinds[code] = k; else if (SKINDS && SKINDS[code]) S.storyKinds[code] = "none"; else delete S.storyKinds[code];
@@ -338,7 +366,7 @@ VIEWS.stories = {
       if (st.status !== "wanted") { const mh = new Map(); all.forEach(e => tally(mh, storyHave(e))); if (mh.get("Read, not owned") || st.ownf) fRows += optRow("I have it", "data-ownf", st.ownf, mh); }
     }
     const subChips = st.tab === "all" && !st.who ? `<div class="fchips">${chip('data-stsub="stories"', st.sub !== "series", "Stories")}${chip('data-stsub="series"', st.sub === "series", "Story series")}</div>` : "";
-    const sortSel = st.tab === "all" && st.sub !== "series" && !IND ? `<label class="inline"><span class="l">Sort</span><select id="stsort">${[["title", "Title"], ["comics", "Most reprinted"], ["code", "Story code"], ["rating", "My rating"]].map(([k, l]) => `<option value="${k}"${st.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select></label><button type="button" class="ghost tiny sortdir big" id="stdir" title="Turn the order round" aria-label="${st.desc ? "Reversed order" : "Usual order"}, tap to turn round">${st.desc ? "↑" : "↓"}</button>` : "";
+    const sortSel = st.tab === "all" && st.sub !== "series" && !IND ? `<label class="inline"><span class="l">Sort</span><select id="stsort">${[["title", "Title"], ["comics", "Most reprinted"], ["code", "Story code"], ["rating", "My rating"]].map(([k, l]) => `<option value="${k}"${st.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>${(() => { const w = ({ title: ["A → Z", "Z → A"], code: ["A → Z", "Z → A"], comics: ["Most first", "Fewest first"], rating: ["Best first", "Worst first"] })[st.sort] || ["Usual order", "Reversed"], t = (st.desc ? "↑ " : "↓ ") + w[st.desc ? 1 : 0]; return `<button type="button" class="sortdir big" id="stdir" title="Turn the order round" aria-label="${t}, tap to turn round">${t}</button>`; })()}` : "";
     const head = `<div><h2>Stories</h2><p class="lede hide-phone">Every story in your comics, counted once even when it's reprinted. Tap a story to see where you have it.</p></div>
       <div class="subtabs three" role="tablist" aria-label="Show">${tab("all", "All stories", all.length)}${tab("people", "People")}${tab("fav", "Favourites", nFav)}</div>
       <div class="stack" style="gap:8px">
@@ -502,7 +530,7 @@ function drawStories() {
       const kchip = (k, l) => `<button type="button" class="fchip${(st.skind || "") === k ? " on" : ""}" data-skf="${k}" aria-pressed="${(st.skind || "") === k}">${l}</button>`;
       const kinds = SINFO ? `<div class="fchips" role="group" aria-label="Kind" style="margin-top:8px">${kchip("", "All kinds")}${STORY_KINDS.map(([k, l]) => kchip(k, l)).join("")}${kchip("none", "Not set")}</div>` : "";
       box.innerHTML = !SINFO ? `<p class="muted small" style="margin:8px 0">${sinfoMissing ? "The story series come with the next catalogue update (INDUCKS couldn't be reached)." : "Loading the story series …"}</p>`
-        : kinds + `<p class="muted small" style="margin:8px 0">${ser.length} story ${ser.length === 1 ? "series" : "series"}</p>` + (ser.length ? '<div class="list">' + ser.slice(0, st.shown).map(x => { const al = ((SINFO.series[x.code] || {}).a || []).slice(0, 3).join(" · "); return `<button class="folder" data-ser="${esc(x.code)}"><div style="min-width:0"><div class="t">${esc(x.n)}</div><div class="s">${storyKindOf(x.code) ? esc(storyKindLabel(storyKindOf(x.code))) + " · " : ""}${x.stories} ${x.stories === 1 ? "story" : "stories"} · in ${x.comics.size} ${x.comics.size === 1 ? "comic" : "comics"}${al ? " · " + esc(al) : ""}</div></div><span class="count">${x.stories}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join("") + '</div>' : '<div class="empty"><h3>No story series found</h3><p>Try another name, or tap All in the rows above.</p></div>') + more(ser.length);
+        : kinds + `<p class="muted small" style="margin:8px 0">${ser.length} story ${ser.length === 1 ? "series" : "series"}</p>` + (ser.length ? '<div class="list">' + ser.slice(0, st.shown).map(x => { const al = ((SINFO.series[x.code] || {}).a || []).slice(0, 3).join(" · "); return `<button class="folder" data-ser="${esc(x.code)}"><div style="min-width:0"><div class="t">${esc(x.n)}</div><div class="s">${storyKindOf(x.code) ? esc(storyKindLabel(storyKindOf(x.code))) + " · " : ""}${x.stories} ${x.stories === 1 ? "story" : "stories"} · in ${x.comics.size} ${x.comics.size === 1 ? "comic" : "comics"}${al ? " · " + esc(al) : ""}</div>${(d => d ? `<div class="s sserline">${esc(sserFirst(d.text))}</div>` : "")(sserDesc(x.code))}</div><span class="count">${x.stories}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join("") + '</div>' : '<div class="empty"><h3>No story series found</h3><p>Try another name, or tap All in the rows above.</p></div>') + more(ser.length);
       box.querySelectorAll("[data-ser]").forEach(b => b.onclick = () => { st.who = { role: "series", name: b.dataset.ser }; st.sub = "stories"; st.q = ""; st.shown = 100; render(); window.scrollTo(0, 0); });
       box.querySelectorAll("[data-skf]").forEach(b => b.onclick = () => { st.skind = b.dataset.skf; st.shown = 100; drawStories(); });
       $("#stmore") && ($("#stmore").onclick = () => { st.shown += 200; drawStories(); });
@@ -516,7 +544,7 @@ function drawStories() {
       const own = cs.filter(c => isOwn(c)).length, yrs = list.map(e => +String(e.first || "").slice(0, 4)).filter(y => y > 1900).sort((a, b) => a - b);
       const role = { writers: "Writer", artists: "Artist", chars: "Character", series: "Story series" }[st.who.role] + (st.who.role !== "chars" && st.who.role !== "series" && personCountry(st.who.name) ? " · " + personCountry(st.who.name) : "");
       const al = st.who.role === "series" && SINFO ? ((SINFO.series[st.who.name] || {}).a || []).join(" · ") : "";
-      person = `<div class="card stack small personcard"><h3 style="margin:0">${esc(st.who.role === "series" ? seriesNameOf(st.who.name) : st.who.name)}</h3>${al ? `<div class="muted">Also called: ${esc(al)}</div>` : ""}
+      person = `<div class="card stack small personcard"><h3 style="margin:0">${esc(st.who.role === "series" ? seriesNameOf(st.who.name) : st.who.name)}</h3>${al ? `<div class="muted">Also called: ${esc(al)}</div>` : ""}${st.who.role === "series" ? sserDescHtml(st.who.name) : ""}
         <div class="muted">${role} · ${list.length} ${list.length === 1 ? "story" : "stories"} in ${cs.length} ${cs.length === 1 ? "comic" : "comics"}${own < cs.length ? " (" + [own + " owned", cs.filter(c => c.status === "wanted").length + " on the wishlist", cs.filter(notOwned).length + " read, not owned"].filter(x => !/^0 /.test(x)).join(", ") + ")" : ""}${yrs.length ? " · first published " + yrs[0] + (yrs[yrs.length - 1] !== yrs[0] ? "–" + yrs[yrs.length - 1] : "") : ""}</div>
         <details><summary>The comics (${cs.length})</summary><div class="row" style="gap:6px;margin-top:6px">${cs.map(c => `<button class="chipbtn${c.status === "wanted" ? " wanted" : ""}" data-open="${esc(c.id)}">${esc(comicTag(c))}</button>`).join("")}</div></details>${st.who.role === "series" ? storySeriesCard(st.who.name) : ""}</div>`;
     }

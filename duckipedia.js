@@ -186,6 +186,37 @@
              pages: get(/^seiten/), size: get(/^(maße|format)/).replace(/\s*x,\s*/, " × "), description: clean(para).slice(0, 700) };
   }
 
+  // a story series' page (da-v253): its intro, up to `max` sentences, or null. Tries the names in order (German ones
+  // first works best); a page must call itself a series ("Serie", "Reihe" …), so a same-named other page isn't taken.
+  async function fetchIntro(names, max) {
+    const titles = [...new Set(names.map(t => String(t || "").trim()).filter(t => t.length >= 4 && !/[|#<>\[\]{}_]/.test(t)))].slice(0, 40);
+    if (!titles.length) return null;
+    const q = await api({ action: "query", titles: titles.join("|"), redirects: "1" });
+    const pages = (q.query && q.query.pages) || [];
+    const hits = [...new Set(titles.map(t => {
+      const n = ((q.query.normalized || []).find(x => x.from === t) || {}).to || t;
+      const red = ((q.query.redirects || []).find(x => x.from === n) || {}).to || n;
+      const pg = pages.find(p => p.title === red && !p.missing && !p.invalid); return pg && pg.title;
+    }).filter(Boolean))].slice(0, 3);
+    for (const title of hits) {
+      const p = await api({ action: "parse", page: title, prop: "wikitext", redirects: "1" });
+      let text = (p.parse && p.parse.wikitext) || "";
+      if (/\{\{\s*(Begriffsklärung|BKL)/i.test(text)) continue;
+      text = text.replace(/<ref[\s\S]*?<\/ref>|<ref[^>]*\/>|<!--[\s\S]*?-->/gi, "").replace(/\{\|[\s\S]*?\|\}/g, "");
+      for (let i = 0; i < 6 && /\{\{[^{}]*\}\}/.test(text); i++) text = text.replace(/\{\{[^{}]*\}\}/g, "");   // templates, also nested and over several lines
+      const lead = text.split(/\n==/)[0];   // only the part before the first heading
+      const paras = lead.split(/\n/).map(x => x.trim()).filter(x => x && !/^(\[\[(Datei|File|Bild|Kategorie)|=|\||:|\*|#|__)/i.test(x)).map(clean).filter(x => x.length > 40);
+      const all = paras.join(" ");
+      if (!all || !/(serie|reihe|geschichten|comics|rubrik)/i.test(all)) continue;
+      const sent = all.split(/(?<=[a-zäöüß)"“'0-9]{2}[.!?])\s+(?=[A-ZÄÖÜ„"(])/);   // a sentence ends at . ! ? after a word (not "z. B.") before a capital letter
+      const slug = p.parse.title.replace(/ /g, "_");
+      return { page: p.parse.title, url: BASE + encodeURIComponent(slug).replace(/%2F/g, "/"),
+               authors: BASE + "index.php?title=" + encodeURIComponent(slug) + "&action=history",
+               text: sent.slice(0, max || 6).join(" ").replace(/\s+/g, " ").trim().slice(0, 1400) };
+    }
+    return null;
+  }
+
   const key = c => String(c || "").replace(/\s+/g, "").toLowerCase();
   // merges Duckipedia details into a comic; INDUCKS stories are kept and enriched by story code
   function merge(comic, d) {
@@ -210,5 +241,5 @@
     if (!out.coverUrl && d.issue.cover) out.coverUrl = d.issue.cover;
     return out;
   }
-  root.Duckipedia = { candidates, parsePage, fetchIssue, fetchSeries, imageUrl, merge, clean };
+  root.Duckipedia = { candidates, parsePage, fetchIssue, fetchSeries, fetchIntro, imageUrl, merge, clean };
 })(typeof window !== "undefined" ? window : globalThis);

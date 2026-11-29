@@ -73,6 +73,11 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (Bongosian Press), 8 CHF each with free shipping (the user's price, 2026-11-27).
 - **da-v252 published 2026-11-29 12:35 (check run stats-stories: no errors, shot OK):** Stats › Stories › "Who the stories were made for": short names (labels
   cut at ~25 letters), all Y/Z codes = Newspaper strips, XPW(C) / XU(C) = Film & TV comics · Italy / USA, Qit/Qdk/Qse = Unidentified · country; details in the note.
+- **da-v253 committed 2026-11-29 (NOT published yet; check run then: stats-collection,stats-stories,stories,story-series):** sort buttons framed with words
+  (sortBtn "↓ High to low"/"↑ Low to high"; Stories list #stdir "A → Z", "Best first" …); sparseRun() in core.js: numbered series whose INDUCKS list
+  jumps (Topolibri 3629…3667, 8 issues) count/show only listed numbers (+ own numbers above) in How complete and Gaps; How complete note says how it counts;
+  story series descriptions: Duckipedia.fetchIntro (≤6 sentences, page must say Serie/Reihe…) on opening a series, cached in config storySeriesDk
+  (miss retried after 30 days), else catalogue/story-series-desc.json (48 by Claude, marked); first sentence in Stories › Story series list.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·
