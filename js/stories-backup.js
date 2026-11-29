@@ -141,9 +141,12 @@ function sserDesc(code) {
 const sserFirst = t => (String(t || "").split(/(?<=[a-zäöüß)"“'0-9]{2}[.!?])\s+(?=[A-ZÄÖÜ„"(])/)[0] || "").slice(0, 160);
 function sserFetch(code) {
   const d = (S.sserDk || {})[code];
-  if (!window.Duckipedia || !navigator.onLine || sserBusy.has(code) || (d && (d.text || Date.now() - (d.at || 0) < 30 * 864e5))) return false;
+  if (!window.Duckipedia || !navigator.onLine || sserBusy.has(code) || (d && (d.text || d.wrong || Date.now() - (d.at || 0) < 30 * 864e5))) return false;
   sserBusy.add(code);
-  const info = (SINFO && SINFO.series[code]) || {}, names = [code, info.n].concat(info.a || []);
+  // German-looking names first: Duckipedia is German, and the catalogue doesn't say which name is in which language
+  const info = (SINFO && SINFO.series[code]) || {}, all = [code, info.n].concat(info.a || []);
+  const deScore = t => (/[äöüß]/i.test(t) ? 2 : 0) + (/\b(die|der|das|den|des|und|mit|von|im|vom|zum|aus|ein|eine)\b/i.test(t) ? 1 : 0) + (/(dagobert|micky|entenhausen|phantomias|panzerknacker|gundel|daniel düsentrieb|franz gans|oma duck|goofy|kater karlo|gitta|dussel|primus)/i.test(t) ? 2 : 0);
+  const names = all.map((t, i) => [t, deScore(String(t || "")), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
   Duckipedia.fetchIntro(names, 6).then(async r => {
     S.sserDk = Object.assign({}, S.sserDk, { [code]: r ? { text: r.text, url: r.url, authors: r.authors, page: r.page, at: Date.now() } : { at: Date.now() } });
     await setConfig("storySeriesDk", S.sserDk).catch(() => {});
@@ -154,7 +157,7 @@ function sserDescHtml(code) {
   const looking = sserFetch(code) || sserBusy.has(code), d = sserDesc(code);
   if (!d) return looking ? `<p class="muted" style="margin:0">Looking for a description on Duckipedia …</p>` : "";
   return `<div class="sserdesc"><p style="margin:0">${esc(d.text)}</p><p class="muted" style="margin:4px 0 0">${d.src === "dk"
-    ? `Text: <a href="${esc(d.url)}" target="_blank" rel="noopener">Duckipedia</a> (GNU FDL 1.2, <a href="${esc(d.authors)}" target="_blank" rel="noopener">authors</a>)`
+    ? `Text: <a href="${esc(d.url)}" target="_blank" rel="noopener">Duckipedia</a> (GNU FDL 1.2, <a href="${esc(d.authors)}" target="_blank" rel="noopener">authors</a>) · <button type="button" class="link" data-sserwrong="${esc(code)}">Wrong text?</button>`
     : "Written by Claude, not from INDUCKS or Duckipedia: may contain mistakes." + (looking ? " · Looking on Duckipedia …" : "")}</p></div>`;
 }
 function loadStoryKinds() { if (!SDESC) { SDESC = {}; fetch("catalogue/story-series-desc.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.desc) { SDESC = j.desc; if (S.view === "stories") drawStories(); } }).catch(() => {}); }
@@ -575,6 +578,9 @@ function drawStories() {
     box.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { S.editing = b.dataset.open; S.draft = null; nav("add"); });
     // story series page (da-v237): its kind, and wishes straight from "Where to find them"
     box.querySelectorAll("[data-skind]").forEach(b => b.onclick = async () => { await setStoryKind(st.who.name, b.dataset.skind); drawStories(); });
+    // "Wrong text?" under a Duckipedia description: hide it for good, Claude's description (or nothing) shows instead
+    box.querySelectorAll("[data-sserwrong]").forEach(b => b.onclick = async () => { const c = b.dataset.sserwrong, d = (S.sserDk || {})[c] || {};
+      S.sserDk = Object.assign({}, S.sserDk, { [c]: { wrong: true, page: d.page || "", at: Date.now() } }); await setConfig("storySeriesDk", S.sserDk).catch(() => {}); toast("Duckipedia text hidden for this series"); drawStories(); });
     $("[data-swall]") && ($("[data-swall]").onclick = () => { S.stWhereAll = !S.stWhereAll; drawStories(); });
     box.querySelectorAll("details[data-wpi]").forEach(d => d.ontoggle = () => { const k = (st.who || {}).name + "|" + d.dataset.wpi, o = S.stWhereOpen || (S.stWhereOpen = new Set()); if (d.open) o.add(k); else o.delete(k); });
     box.querySelectorAll("[data-swish]").forEach(b => b.onclick = async () => { b.disabled = true; const i = b.dataset.swish.indexOf("|");

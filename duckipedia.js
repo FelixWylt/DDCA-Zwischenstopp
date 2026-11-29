@@ -186,8 +186,31 @@
              pages: get(/^seiten/), size: get(/^(maße|format)/).replace(/\s*x,\s*/, " × "), description: clean(para).slice(0, 700) };
   }
 
-  // a story series' page (da-v253): its intro, up to `max` sentences, or null. Tries the names in order (German ones
-  // first works best); a page must call itself a series ("Serie", "Reihe" …), so a same-named other page isn't taken.
+  // a story series' page (da-v253): its intro, up to `max` sentences, or null. Tries the names in the order given
+  // (the app puts German-looking ones first), then Duckipedia's own search with the first name. A page only counts when
+  // its first two sentences call it a series ("… ist eine italienische Comicserie"), not a story or issue of one.
+  async function readIntro(title, max) {
+    const p = await api({ action: "parse", page: title, prop: "wikitext", redirects: "1" });
+    let text = (p.parse && p.parse.wikitext) || "";
+    if (!text || /\{\{\s*(Begriffsklärung|BKL)/i.test(text)) return null;
+    text = text.replace(/<ref[\s\S]*?<\/ref>|<ref[^>]*\/>|<!--[\s\S]*?-->/gi, "").replace(/\{\|[\s\S]*?\|\}/g, "");
+    for (let i = 0; i < 6 && /\{\{[^{}]*\}\}/.test(text); i++) text = text.replace(/\{\{[^{}]*\}\}/g, "");   // templates, also nested and over several lines
+    const lead = text.split(/\n==/)[0];   // only the part before the first heading
+    const paras = lead.split(/\n/).map(x => x.trim()).filter(x => x && !/^(\[\[(Datei|File|Bild|Kategorie)|=|\||:|\*|#|__)/i.test(x)).map(clean).filter(x => x.length > 40);
+    const all = paras.join(" "); if (!all) return null;
+    const sent = all.split(/(?<=[a-zäöüß)"“'0-9]{2}[.!?])\s+(?=[A-ZÄÖÜ„"(])/);   // a sentence ends at . ! ? after a word (not "z. B.") before a capital letter
+    if (!isSeriesIntro(sent.slice(0, 2).join(" "))) return null;
+    const slug = p.parse.title.replace(/ /g, "_");
+    return { page: p.parse.title, url: BASE + encodeURIComponent(slug).replace(/%2F/g, "/"),
+             authors: BASE + "index.php?title=" + encodeURIComponent(slug) + "&action=history",
+             text: sent.slice(0, max || 6).join(" ").replace(/\s+/g, " ").trim().slice(0, 1400) };
+  }
+  // "X ist eine (italienische Comic)serie / Reihe / Rubrik", but not "X ist eine Geschichte aus der Serie …"
+  function isSeriesIntro(t) {
+    const re = /\b(ist|war|sind|waren|bezeichnet)\s+(eine?|die|der|das)\s+([^.;:]{0,80}?)(serie|reihe|rubrik)/gi; let m;
+    while ((m = re.exec(t))) if (!/(geschichte|episode|folge|teil|kapitel|ausgabe|band|figur|heft|nummer|comic aus|aus der|aus dem)/i.test(m[3])) return true;
+    return false;
+  }
   async function fetchIntro(names, max) {
     const titles = [...new Set(names.map(t => String(t || "").trim()).filter(t => t.length >= 4 && !/[|#<>\[\]{}_]/.test(t)))].slice(0, 40);
     if (!titles.length) return null;
@@ -198,21 +221,18 @@
       const red = ((q.query.redirects || []).find(x => x.from === n) || {}).to || n;
       const pg = pages.find(p => p.title === red && !p.missing && !p.invalid); return pg && pg.title;
     }).filter(Boolean))].slice(0, 3);
-    for (const title of hits) {
-      const p = await api({ action: "parse", page: title, prop: "wikitext", redirects: "1" });
-      let text = (p.parse && p.parse.wikitext) || "";
-      if (/\{\{\s*(Begriffsklärung|BKL)/i.test(text)) continue;
-      text = text.replace(/<ref[\s\S]*?<\/ref>|<ref[^>]*\/>|<!--[\s\S]*?-->/gi, "").replace(/\{\|[\s\S]*?\|\}/g, "");
-      for (let i = 0; i < 6 && /\{\{[^{}]*\}\}/.test(text); i++) text = text.replace(/\{\{[^{}]*\}\}/g, "");   // templates, also nested and over several lines
-      const lead = text.split(/\n==/)[0];   // only the part before the first heading
-      const paras = lead.split(/\n/).map(x => x.trim()).filter(x => x && !/^(\[\[(Datei|File|Bild|Kategorie)|=|\||:|\*|#|__)/i.test(x)).map(clean).filter(x => x.length > 40);
-      const all = paras.join(" ");
-      if (!all || !/(serie|reihe|geschichten|comics|rubrik)/i.test(all)) continue;
-      const sent = all.split(/(?<=[a-zäöüß)"“'0-9]{2}[.!?])\s+(?=[A-ZÄÖÜ„"(])/);   // a sentence ends at . ! ? after a word (not "z. B.") before a capital letter
-      const slug = p.parse.title.replace(/ /g, "_");
-      return { page: p.parse.title, url: BASE + encodeURIComponent(slug).replace(/%2F/g, "/"),
-               authors: BASE + "index.php?title=" + encodeURIComponent(slug) + "&action=history",
-               text: sent.slice(0, max || 6).join(" ").replace(/\s+/g, " ").trim().slice(0, 1400) };
+    for (const t of hits) { const r = await readIntro(t, max); if (r) return r; }
+    // no exact page: Duckipedia's search with the first (German-looking) name, its top 3 results, same strict test
+    const sq = await api({ action: "query", list: "search", srsearch: titles[0], srlimit: "3", srnamespace: "0" });
+    // a search result must also name the series (one of its names in the page title or the first sentence), or a generic
+    // name ("Album") could land on some other series' page
+    const nm = t => String(t || "").toLowerCase().replace(/\s*\([^)]*\)/g, "").replace(/[^a-z0-9äöüßàéèíóúç]+/g, " ").trim();
+    const names2 = titles.map(nm).filter(t => t.length >= 4);
+    for (const x of ((sq.query && sq.query.search) || [])) {
+      if (hits.includes(x.title)) continue;
+      const r = await readIntro(x.title, max); if (!r) continue;
+      const hay = " " + nm(r.page) + " " + nm(r.text.split(/(?<=[.!?])\s/)[0]) + " ", pt = nm(r.page);
+      if (names2.some(n => hay.includes(" " + n + " ") || (pt.length >= 4 && n.includes(pt)))) return r;
     }
     return null;
   }
