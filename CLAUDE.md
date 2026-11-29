@@ -204,12 +204,15 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (`gh workflow run` is blocked here). Add `-f 'inputs[visit]=1'` to open every screen without pictures, only to catch errors (names: collection, group-ltb,
   series-ltb-copies, group-singles, series-tools (also taps Add all), stories (same story twice in one comic = once), stats-singles, wishlist, wishlist-books, edit-comic, new-comic, stats, series, copy-picker,
   price-suggestion, trade, person, value, fair, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
-  errors. Results on the `screens` branch: `*.png` and `errors.txt` (about 1.5 min per run). No run for invisible changes.
+  errors. Results on the `screens` branch: `*.png` and `errors.txt`. No run for invisible changes.
+  **Timing (measured 2026-11-29): a run takes about 35 s** (browser install ~15 s, shots ~7 s). Start it RIGHT after the push (it serves the app
+  from the code, so don't wait for GitHub Pages), then check every 15 s (`gh run list --workflow screens.yml -L 1 --json status,conclusion`)
+  instead of a fixed sleep. Estimate the waiting for publish + check as about 1 min.
 - **Handover tips (2026-11-15):** the user's backup (.json, sent in the chat) is private: never commit it. It is the only
   source for the user's series ids (non-INDUCKS series "x-<name>-<lang>", book series "book:<name>") and for what they
   already typed in; ask for a fresh one when needed. The user pastes Seriekatalogen CSVs (use the VF column) and
   Comicguide tables (Zustand 1). Before a push: `test -s sw.js`, `node --check` on sw.js and js/*.js, json.load of
-  catalogue/prices.json and restore-batch.json. After a check run (~2 min) read the result with
+  catalogue/prices.json and restore-batch.json. After a check run (~35 s, see Timing above) read the result with
   `gh api "repos/FelixWylt/DDCA-Zwischenstopp/contents/errors.txt?ref=screens" -H "Accept: application/vnd.github.raw"`
   (it starts with a "price batch:" test line; real errors follow it). Commits end with the session's attribution lines.
 - Price suggestions live in `catalogue/prices.json` (per INDUCKS code, or `id:<series id>` for non-Disney series, text as for Paste prices). Add new price research
