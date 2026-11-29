@@ -326,4 +326,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-29 | Answer: German names in the Duckipedia lookup (included, not first; aliases carry no language) | under 1 min | 0–1 min (13:43 → 13:44:06) |
 | 2026-11-29 | Answer: evaluation of the German-name/search fix for Duckipedia | under 1 min | 0–1 min (13:46 → 13:46:24) |
 | 2026-11-29 | da-v253 Duckipedia matching fix + publish + check (stats-collection, stats-stories, stories, story-series: no errors) | 4–5 min incl. ~2 min waiting | 4–5 min incl. ~3 min waiting (13:47 → 13:51:42) |
+| 2026-11-29 | Lookup: why the screenshot check is slow (run itself ~35 s; my fixed waits ~2.5 min) | under 1 min | 0–1 min (13:52 → 13:52:30) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
