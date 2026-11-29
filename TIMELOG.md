@@ -324,4 +324,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-29 | Answer: how useful the How complete changes are | under 1 min | 0–1 min (12:58 → 12:58:39) |
 | 2026-11-29 | da-v253: sort buttons with words, Topolibri/sparse series count (How complete + Gaps), story series descriptions (Duckipedia + 48 by Claude) | 7–9 min | 5–6 min (13:00 → 13:05:48) |
 | 2026-11-29 | Answer: German names in the Duckipedia lookup (included, not first; aliases carry no language) | under 1 min | 0–1 min (13:43 → 13:44:06) |
+| 2026-11-29 | Answer: evaluation of the German-name/search fix for Duckipedia | under 1 min | 0–1 min (13:46 → 13:46:24) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
