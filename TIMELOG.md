@@ -337,4 +337,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | Answer: a name for 'Comic book' that fits manga and cartoon collections | under 1 min | 0–1 min (16:07 → 16:08:00) |
 | 2026-11-30 | Lookup: what 'Comic book' (kind book) does vs 'Comic issue' in the code (LTB vs manga question) | 1–2 min | 0–1 min (16:14 → 16:15:10) |
 | 2026-11-30 | Answer: difference between merging the types and the 'Find it by' switch | under 1 min | 0–0 min (16:18 → 16:18:43) |
+| 2026-11-30 | Answer: risk of merging the comic types when a backup exists | under 1 min | 0–0 min (16:20 → 16:20:49) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
