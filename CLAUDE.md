@@ -88,7 +88,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   in INDUCKS or filled), "Fill from book databases" next to ISBN (comicFromCode; fillEmptyFromBook fills only empty fields). mergeComicBooks() (series.js,
   at start and after a restore, idempotent): comic books in a numbered book series → bookToComicSeries(name, "Other"); without a volume → single
   comic series (single "yes", issue 1); a book series also holding real books keeps them as books. Refresh all comics: ISBN step for non-INDUCKS
-  comics (empty fields only, isnNone/bookDue); Refresh all books: isNovel only. Book series sheets offer books only. prices.json: Frieren EN/Ragnarök
+  comics (empty fields only, isbnNone/bookDue); Refresh all books: isNovel only. Book series sheets offer books only. prices.json: Frieren EN/Ragnarök
   also under id:x-frieren-beyond-journey-s-end / id:x-ragnarok (restore-batch unchanged: already added). Test on the 2026-11-30 backup: 20 moved
   (15 Frieren wishes, Valhall, Ragnarök, 2 Chappatte, Jekyll & Hyde), 945/945 entries, 864/864 price ranges, nothing else changed, 2nd run 0.
   The user's German Frieren series sits under Disney (told 2026-11-30).
