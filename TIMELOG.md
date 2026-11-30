@@ -342,4 +342,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | Answer: would effort 'extra' lower the merge risks (Jekyll & Hyde = graphic novel) | under 1 min | 0–0 min (16:27 → 16:27:54) |
 | 2026-11-30 | da-v255 'Comic book' merged into Comic (Add types, ISBN fill for comics, migration, Refresh all comics ISBN step, sheets, prices) + test run on backup | 5–6 min (including about 1 min of waiting) | 4–5 min, no waiting yet (16:29 → 16:34:42) |
 | 2026-11-30 | Answer: is a clean test run suspicious? (what the test covered and didn't) + typo fix in notes | under 1 min | 0–0 min (16:36 → 16:36:30) |
+| 2026-11-30 | Answer: what the fresh helper (independent review) is | under 1 min | 0–1 min (16:39 → 16:40:03) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
