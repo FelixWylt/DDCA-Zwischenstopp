@@ -335,4 +335,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | da-v254 Unread pile: books/comics apart, without can't-be-done, tappable + To do 'without pages (comics)' + backup check | 1–2 min | 0–1 min (16:00 → 16:01:23) |
 | 2026-11-30 | Answer: is the 'Comic book' type needed? (code + backup: 20 entries, 15 Frieren wishes) | 1–2 min | 0–0 min (16:04 → 16:04:21) |
 | 2026-11-30 | Answer: a name for 'Comic book' that fits manga and cartoon collections | under 1 min | 0–1 min (16:07 → 16:08:00) |
+| 2026-11-30 | Lookup: what 'Comic book' (kind book) does vs 'Comic issue' in the code (LTB vs manga question) | 1–2 min | 0–1 min (16:14 → 16:15:10) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
