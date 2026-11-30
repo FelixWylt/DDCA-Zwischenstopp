@@ -822,6 +822,7 @@ VIEWS.backup = {
             if (b.storyRatings && typeof b.storyRatings === "object") { S.storyRatings = Object.assign({}, S.storyRatings, b.storyRatings); await setConfig("storyRatings", S.storyRatings); }
             const n = await saveMany(fresh, d => { box.innerHTML = `<div class="banner">${isClz ? "Adding" : "Restoring"}… ${d} of ${fresh.length}</div>`; }, true);
             await adoptLooseSeries();
+            if (typeof mergeComicBooks === "function") await mergeComicBooks().catch(e => console.error("mergeComicBooks", e));   // an older backup brings "Comic book" entries back
             await refreshStorageInfo(); toast(priceOnly ? "Price ranges added" : (isClz ? "Added " : "Restored ") + n + (n === 1 ? " entry" : " entries")); render();
           } catch (x) { box.innerHTML = '<div class="banner warn">' + esc(errText(x)) + '</div>'; }
         };
@@ -888,7 +889,7 @@ const byIc = file => file._byIc || (file._byIc = new Map(Object.values(file.issu
 function refreshCard() {
   const r = S.rf, nDe = S.comics.filter(c => c.kind !== "book" && dkDue(c) && Duckipedia.candidates(dkSeries(seriesById(c.seriesId)), c).length).length;
   return `<div class="card stack" id="rfbox"><h3>Refresh all comics</h3>${lastRunText("comics")}
-    <p class="small muted" style="margin:0">Fetches INDUCKS and Duckipedia details again for every comic: story lists, titles, dates, pages and covers are replaced with the current data. Condition, prices, notes, ratings, read marks and covers you pasted yourself are kept. INDUCKS comes from the catalogue on this phone; Duckipedia needs internet and takes about ${Math.max(1, Math.round(nDe * 2 / 60))} min for the ${nDe} German comics it asks about (comics checked in the last 30 days, and those without a Duckipedia page checked in the last 90, are skipped). Worth doing every few months.</p>
+    <p class="small muted" style="margin:0">Fetches INDUCKS and Duckipedia details again for every comic: story lists, titles, dates, pages and covers are replaced with the current data. Comics INDUCKS doesn't have but with an ISBN (manga, albums …) get empty details (author, publisher, pages, cover) from the book databases; nothing you typed is replaced. Condition, prices, notes, ratings, read marks and covers you pasted yourself are kept. INDUCKS comes from the catalogue on this phone; Duckipedia needs internet and takes about ${Math.max(1, Math.round(nDe * 2 / 60))} min for the ${nDe} German comics it asks about (comics checked in the last 30 days, and those without a Duckipedia page checked in the last 90, are skipped). Worth doing every few months.</p>
     ${r && r.running ? `<div class="progress"><div style="width:${(r.done / r.total * 100).toFixed(1)}%"></div></div><p class="small" style="margin:0">${r.done} of ${r.total} · ${r.changed} updated</p><div class="row"><button id="rfstop">Stop</button></div>`
       : `${r && r.finished ? `<p class="small" style="margin:0">${r.stopped ? "Stopped" : "Finished"}: ${r.changed} comics updated${r.failed ? ", Duckipedia failed for " + r.failed : ""}.</p>` : ""}<div class="row"><button id="rfall"${S.db ? "" : " disabled"}>Refresh all comics</button></div>`}
   </div>`;
@@ -932,6 +933,15 @@ async function refreshAll() {
       } catch (e) { r.failed++; if (!navigator.onLine) { toast("No internet: Duckipedia part stopped"); r.stop = true; } }
       await sleep(1200);
     }
+    // da-v255: comics INDUCKS doesn't have but with an ISBN (manga, albums …): empty fields from the book databases, nothing overwritten
+    if (!entry && window.Books && Books.normalize(c.isbn) && bookDue(c0) && !r.stop) {
+      try {
+        const res = await Books.lookupIsbn(Books.normalize(c.isbn), { skipGenre: !!c.genre });
+        if (res.data) { fillEmptyFromBook(c, res.data); delete c.isbnNone; }
+        else if (!res.offline) c.isbnNone = new Date().toISOString().slice(0, 10);
+      } catch (e) {}
+      await sleep(400);
+    }
     const strip = x => JSON.stringify(Object.assign({}, x, { updatedAt: 0, duckipedia: x.duckipedia && Object.assign({}, x.duckipedia, { fetched: 0 }) }));
     if (strip(c) !== strip(c0)) { try { await saveComic(c); r.changed++; } catch (e) {} }
     r.done++; if (r.done % 5 === 0 || r.done === r.total) drawRefresh();
@@ -941,7 +951,7 @@ async function refreshAll() {
 }
 // ---- Refresh all books: every book with an ISBN looked up again; the databases' data wins, series and volume stay ----
 function refreshBooksCard() {
-  const n = S.comics.filter(c => c.kind === "book" && window.Books && Books.normalize(c.isbn) && bookDue(c)).length, r = S.rb;
+  const n = S.comics.filter(c => isNovel(c) && window.Books && Books.normalize(c.isbn) && bookDue(c)).length, r = S.rb;
   if (!n && !r) return "";
   return `<div class="card stack" id="rbbox"><h3>Refresh all books</h3>${lastRunText("books")}
     <p class="small muted" style="margin:0">Looks up your ${n} books with an ISBN in the Deutsche Nationalbibliothek, LIBRIS, Open Library and Google Books again (books no database knew in the last 90 days are skipped). Title, author, publisher, year, pages, language, translator, genres and cover are replaced with their data; series, volume and everything about your copy stay. Needs internet; takes about ${Math.max(1, Math.round(n * 0.8 / 60))} min.</p>
@@ -957,7 +967,7 @@ function bindRefreshBooks() {
 // a book no database knew is asked again after 90 days
 const bookDue = c => !(c.isbnNone && daysSince(c.isbnNone) < 90);
 async function refreshBooks() {
-  const list = S.comics.filter(c => c.kind === "book" && Books.normalize(c.isbn) && bookDue(c));
+  const list = S.comics.filter(c => isNovel(c) && Books.normalize(c.isbn) && bookDue(c));
   const r = S.rb = { running: true, total: list.length, done: 0, changed: 0, none: 0 };
   drawRefreshBooks();
   // two books at a time: each asks four different databases at once, with a short pause between books

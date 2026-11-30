@@ -570,7 +570,7 @@ function bookGapsHtml() {
 function bindBookGaps() {
   const name = S.gapSeries.slice(5), mine = S.comics.filter(c => c.kind === "book" && c.seriesName === name);
   const extra = (S.bookSeriesExtra || []).find(x => x.name === name);
-  const proto = mine[0] || { bookType: extra && extra.novel ? "book" : "" };
+  const proto = mine[0] || { bookType: "book" };
   const vol = c => { const m = /^\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*$/.exec(String(c.issue || "")); return m ? +m[1].replace(",", ".") : null; };
   const own = new Map(); mine.forEach(c => { const v = vol(c); if (v != null && isOwn(c)) own.set(v, c); });
   bindGapTabs(); bindGapHead(); bindGapPicker();
@@ -587,7 +587,7 @@ function bindBookGaps() {
       return;
     }
     if (b.dataset.id) { S.editing = b.dataset.id; S.draft = null; nav("add"); return; }
-    const v = b.dataset.vol, base = { kind: "book", bookType: proto.bookType || "", seriesId: "_book", seriesName: name, issue: v, author: proto.author || "", publisher: proto.publisher || "", lang: proto.lang || "" };
+    const v = b.dataset.vol, base = { kind: "book", bookType: "book", seriesId: "_book", seriesName: name, issue: v, author: proto.author || "", publisher: proto.publisher || "", lang: proto.lang || "" };
     const box = $("#cellpick");
     sheetOpen(`<div class="confirm"><strong>${esc(name)} ${esc(v)}</strong><button class="primary" id="cpOwn">I own it…</button><button id="cpWant">Add to wishlist…</button><button class="ghost" id="cpX">Cancel</button></div>`);
     $("#cpX").onclick = sheetClose;

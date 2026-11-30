@@ -43,7 +43,7 @@ VIEWS.add = {
       ${editing ? '<button id="cancel">Back</button>' : ""}</div>
       <div class="card stack">
         <div class="row between">
-          <div class="seg" role="group" aria-label="Type"><button type="button" data-kind="issue" aria-pressed="${!isBook}">Comic issue</button><button type="button" data-kind="book" aria-pressed="${isBook && !isNovel(d)}">Comic book</button><button type="button" data-kind="novel" aria-pressed="${isNovel(d)}">Book</button></div>
+          <div class="seg" role="group" aria-label="Type"><button type="button" data-kind="issue" aria-pressed="${!isBook}">Comic</button><button type="button" data-kind="novel" aria-pressed="${isBook}">Book</button></div>
           <div class="seg" role="group" aria-label="Status"><button type="button" data-st="owned" aria-pressed="${isOwn(d)}">I own it</button><button type="button" data-st="wanted" aria-pressed="${d.status === "wanted"}">Wishlist</button><button type="button" data-st="notowned" aria-pressed="${notOwned(d)}" title="Read but not owned: library books, free e-books. Counts only in the reading stats.">Read, not owned</button></div></div>
 ${dupHtml(d)}
 ${coverOf(d) ? `<div class="coverrow"><img class="cover" data-zoom="${esc(d.id || "")}" src="${esc(coverOf(d))}" alt="Cover, tap to enlarge" onerror="this.closest('.coverrow').hidden=true"></div>` : ""}
@@ -113,7 +113,10 @@ ${isBook ? `
           <label><span class="l">Edition</span><input id="f-edition" list="f-edlist" value="${esc(d.edition || "")}" placeholder="${esc(defaultEditionOf(d.seriesId) ? "counts as " + defaultEditionOf(d.seriesId) : "e.g. 1. Auflage")}"><datalist id="f-edlist">${[...new Set(seriesEditions(d.seriesId).concat(["1. Auflage", "höhere Auflagen", "Neuauflage", "Sonderausgabe"]))].map(x => `<option>${esc(x)}</option>`).join("")}</datalist></label>
           <label class="wide"><span class="l">Genres</span><input id="f-genre" list="genres" value="${esc(d.genre || "")}" placeholder="${esc(storyGenres(d) ? "From the stories: " + storyGenres(d) : "e.g. Humour, Adventure (separate with commas)")}"></label>
           <label><span class="l">Publisher</span><input id="f-publisher" list="publishers" value="${esc(d.publisher)}" placeholder="e.g. Egmont Ehapa"></label>
+          ${!catEntry(se) || d.author ? `<label class="wide"><span class="l">Author or creator</span><input id="f-author" value="${esc(d.author || "")}" placeholder="e.g. Kanehito Yamada, Peter Madsen"></label>` : ""}
+          ${!catEntry(se) || d.translator ? `<label><span class="l">Translator</span><input id="f-translator" value="${esc(d.translator || "")}"></label>` : ""}
           <label><span class="l">ISBN or barcode</span><input id="f-isbn" class="mono" inputmode="numeric" value="${esc(d.isbn || (d.barcode ? d.barcode + (d.barcodeExt ? " " + d.barcodeExt : "") : ""))}" placeholder="optional"></label>
+          <button class="ghost" id="isbnlook" type="button">Fill from book databases</button>
           <div id="isbnwarn" class="wide">${isbnWarnHtml(d)}</div>
           <label class="wide"><span class="l">Cover image URL</span><input id="f-coverUrl" value="${esc(/^data:/.test(d.coverUrl || "") ? "" : d.coverUrl)}" placeholder="Link to a cover scan (optional)"></label>
           ${coverPhotoHtml(d)}
@@ -227,6 +230,8 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
     // "Look up in SBN" shows up while the ISBN is an Italian one (978-88 or 979-12)
     if ($("#isbnsbn")) { const sb = $("#isbnsbn"), inp = $("#f-isbn"); inp.addEventListener("input", () => { sb.hidden = !Books.isItalian(inp.value); }); sb.onclick = () => { const u = Books.sbnUrl(inp.value); if (u) window.open(u, "_blank", "noopener"); }; }
     $("#f-isbn") && ($("#f-isbn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (d.kind === "book") fillFromIsbn(d, grab); else e.target.blur(); } });
+    // da-v255: comics found by ISBN (manga, albums …): the same lookup on a tap; empty fields are filled from the book databases
+    $("#isbnlook") && ($("#isbnlook").onclick = async () => { grab(); const sc = splitCode(d.isbn || ""); if (!sc) { bookMsg('<div class="banner warn">Type the ISBN first (13 digits, or 10 on older books).</div>'); return; } await comicFromCode(d, sc.isbn || sc.code, sc.ext || ""); });
     if (d.kind !== "book" && $("#f-isbn")) $("#f-isbn").onchange = async e => {
       const sc = splitCode(e.target.value); if (!sc) return;
       grab(); await comicFromCode(d, sc.isbn || sc.code, sc.ext || "");

@@ -512,6 +512,38 @@ async function bookToComicSeries(name, universe) {
   await setConfig("valueRules", S.valueRules || []); await setConfig("bookSizes", sizes); await setConfig("bookSeriesInfo", meta); await setConfig("bookSeriesExtra", S.bookSeriesExtra);
   return se;
 }
+// ---- da-v255: no more "Comic book" type: comics in book form become comics. A book series of them becomes your own comic series
+// (volumes keep their numbers, price ranges, size and description go along); one without a volume number becomes a single comic ----
+async function mergeComicBooks() {
+  const cb = S.comics.filter(c => c.kind === "book" && c.bookType !== "book");
+  if (!cb.length) return 0;
+  const volName = c => String(c.seriesName || "").trim() && String(c.issue || "").trim() ? c.seriesName : "";
+  // a book series that also holds real books stays a book series: its comics count as books there
+  const mixed = new Set(S.comics.filter(c => c.kind === "book" && c.bookType === "book" && c.seriesName).map(c => c.seriesName));
+  const names = [...new Set(cb.map(volName).filter(Boolean))].filter(n => !mixed.has(n));
+  for (const n of names) await bookToComicSeries(n, OTHER_PUB);
+  const rest = S.comics.filter(c => c.kind === "book" && c.bookType !== "book");
+  const toBook = rest.filter(c => mixed.has(c.seriesName)).map(c => Object.assign({}, c, { bookType: "book" }));
+  const singles = [];
+  rest.filter(c => !mixed.has(c.seriesName)).forEach(c => {
+    const name = String(c.title || c.seriesName || "Comic").trim().slice(0, 120);
+    const used = new Set(S.series.map(s => s.id)); let id = "x-" + slug(name), k = 2; while (used.has(id)) id = "x-" + slug(name) + "-" + k++;
+    const se = { id, name, short: "", publisher: OTHER_PUB, group: guessGroup(name), code: "", country: "", numbering: "running", latest: "", pubHouse: c.publisher || "", about: "", single: "yes", first: "" };
+    S.series.push(se);
+    singles.push(Object.assign(entryMovedTo(Object.assign({}, c, { issue: "1", issueLabel: "1" }), id), { bookType: "" }));
+    // a "book series" that only held this one (e.g. a publisher's name): its price ranges, size and description go along
+    const old = String(c.seriesName || "").trim();
+    if (old && !S.comics.some(x => x.id !== c.id && x.kind === "book" && x.seriesName === old)) {
+      (S.valueRules || []).forEach(r => { if (r.s === "book:" + old) r.s = id; });
+      const sizes = Object.assign({}, S.bookSizes || {}), meta = Object.assign({}, S.bookMeta || {}); delete sizes[old]; delete meta[old]; S.bookSizes = sizes; S.bookMeta = meta;
+    }
+  });
+  const fix = toBook.concat(singles);
+  if (singles.length) await saveSeries();
+  if (fix.length) await saveMany(fix, null, true);
+  await setConfig("valueRules", S.valueRules || []); await setConfig("bookSizes", S.bookSizes || {}); await setConfig("bookSeriesInfo", S.bookMeta || {});
+  return cb.length;
+}
 async function comicToBookSeries(se, bookType) {
   const name = se.name, cs = S.comics.filter(c => c.seriesId === se.id);
   if (bookSeriesNames().includes(name)) throw new Error("A book series called “" + name + "” already exists. Rename one of them first.");
@@ -774,8 +806,8 @@ VIEWS.series = {
     $("#dkstop") && ($("#dkstop").onclick = () => { if (S.dk) S.dk.stop = true; });
     if ($("#addbookser")) $("#addbookser").onclick = () => {
       const box = $("#newbook");
-      box.innerHTML = `<div class="confirm" style="display:grid;gap:8px"><label><span class="l">Name of the book series</span><input id="nbname" placeholder="e.g. Harry Potter, Carl Barks Collection"></label>
-        <div class="seg" role="group" aria-label="Kind"><button type="button" data-nbk="1" aria-pressed="true">Books</button><button type="button" data-nbk="0" aria-pressed="false">Comic books</button></div>
+      box.innerHTML = `<div class="confirm" style="display:grid;gap:8px"><label><span class="l">Name of the book series</span><input id="nbname" placeholder="e.g. Harry Potter, The Wheel of Time"></label>
+        <p class="small muted" style="margin:0">For books only. Comics in book form (manga, albums) go in a comic series: tap Add series on the Comics side.</p>
         <div class="row"><button class="primary" id="nbgo" type="button">Create</button><button class="ghost" id="nbx" type="button">Cancel</button></div></div>`;
       let novel = true;
       box.querySelectorAll("[data-nbk]").forEach(b => b.onclick = () => { novel = b.dataset.nbk === "1"; box.querySelectorAll("[data-nbk]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
@@ -825,15 +857,15 @@ VIEWS.series = {
       $("#cpX").onclick = sheetClose;
       $("#mgo").onclick = async () => { $("#mgo").disabled = true; try { await mergeSeries(from, to); sheetClose(); toast(fl + " merged into " + tl); if (isB) { S.serEditBook = to.slice(5); } else { S.serEditObj = seriesById(to); S.serPath = { u: S.serEditObj.publisher || "No universe yet", g: S.serEditObj.group || OTHER_GROUP }; } render(); window.scrollTo(0, 0); } catch (e) { toast(errText(e)); } };
     });
-    // comic series -> book series: running numbers only; asks Book or Comic book
+    // comic series -> book series: running numbers only; always books (da-v255)
     document.querySelectorAll("[data-c2b]").forEach(b => b.onclick = () => {
       grab(); const se = S.series[+b.dataset.c2b]; if (!se) return;
       if (se.numbering === "year") { sheetOpen(`<div class="confirm"><strong>${esc(se.name)} can't become a book series</strong><p class="small" style="margin:0">It is numbered by year (like 1987/5). Book series only take volume numbers (1, 2, 3 …).</p><button class="ghost" id="cpX">OK</button></div>`); $("#cpX").onclick = sheetClose; return; }
       const n = S.comics.filter(c => c.seriesId === se.id).length;
       const lost = [se.code && "its INDUCKS code (" + se.code + ")", se.perYear && "issues per year", se.issueList && "its own issue list", se.short && "its short name", se.format && "its format"].filter(Boolean);
       sheetOpen(`<div class="confirm"><strong>Make ${esc(se.name)} a book series</strong>
-        <p class="small" style="margin:0">${n} ${n === 1 ? "entry moves" : "entries move"} along with numbers, read marks, wishes and price ranges.${lost.length ? " Books don't have " + esc(lost.join(", ")) + ", so that is dropped." : ""} Is it a book or a comic book series?</p>
-        <button type="button" data-btype="">Comic book</button><button type="button" data-btype="book">Book</button><button class="ghost" id="cpX">Cancel</button></div>`);
+        <p class="small" style="margin:0">${n} ${n === 1 ? "entry moves" : "entries move"} along with numbers, read marks, wishes and price ranges.${lost.length ? " Books don't have " + esc(lost.join(", ")) + ", so that is dropped." : ""} Comics in book form (manga, albums) stay comics: only real books belong there.</p>
+        <button type="button" data-btype="book">Make it a book series</button><button class="ghost" id="cpX">Cancel</button></div>`);
       $("#cpX").onclick = sheetClose;
       document.querySelectorAll("[data-btype]").forEach(x => x.onclick = async () => { try { const name = await comicToBookSeries(se, x.dataset.btype); sheetClose(); S.serEditObj = null; S.serTab = "books"; S.serEditBook = name; toast(name + " is now a book series"); render(); window.scrollTo(0, 0); } catch (e) { toast(errText(e)); } });
     });

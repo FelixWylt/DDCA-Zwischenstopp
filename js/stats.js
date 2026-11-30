@@ -312,7 +312,7 @@ VIEWS.stats = {
       // countries and languages
       const sc = scope === "b" ? "b" : scope === "c" ? "c" : "a";
       const countries = tallyOf(sel, c => [countryOf(c)], 8).map(([n, k]) => [n, k, `country|${n}|${sc}`]), langs = tallyOf(sel, c => [langOfEntry(c)], 8).map(([n, k]) => [n, k, `lang|${n}|${sc}`]);
-      const geo = card("Countries and languages", "", `${scope !== "c" ? note("Books count where the work first came out; comics and comic books where your edition was published.") : ""}${pickBars(countries)}<div class="small muted" style="margin-top:6px">Languages</div>${pickBars(langs)}`);
+      const geo = card("Countries and languages", "", `${scope !== "c" ? note("Books count where the work first came out; comics where your edition was published.") : ""}${pickBars(countries)}<div class="small muted" style="margin-top:6px">Languages</div>${pickBars(langs)}`);
       // completion: biggest or fewest missing
       const fewest = S.statCompl === "few", cl = perSeries.slice().map(x => Object.assign({ miss: x.tot - x.n }, x)).filter(x => !fewest || x.miss > 0)
         .sort(fewest ? (a, b) => a.miss - b.miss || b.n - a.n : (a, b) => b.n - a.n);
@@ -389,7 +389,7 @@ VIEWS.stats = {
         const curRows = Object.keys(Object.assign({}, m.sums, m.vals)).sort();
         const details = `<details class="card"><summary><strong>How the value is made up</strong> <span class="muted small">per currency, checked / table / estimate</span></summary><div class="stack" style="margin-top:8px">
           ${curRows.length ? `<div class="tablewrap"><table class="moneytab"><thead><tr><th>In</th><th>Value</th><th>≈ CHF</th><th>Paid</th><th>≈ CHF</th></tr></thead><tbody>${curRows.map(k => { const cv = x => x == null ? "–" : k === "CHF" ? "–" : fmt2(toCHF(x, k)); return `<tr><td>${k}</td><td>${m.vals[k] != null ? fmt2(m.vals[k]) : "–"}</td><td>${cv(m.vals[k])}</td><td>${m.sums[k] != null ? fmt2(m.sums[k]) : "–"}</td><td>${cv(m.sums[k])}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
-          ${own.length ? valueCard(own, "Comics & comic books") : ""}${novels.length ? valueCard(novels, "Books") : ""}</div></details>`;
+          ${own.length ? valueCard(own, "Comics") : ""}${novels.length ? valueCard(novels, "Books") : ""}</div></details>`;
         return head + sw + historyCard(mEvery()) + totals + `<div class="two">${topCard}${buys}</div>` + serCard + details + settings;
       }
       // spending

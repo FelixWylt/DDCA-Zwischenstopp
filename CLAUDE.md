@@ -83,6 +83,15 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v254 (committed 2026-11-30, not published; check stats-reading,todo-list):** Unread pile: "(N books and M comics without a page count)",
   without those marked "Can't be done" for pages, each part opens its list (pick unreadnopg||b/c); To do: new line "without pages (comics)"
   (id miss:pagesc, scope c = not isNovel, so comic albums in book form like "Ende gut, alles gut!" count as comics).
+- **da-v255 (committed 2026-11-30, not published; check new-comic,edit-comic,series-tools,wishlist-books,series + visit):** no more "Comic book" type
+  (the user's wish: an LTB and a manga differ only in INDUCKS). Add: Comic | Book; comic form: Author or creator + Translator (shown when the series isn't
+  in INDUCKS or filled), "Fill from book databases" next to ISBN (comicFromCode; fillEmptyFromBook fills only empty fields). mergeComicBooks() (series.js,
+  at start and after a restore, idempotent): comic books in a numbered book series → bookToComicSeries(name, "Other"); without a volume → single
+  comic series (single "yes", issue 1); a book series also holding real books keeps them as books. Refresh all comics: ISBN step for non-INDUCKS
+  comics (empty fields only, isnNone/bookDue); Refresh all books: isNovel only. Book series sheets offer books only. prices.json: Frieren EN/Ragnarök
+  also under id:x-frieren-beyond-journey-s-end / id:x-ragnarok (restore-batch unchanged: already added). Test on the 2026-11-30 backup: 20 moved
+  (15 Frieren wishes, Valhall, Ragnarök, 2 Chappatte, Jekyll & Hyde), 945/945 entries, 864/864 price ranges, nothing else changed, 2nd run 0.
+  The user's German Frieren series sits under Disney (told 2026-11-30).
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

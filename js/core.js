@@ -155,7 +155,7 @@ function bookSeriesComplete(name) {
 function entryMovedTo(c, key) {
   if (String(key).startsWith("book:")) {
     const name = key.slice(5), proto = S.comics.find(x => x.kind === "book" && x.seriesName === name && x.id !== c.id), extra = (S.bookSeriesExtra || []).find(x => x.name === name);
-    const bookType = proto ? proto.bookType || "" : extra ? (extra.novel ? "book" : "") : c.kind === "book" ? c.bookType || "" : "";
+    const bookType = "book";   // da-v255: a book series holds only books (comics in book form are comics)
     const o = Object.assign({}, c, { kind: "book", bookType, seriesId: "_book", seriesName: name, issue: c.issueLabel || c.issue || "", title: c.title || name + " " + (c.issueLabel || c.issue || "") });
     ["issueLabel", "issueSort", "issueYear", "issueNum"].forEach(k => delete o[k]); return o;
   }
@@ -925,6 +925,7 @@ async function boot() {
       await setConfig("genresEnglish3", true);
     }
     await adoptLooseSeries();
+    if (typeof mergeComicBooks === "function") { try { const n = await mergeComicBooks(); if (n) setTimeout(() => toast(n + (n === 1 ? " comic in book form is" : " comics in book form are") + " now comics (in your own series)"), 1500); } catch (e) { console.error("mergeComicBooks", e); } }
     S.dbState = "ready";
     loadCovers();
   } catch (e) { S.dbState = "error"; S.dbError = e; }
@@ -1343,7 +1344,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 254;
+const APP_BUILD = 255;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;

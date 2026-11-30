@@ -9,6 +9,12 @@ function applyBookData(d, r) {
   set("coverUrl", r.cover); set("isbn", r.isbn); set("format", r.format);
   if (r.series && !d.seriesName) { d.seriesName = r.series; if (r.volume && !d.issue) d.issue = String(r.volume).replace(/^\D+/, ""); }
 }
+// da-v255: a comic found by ISBN gets the book databases' details only where its fields are still empty (your own entries stay)
+function fillEmptyFromBook(d, r) {
+  const t = { kind: "issue" }; applyBookData(t, r);
+  ["title", "author", "publisher", "date", "pages", "lang", "translator", "originalTitle", "coverUrl", "format", "genre"].forEach(k => { if (!String(d[k] || "").trim() && t[k]) d[k] = t[k]; });
+  return d;
+}
 function bookMsg(html) { const b = $("#bookmsg"); if (b) { b.innerHTML = html; b.scrollIntoView({ block: "nearest" }); } }
 async function fillFromIsbn(d, grab) {
   grab();
@@ -79,11 +85,11 @@ async function comicFromCode(d, code, ext) {
     if (!r) { render(); bookMsg(`<div class="banner warn">${res.offline ? "Looking up the ISBN needs an internet connection." : "The library databases don't know ISBN " + isbn + "."} Type a few words of the title into <strong>Find by title</strong> below, or pick the series and number yourself; the ISBN is saved with the comic.${!res.offline && Books.isItalian(isbn) ? ` Italian books are often only in the Italian national library: <a href="${esc(Books.sbnUrl(isbn))}" target="_blank" rel="noopener">Look up in SBN</a>.` : ""}</div>`); return; }
     const se = seriesFromName(r.rawSeries || r.series), vol = String(r.rawVolume || r.volume || "").replace(/^\D+/, "").replace(/\D.*$/, "");
     if (se && vol) {
-      d.seriesId = se.id; d.seriesName = se.name; d.issue = vol; render();
+      d.seriesId = se.id; d.seriesName = se.name; d.issue = vol; if (!catEntry(se)) fillEmptyFromBook(d, r); render();
       bookMsg(`<div class="banner ok">ISBN ${isbn} is ${esc((se.short || se.name) + " " + vol)}${r.title ? " – " + esc(r.title) : ""}.${catEntry(se) ? " Filling in from INDUCKS…" : ""}</div>`);
       if (catEntry(se)) setTimeout(() => $("#lookup") && $("#lookup").click(), 50);
     } else {
-      if (r.title && !d.title) d.title = r.title; render();
+      fillEmptyFromBook(d, r); render();
       bookMsg(`<div class="banner warn">ISBN ${isbn}: ${esc(r.title || "found")}${r.rawSeries ? " (" + esc(r.rawSeries + (r.rawVolume ? " " + r.rawVolume : "")) + ")" : ""}. That series isn't one of yours yet: pick the series and number, or add the series under Series. If it's a single volume, add it as a <strong>Comic book</strong> instead.</div>`);
     }
     return;
