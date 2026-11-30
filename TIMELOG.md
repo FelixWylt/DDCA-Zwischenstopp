@@ -330,4 +330,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-29 | Notes: screenshot check timing (~35 s, start right after push, poll every 15 s) | under 1 min | 0–1 min (13:53 → 13:53:46) |
 | 2026-11-30 | Publish: notes (screenshot check timing) + log commits, no check run (invisible) | under 1 min | 0–1 min (11:44 → 11:44:42) |
 | 2026-11-30 | Review: CLAUDE.md rules (contradictions, stale state, size) + ÷5 check on recent rows | 1–2 min | 1–2 min (11:46 → 11:47:15) |
+| 2026-11-30 | Lookup: Unread pile '13 without a page count' vs To do 'without pages (books)' 1 | 0–1 min | 1–2 min (15:56 → 15:57:10) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
