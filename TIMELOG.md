@@ -339,4 +339,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | Answer: difference between merging the types and the 'Find it by' switch | under 1 min | 0–0 min (16:18 → 16:18:43) |
 | 2026-11-30 | Answer: risk of merging the comic types when a backup exists | under 1 min | 0–0 min (16:20 → 16:20:49) |
 | 2026-11-30 | Lookup: Refresh all books scope + ISBNs on comic issues (14 of 721) for the type merge | 0–1 min | 0–0 min (16:24 → 16:24:45) |
+| 2026-11-30 | Answer: would effort 'extra' lower the merge risks (Jekyll & Hyde = graphic novel) | under 1 min | 0–0 min (16:27 → 16:27:54) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
