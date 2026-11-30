@@ -60,7 +60,9 @@ function pickInfo(pick) {
     qnum: [c => hasUnknownNumber(c), "with an unknown number (?)"],
     noed: [c => needsEdition(c), "without an edition (their series has prices per edition)"],
     nocountry: [c => c.kind === "book" && isNovel(c) && !bookCountry(c), "books without a country"],
-    nomatch: [c => lacksStories(c) && noMatch(c), "comics whose number INDUCKS doesn't know"]
+    nomatch: [c => lacksStories(c) && noMatch(c), "comics whose number INDUCKS doesn't know"],
+    // Unread pile (da-v254): unread, no page count, not marked "Can't be done" for pages
+    unreadnopg: [c => !c.read && !c.facsimile && MISSING.pages.test(c) && !isSkipped(c, "miss:pages"), "unread, without a page count"]
   }[type] || [() => false, "?"];
   // reading lists also show what you read without owning it
   const who = ["read", "readnodate", "notowned", "rfrom"].includes(type) ? isMine : isOwn;
@@ -249,8 +251,8 @@ VIEWS.stats = {
       [["Condition", "grade", "c"], ["Price paid", "price", "a"], ["Purchase date", "date", "a"]].forEach(([l, k, s2]) => {
         if (s2 === "c" && scope === "b") return; pickLine("miss:" + k, `miss|${k}|${s2 === "a" ? sc : s2}`, "without " + esc(l.toLowerCase())); });
       pickLine("readnodate", "readnodate||" + sc, "read without a read date");
-      [["Genre", "genre", "a"], ["Pages (books)", "pages", "b"]].forEach(([l, k, s2]) => {
-        if (s2 === "b" && scope === "c") return; pickLine("miss:" + k, `miss|${k}|${s2 === "a" ? sc : s2}`, "without " + esc(l.toLowerCase())); });
+      [["Genre", "genre", "a"], ["Pages (books)", "pages", "b"], ["Pages (comics)", "pages", "c"]].forEach(([l, k, s2]) => {
+        if ((s2 === "b" && scope === "c") || (s2 === "c" && scope === "b")) return; pickLine("miss:" + k + (s2 === "c" ? "c" : ""), `miss|${k}|${s2 === "a" ? sc : s2}`, "without " + esc(l.toLowerCase())); });
       const noCov = {}; sel.filter(c => !c.coverUrl && !isSkipped(c, "miss:cover")).forEach(c => { const k = isNovel(c) ? "" : seriesKeyOf(c); if (k) noCov[k] = (noCov[k] || 0) + 1; });
       const covTop = Object.entries(noCov).sort((a, b) => b[1] - a[1]).slice(0, 6);
       pickLine("miss:cover", `miss|cover|${sc}`, "without a cover", covTop.map(([k, n]) => { const c0 = bySer[k] && bySer[k][0]; return c0 ? `<button type="button" class="chipbtn" data-scol='${esc(JSON.stringify({ p: publisherOf(c0), g: groupOf(c0), s: k }))}'>${esc(seriesTitle(k))} ${n}</button>` : ""; }).join(" "));
@@ -500,7 +502,11 @@ VIEWS.stats = {
     const pgPace = recent.reduce((a, c) => a + (parseInt(c.pages, 10) || 0), 0) / 12, pgLeft = unread.reduce((a, c) => a + (parseInt(c.pages, 10) || 0), 0);
     const byPages = pgPace > 0 && unread.length && unread.filter(c => parseInt(c.pages, 10) > 0).length / unread.length >= 0.7;
     const pace = byPages ? pgPace : readYear / 12, left = byPages ? pgLeft : unread.length;
-    const pile = card("Unread pile", "", `<div class="row" style="gap:24px"><div><div class="v2">${nf(unread.length)}</div><div class="k small muted">unread ${word}</div></div><div><div class="v2">${pace ? (left / pace >= 24 ? nf(Math.round(left / pace / 12)) + " years" : nf(Math.round(left / pace)) + " months") : "–"}</div><div class="k small muted">to read them all at your pace${byPages ? " (by pages)" : ""}</div></div><div><div class="v2">${pace >= 10 ? nf(Math.round(pace)) : pace.toFixed(1)}</div><div class="k small muted">${byPages ? "pages" : "read"} per month (last 12 months)</div></div>${(() => { const pg = unread.reduce((a, c) => a + (parseInt(c.pages, 10) || 0), 0), noPg = unread.filter(c => !parseInt(c.pages, 10)).length; return pg ? `<div><div class="v2">${nf(pg)}</div><div class="k small muted">pages still to read${noPg ? ` (${nf(noPg)} without a page count)` : ""}</div></div>` : ""; })()}</div>`);
+    const pile = card("Unread pile", "", `<div class="row" style="gap:24px"><div><div class="v2">${nf(unread.length)}</div><div class="k small muted">unread ${word}</div></div><div><div class="v2">${pace ? (left / pace >= 24 ? nf(Math.round(left / pace / 12)) + " years" : nf(Math.round(left / pace)) + " months") : "–"}</div><div class="k small muted">to read them all at your pace${byPages ? " (by pages)" : ""}</div></div><div><div class="v2">${pace >= 10 ? nf(Math.round(pace)) : pace.toFixed(1)}</div><div class="k small muted">${byPages ? "pages" : "read"} per month (last 12 months)</div></div>${(() => { const pg = unread.reduce((a, c) => a + (parseInt(c.pages, 10) || 0), 0), np = unread.filter(c => MISSING.pages.test(c) && !isSkipped(c, "miss:pages")), nb = np.filter(isNovel).length, nc = np.length - nb;
+      // da-v254: books and comics apart, without those marked "Can't be done" (as in To do); each part opens its list
+      const part = (n, w1, w2, sc) => n ? `<button type="button" class="link" data-pick="unreadnopg||${sc}">${nf(n)} ${n === 1 ? w1 : w2}</button>` : "";
+      const parts = [part(nb, "book", "books", "b"), part(nc, "comic", "comics", "c")].filter(Boolean).join(" and ");
+      return pg ? `<div><div class="v2">${nf(pg)}</div><div class="k small muted">pages still to read${parts ? ` (${parts} without a page count)` : ""}</div></div>` : ""; })()}</div>`);
     // average rating per series and per artist
     const rs = {}; sel.filter(c => +c.rating > 0).forEach(c => { const k = isNovel(c) ? (c.seriesName ? "book:" + c.seriesName : "") : seriesKeyOf(c); if (!k) return; const x = rs[k] = rs[k] || { t: 0, n: 0 }; x.t += +c.rating; x.n++; });
     const avgRows = (o, label, all) => ordered("avg", Object.entries(o).filter(([, x]) => x.n >= 2).map(([k, x]) => [label(k), x.t / x.n, x.n]).sort((a, b) => b[1] - a[1])).slice(0, all ? 1e9 : 6);

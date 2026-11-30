@@ -80,6 +80,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (miss retried after 30 days), else catalogue/story-series-desc.json (48 by Claude, marked); first sentence in Stories › Story series list.
   Matching: German-looking names first (deScore), strict test isSeriesIntro (first 2 sentences "ist eine … serie/reihe", not "Geschichte aus der Serie"),
   then Duckipedia search with the first name (result must contain one of the names); "Wrong text?" link sets {wrong:true} for good.
+- **da-v254 (committed 2026-11-30, not published; check stats-reading,todo-list):** Unread pile: "(N books and M comics without a page count)",
+  without those marked "Can't be done" for pages, each part opens its list (pick unreadnopg||b/c); To do: new line "without pages (comics)"
+  (id miss:pagesc, scope c = not isNovel, so comic albums in book form like "Ende gut, alles gut!" count as comics).
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·
