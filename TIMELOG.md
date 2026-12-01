@@ -350,4 +350,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | Lookup + plan: origin country for comic series (countryOf, Stats Countries card) | 0–1 min | 0–0 min (12:39 → 12:39:45) |
 | 2026-12-01 | da-v256 Origin field for comic series + Stats 'Published in · Comes from' switch + country codes case-blind | 1–2 min | 0–0 min (12:42 → 12:42:40) |
 | 2026-12-01 | Research: origin of the user's comic series (34 non-Disney by knowledge + backup, Disney by their stories' codes) + delivery plan | 1–2 min | 0–0 min (12:45 → 12:45:48) |
+| 2026-12-01 | Check: Disney origin by story codes (page weights, majorities, unclear codes) | 0–1 min | 0–0 min (12:51 → 12:51:37) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
