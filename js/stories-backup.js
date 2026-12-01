@@ -346,7 +346,7 @@ VIEWS.stories = {
     const inChips = [["owned", "Owned"], ["wanted", "Wishlist"], ["all", "Both"]].concat(st.tab === "all" && st.sub !== "series" && !st.who ? [["inducks", "All INDUCKS"]] : []).map(([k, l]) => chip(`data-stin="${k}"`, st.status === k, l)).join("");
     const filters = st.tab === "people"
       ? `<div class="fchips">${[["writers", "Writers"], ["artists", "Artists"], ["chars", "Characters"]].map(([k, l]) => chip(`data-role="${k}"`, st.role === k, l)).join("")}</div>`
-      : `${st.oser && st.tab === "all" ? `<div class="fchips"><button type="button" class="fchip on" data-stoser="1" aria-label="Remove this filter">${esc(((seriesById(st.oser) || {}).name || "Series") + " · " + st.oorig)} ✕</button></div>` : ""}<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
+      : `${st.oser && st.tab === "all" && st.sub !== "series" && !IND ? `<div class="fchips"><button type="button" class="fchip on" data-stoser="1" aria-label="Remove this filter">${esc((((s0 => s0 && (s0.short || s0.name))(seriesById(st.oser))) || "Series") + " · " + st.oorig)} ✕</button></div>` : ""}<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
     // filter rows (one swipe row each, only values you have): original language + language in your comics on All stories and
     // Favourites; the creator's own country on Writers/Artists; the language of your comics on Characters
     const optRow = (label, attr, cur, counts) => {
@@ -783,7 +783,9 @@ VIEWS.backup = {
         if (!b || !["dagobert-archiv", "entenhausen-archive"].includes(b.app) || !Array.isArray(b.comics)) { box.innerHTML = '<div class="banner warn">This isn\'t a Dagobert Ducks Archiv backup. Choose a file made with Save or Send backup, or paste the complete copied text.</div>'; return; }
         const isClz = /^clz/.test(b.source || ""), ids = new Set(b.comics.map(c => c && c.id));
         // a price file (made by Claude): no comics, only price ranges, maybe replacing a series' ranges and setting its years/per year
-        const priceOnly = !b.comics.length && Array.isArray(b.valueRules) && b.valueRules.length > 0, replaceFor = new Set(Array.isArray(b.valueRulesReplace) ? b.valueRulesReplace : []);
+        const priceOnly = !b.comics.length && Array.isArray(b.valueRules) && b.valueRules.length > 0,
+          patchOnly = !b.comics.length && !priceOnly && b.seriesPatch && typeof b.seriesPatch === "object" && !(Array.isArray(b.series) && b.series.length),   // da-v257: e.g. the Origin file
+          patchN = patchOnly ? S.series.filter(se => b.seriesPatch[se.id]).length : 0, replaceFor = new Set(Array.isArray(b.valueRulesReplace) ? b.valueRulesReplace : []);
         const have = new Set(S.comics.map(c => c.id));
         // an entry changed on this phone after the backup was made stays as it is
         const phoneById = new Map(S.comics.map(c => [c.id, c])), newerHere = c => { const p = c && phoneById.get(c.id); return !!(p && String(p.updatedAt || p.createdAt || "") > String(c.updatedAt || c.createdAt || "")); };
@@ -792,7 +794,7 @@ VIEWS.backup = {
         const known = b.comics.length - fresh.length;
         // only entries from the old in-app CLZ importer qualify; comics from converted files carry clzBatch/seriesGroup
         const oldClz = b.source === "clz-import" ? S.comics.filter(c => c.importedFrom === "CLZ" && !ids.has(c.id) && !c.clzBatch && !c.seriesGroup) : [];
-        box.innerHTML = `<div class="confirm" style="display:grid;gap:10px"><span>${priceOnly ? "Add " + b.valueRules.length + " price ranges for " + new Set(b.valueRules.map(r => r.s)).size + " series" + (replaceFor.size ? " (the current ranges of " + replaceFor.size + " of them are replaced)" : "") + "? Your comics stay as they are." : isClz ? (fresh.length ? "Add " + fresh.length + " comics from your CLZ collection?" : "All comics in this file are already in your archive.") + (known && fresh.length ? " " + known + " already in your archive stay as they are." : "") : "Restore " + b.comics.length + (b.comics.length === 1 ? " entry" : " entries") + " from " + esc(stampDate(b.exported)) + "?" + (kept ? " " + kept + (kept === 1 ? " entry was" : " entries were") + " changed on this phone after the backup: " + (kept === 1 ? "it stays" : "they stay") + " as on the phone." : "")}</span>${isClz ? "" : backupCompare(b)}
+        box.innerHTML = `<div class="confirm" style="display:grid;gap:10px"><span>${patchOnly ? "Change details of " + patchN + " of your series" + (Object.values(b.seriesPatch).every(pa => pa && Object.keys(pa).join() === "origin") ? " (only Origin)" : "") + "? Your comics and everything else stay as they are." : priceOnly ? "Add " + b.valueRules.length + " price ranges for " + new Set(b.valueRules.map(r => r.s)).size + " series" + (replaceFor.size ? " (the current ranges of " + replaceFor.size + " of them are replaced)" : "") + "? Your comics stay as they are." : isClz ? (fresh.length ? "Add " + fresh.length + " comics from your CLZ collection?" : "All comics in this file are already in your archive.") + (known && fresh.length ? " " + known + " already in your archive stay as they are." : "") : "Restore " + b.comics.length + (b.comics.length === 1 ? " entry" : " entries") + " from " + esc(stampDate(b.exported)) + "?" + (kept ? " " + kept + (kept === 1 ? " entry was" : " entries were") + " changed on this phone after the backup: " + (kept === 1 ? "it stays" : "they stay") + " as on the phone." : "")}</span>${isClz ? "" : patchOnly ? "" : backupCompare(b)}
           ${oldClz.length ? `<label class="check" style="min-height:0"><input id="rmold" type="checkbox" checked> Remove the ${oldClz.length} entries from the earlier CLZ import first</label>` : ""}
           <div class="row"><button class="primary" id="yesrest"${isClz && !fresh.length && !oldClz.length ? " disabled" : ""}>${isClz ? "Add" : "Restore"}</button><button id="norest">Cancel</button></div></div>`;
         $("#norest").onclick = () => { box.innerHTML = ""; clear(); };
@@ -826,7 +828,7 @@ VIEWS.backup = {
             const n = await saveMany(fresh, d => { box.innerHTML = `<div class="banner">${isClz ? "Adding" : "Restoring"}… ${d} of ${fresh.length}</div>`; }, true);
             await adoptLooseSeries();
             if (typeof mergeComicBooks === "function") await mergeComicBooks().catch(e => console.error("mergeComicBooks", e));   // an older backup brings "Comic book" entries back
-            await refreshStorageInfo(); toast(priceOnly ? "Price ranges added" : (isClz ? "Added " : "Restored ") + n + (n === 1 ? " entry" : " entries")); render();
+            await refreshStorageInfo(); toast(patchOnly ? patchN + (patchN === 1 ? " series" : " series") + " updated" : priceOnly ? "Price ranges added" : (isClz ? "Added " : "Restored ") + n + (n === 1 ? " entry" : " entries")); render();
           } catch (x) { box.innerHTML = '<div class="banner warn">' + esc(errText(x)) + '</div>'; }
         };
       }

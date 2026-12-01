@@ -599,7 +599,7 @@ async function mergeSeries(fromKey, toKey) {
     S.bookMeta = meta; S.bookSizes = sizes; S.bookSeriesExtra = (S.bookSeriesExtra || []).filter(x => x.name !== a);
   } else {
     const f = seriesById(fromKey), t = seriesById(toKey);
-    ["short", "code", "country", "pubHouse", "format", "about", "aboutSrc", "first", "perYear", "firstYear", "lastYear", "issueList", "defaultEdition"].forEach(k => { if (empty(t[k]) && !empty(f[k])) t[k] = f[k]; });
+    ["short", "code", "country", "origin", "pubHouse", "format", "about", "aboutSrc", "first", "perYear", "firstYear", "lastYear", "issueList", "defaultEdition"].forEach(k => { if (empty(t[k]) && !empty(f[k])) t[k] = f[k]; });
     if (+f.latest > +t.latest) t.latest = f.latest;
     if (f.firstYear && t.firstYear) t.firstYear = Math.min(+f.firstYear, +t.firstYear); if (f.lastYear && t.lastYear) t.lastYear = Math.max(+f.lastYear, +t.lastYear);
     S.series = S.series.filter(x => x !== f);
