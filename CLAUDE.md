@@ -97,13 +97,13 @@ except typing the reply itself. Say in the report that the reply writing and Git
   on singles, moves book: price ranges only when all of a book series went to one comic series, cleans bookSeriesExtra. Book-series drafts
   (collection.js, add.js "next volume", gaps.js) always bookType "book". "Fill from book databases" calls Books.lookupIsbn + fillEmptyFromBook
   only (never series/number/title). Retest: + simulated restore of the old backup (nothing comes back) and a forced re-run (0 new series).
-- **da-v256 (committed 2026-12-01, not published; check stats-collection + visit):** comic series get "Origin" (Edit series, next to
+- **da-v256 published 2026-12-01 23:33 (with v257; check run stats-collection,stats-stories,stories + visit: no errors):** comic series get "Origin" (Edit series, next to
   "Country (this edition)"); Stats › Collection › Countries: switch "Published in · Comes from" (S.statFrom, default Published in; empty Origin =
   edition country); countryOf matches codes case-blind (hand-typed "SE" now = Sweden, was shown as "SE"). Valhall = DK, Ragnarök = NO (the user).
-- **da-v257 (committed 2026-12-01, not published; check stats-stories,stats-collection + visit):** Origin rule (the user's, 2026-12-01): where the
+- **da-v257 published 2026-12-01 23:33 (check run: no errors; shot shows the new card: LTB/KAP Italy 100 %, MM Newspaper strips, legend, Pages/Stories + Biggest/Most mixed):** Origin rule (the user's, 2026-12-01): where the
   characters first appeared (all Disney = US; LTB Young Comics/Premium Plus are young Donald/Mickey series made in Italy, NOT W.I.T.C.H.: still US).
   Origin hint in Edit series; Restore seriesPatch and batch patch accept "origin". Restore file series-origin-2026-12-01.json (108 series incl. the
-  6 made by mergeComicBooks; sent in chat, not committed). Stats › Stories: new card "Where each series' stories come from" (per series stacked
+  6 made by mergeComicBooks; sent in chat, not committed). Waiting on the phone: load it (More › Backup › Restore). Stats › Stories: new card "Where each series' stories come from" (per series stacked
   seg-bar by ORIGIN group, Pages/Stories switch S.stOrigW, Biggest/Most mixed S.stOrigSort, 8 + Show all, "few" when ≤2 copies; no tap-through).
   XPW label "Film & TV comics · Italy" → "Disney Italia · international" (note explains). Not tested in a browser here: check the shot.
   Tap-through (go 2026-12-01 22:53): tapping a coloured part (data-oset/data-oorg, bars 22px high) → storiesGo({oser, oorig, status: "owned"}) (first try used "all" = with wishlist stories the bar doesn't count; fixed 2026-12-01); Stories

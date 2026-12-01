@@ -359,4 +359,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | Fix da-v257 tap-through: open Stories on Owned (was Both); a comment first broke the line, caught by the syntax check and fixed | under 1 min | under 1 min (22:59 → 22:59:46) |
 | 2026-12-01 | Independent review of da-v256/257 + Origin file: nothing serious; Japan missing in country names, confusing restore message, 3 nits | 2–3 min | 2–3 min (23:00 → 23:03:20) |
 | 2026-12-01 | da-v257 review fixes: Japan, clear message for series-only Restore files, chip only where it filters + short name, Merge keeps Origin | 1–2 min | under 1 min (23:31 → 23:31:48) |
+| 2026-12-01 | Publish da-v256 + da-v257 + check run (3 screens + visit: no errors, new card checked on the shot) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 2 min of waiting (23:32 → 23:35:12) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
