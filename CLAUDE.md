@@ -80,10 +80,10 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (miss retried after 30 days), else catalogue/story-series-desc.json (48 by Claude, marked); first sentence in Stories › Story series list.
   Matching: German-looking names first (deScore), strict test isSeriesIntro (first 2 sentences "ist eine … serie/reihe", not "Geschichte aus der Serie"),
   then Duckipedia search with the first name (result must contain one of the names); "Wrong text?" link sets {wrong:true} for good.
-- **da-v254 (committed 2026-11-30, not published; check stats-reading,todo-list):** Unread pile: "(N books and M comics without a page count)",
+- **da-v254 published 2026-12-01 12:25 (with v255; check run no errors):** Unread pile: "(N books and M comics without a page count)",
   without those marked "Can't be done" for pages, each part opens its list (pick unreadnopg||b/c); To do: new line "without pages (comics)"
   (id miss:pagesc, scope c = not isNovel, so comic albums in book form like "Ende gut, alles gut!" count as comics).
-- **da-v255 (committed 2026-11-30, not published; check new-comic,edit-comic,series-tools,wishlist-books,series + visit):** no more "Comic book" type
+- **da-v255 published 2026-12-01 12:25 (check run new-comic,edit-comic,series-tools,wishlist-books,series,stats-reading,todo-list,prices + visit: no errors; Add shows Comic | Book; test data's "Ende gut" now a comic #1):** no more "Comic book" type
   (the user's wish: an LTB and a manga differ only in INDUCKS). Add: Comic | Book; comic form: Author or creator + Translator (shown when the series isn't
   in INDUCKS or filled), "Fill from book databases" next to ISBN (comicFromCode; fillEmptyFromBook fills only empty fields). mergeComicBooks() (series.js,
   at start and after a restore, idempotent): comic books in a numbered book series → bookToComicSeries(name, "Other"); without a volume → single
