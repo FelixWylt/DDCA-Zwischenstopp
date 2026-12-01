@@ -352,4 +352,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | Research: origin of the user's comic series (34 non-Disney by knowledge + backup, Disney by their stories' codes) + delivery plan | 1–2 min | 0–0 min (12:45 → 12:45:48) |
 | 2026-12-01 | Check: Disney origin by story codes (page weights, majorities, unclear codes) | 0–1 min | 0–0 min (12:51 → 12:51:37) |
 | 2026-12-01 | Check: LTB Young Comics / Premium Plus are not W.I.T.C.H. (young Donald/Mickey series made in Italy, XPW MDT) | under 1 min | 0–1 min (12:59 → 13:00:23) |
+| 2026-12-01 | da-v257 Origin hint + Restore/batch accept origin + origin Restore file (108 series) + Stats card per-series story origins + XPW label | 2–3 min | 1–2 min (13:02 → 13:04:02) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

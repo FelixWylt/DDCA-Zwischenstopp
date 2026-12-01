@@ -657,7 +657,7 @@ VIEWS.series = {
       <label><span class="l">INDUCKS code</span><input data-k="code" class="mono" value="${esc(s.code)}" placeholder="de/LTB"></label>
       <div class="wide small inducksnote" data-ni="${i}">${inducksNote(s)}</div>
       <label><span class="l">Country (this edition)</span><input data-k="country" value="${esc(s.country)}" maxlength="3"></label>
-      <label><span class="l">Origin</span><input data-k="origin" value="${esc(s.origin || "")}" maxlength="3" placeholder="e.g. DK, BE, US"></label>
+      <label><span class="l">Origin</span><input data-k="origin" value="${esc(s.origin || "")}" maxlength="3" placeholder="where the characters first appeared: US, BE, DK …"></label>
       <label><span class="l">Single comic</span><select data-k="single"><option value=""${!s.single ? " selected" : ""}>Automatic${isSingleSeries(Object.assign({}, s, { single: "" })) ? " (yes: one volume in INDUCKS)" : ""}</option><option value="yes"${s.single === "yes" ? " selected" : ""}>Yes: list under Single comics</option><option value="no"${s.single === "no" ? " selected" : ""}>No: own folder</option></select></label>
       <label><span class="l">Numbering</span><select data-k="numbering"><option value="running"${s.numbering !== "year" ? " selected" : ""}>Running number</option><option value="year"${s.numbering === "year" ? " selected" : ""}>Per year</option></select></label>
       ${s.numbering === "year"

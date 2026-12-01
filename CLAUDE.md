@@ -100,6 +100,12 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v256 (committed 2026-12-01, not published; check stats-collection + visit):** comic series get "Origin" (Edit series, next to
   "Country (this edition)"); Stats › Collection › Countries: switch "Published in · Comes from" (S.statFrom, default Published in; empty Origin =
   edition country); countryOf matches codes case-blind (hand-typed "SE" now = Sweden, was shown as "SE"). Valhall = DK, Ragnarök = NO (the user).
+- **da-v257 (committed 2026-12-01, not published; check stats-stories,stats-collection + visit):** Origin rule (the user's, 2026-12-01): where the
+  characters first appeared (all Disney = US; LTB Young Comics/Premium Plus are young Donald/Mickey series made in Italy, NOT W.I.T.C.H.: still US).
+  Origin hint in Edit series; Restore seriesPatch and batch patch accept "origin". Restore file series-origin-2026-12-01.json (108 series incl. the
+  6 made by mergeComicBooks; sent in chat, not committed). Stats › Stories: new card "Where each series' stories come from" (per series stacked
+  seg-bar by ORIGIN group, Pages/Stories switch S.stOrigW, Biggest/Most mixed S.stOrigSort, 8 + Show all, "few" when ≤2 copies; no tap-through).
+  XPW label "Film & TV comics · Italy" → "Disney Italia · international" (note explains). Not tested in a browser here: check the shot.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

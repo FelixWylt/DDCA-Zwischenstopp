@@ -1344,7 +1344,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 256;
+const APP_BUILD = 257;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;
@@ -1372,7 +1372,7 @@ async function applyPriceBatch() {
     // a range that is already there (same series, numbers, edition, price) isn't added twice (after a restore the app may not know a list was added)
     const rk = r => [r.s, r.from, r.to, r.ed || "", r.price, r.cur].join("|"), had = new Set((S.valueRules || []).map(rk)), add = rules.filter(r => !had.has(rk(r)));
     S.valueRules = (S.valueRules || []).concat(add); n += add.length;
-    if (se && e.patch && typeof e.patch === "object") ["numbering", "perYear", "firstYear", "lastYear", "defaultEdition", "issueList", "latest", "first"].forEach(k => { if (k in e.patch) se[k] = e.patch[k]; });
+    if (se && e.patch && typeof e.patch === "object") ["numbering", "perYear", "firstYear", "lastYear", "defaultEdition", "issueList", "latest", "first", "origin"].forEach(k => { if (k in e.patch) se[k] = e.patch[k]; });
     // a series switched from running numbers to year/number (Herman Hedning): your copies get their new numbers ("86" -> "2009/06")
     if (e.renumber && typeof e.renumber === "object") {
       const moved = S.comics.filter(c => c.seriesId === e.id && e.renumber[String(c.issueLabel || c.issue || "")]).map(c => { const p = parseIssue(se, e.renumber[String(c.issueLabel || c.issue || "")]); return Object.assign({}, c, { issue: p.label, issueLabel: p.label, issueNum: p.n, issueSort: p.sort, issueYear: p.year || null }); });
