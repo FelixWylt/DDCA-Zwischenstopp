@@ -333,24 +333,25 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | Lookup: Unread pile '13 without a page count' vs To do 'without pages (books)' 1 | 0–1 min | 0–1 min (15:56 → 15:57:10) |
 | 2026-11-30 | Lookup in backup: 13 unread without pages = 11 comics + 2 books (1 marked can't be done) | 0–1 min | 0–1 min (15:57 → 15:58:12) |
 | 2026-11-30 | da-v254 Unread pile: books/comics apart, without can't-be-done, tappable + To do 'without pages (comics)' + backup check | 1–2 min | 0–1 min (16:00 → 16:01:23) |
-| 2026-11-30 | Answer: is the 'Comic book' type needed? (code + backup: 20 entries, 15 Frieren wishes) | 1–2 min | 0–0 min (16:04 → 16:04:21) |
+| 2026-11-30 | Answer: is the 'Comic book' type needed? (code + backup: 20 entries, 15 Frieren wishes) | 1–2 min | under 1 min (16:04 → 16:04:21) |
 | 2026-11-30 | Answer: a name for 'Comic book' that fits manga and cartoon collections | under 1 min | 0–1 min (16:07 → 16:08:00) |
 | 2026-11-30 | Lookup: what 'Comic book' (kind book) does vs 'Comic issue' in the code (LTB vs manga question) | 1–2 min | 0–1 min (16:14 → 16:15:10) |
-| 2026-11-30 | Answer: difference between merging the types and the 'Find it by' switch | under 1 min | 0–0 min (16:18 → 16:18:43) |
-| 2026-11-30 | Answer: risk of merging the comic types when a backup exists | under 1 min | 0–0 min (16:20 → 16:20:49) |
-| 2026-11-30 | Lookup: Refresh all books scope + ISBNs on comic issues (14 of 721) for the type merge | 0–1 min | 0–0 min (16:24 → 16:24:45) |
-| 2026-11-30 | Answer: would effort 'extra' lower the merge risks (Jekyll & Hyde = graphic novel) | under 1 min | 0–0 min (16:27 → 16:27:54) |
+| 2026-11-30 | Answer: difference between merging the types and the 'Find it by' switch | under 1 min | under 1 min (16:18 → 16:18:43) |
+| 2026-11-30 | Answer: risk of merging the comic types when a backup exists | under 1 min | under 1 min (16:20 → 16:20:49) |
+| 2026-11-30 | Lookup: Refresh all books scope + ISBNs on comic issues (14 of 721) for the type merge | 0–1 min | under 1 min (16:24 → 16:24:45) |
+| 2026-11-30 | Answer: would effort 'extra' lower the merge risks (Jekyll & Hyde = graphic novel) | under 1 min | under 1 min (16:27 → 16:27:54) |
 | 2026-11-30 | da-v255 'Comic book' merged into Comic (Add types, ISBN fill for comics, migration, Refresh all comics ISBN step, sheets, prices) + test run on backup | 5–6 min (including about 1 min of waiting) | 4–5 min, no waiting yet (16:29 → 16:34:42) |
-| 2026-11-30 | Answer: is a clean test run suspicious? (what the test covered and didn't) + typo fix in notes | under 1 min | 0–0 min (16:36 → 16:36:30) |
+| 2026-11-30 | Answer: is a clean test run suspicious? (what the test covered and didn't) + typo fix in notes | under 1 min | under 1 min (16:36 → 16:36:30) |
 | 2026-11-30 | Answer: what the fresh helper (independent review) is | under 1 min | 0–1 min (16:39 → 16:40:03) |
 | 2026-11-30 | Independent review (helper) of da-v254/255: 1 bug (restore of old backup → duplicate series), 4 risks, nits; main ones checked | 2–3 min | 1–2 min (16:41 → 16:43:23) |
 | 2026-12-01 | da-v255 review fixes (restore-safe conversion, reuse series, ISBN button empty-only, book drafts, leftovers) + retest with restore simulation | 2–3 min | 1–2 min (12:11 → 12:13:21) |
 | 2026-12-01 | Publish da-v254 + da-v255 + check run (8 screens + prices + visit: no errors) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (12:24 → 12:27:09) |
-| 2026-12-01 | Lookup: groups/country for Valhall (Danish) and Ragnarök (Norwegian) | under 1 min | 0–0 min (12:38 → 12:38:44) |
-| 2026-12-01 | Lookup + plan: origin country for comic series (countryOf, Stats Countries card) | 0–1 min | 0–0 min (12:39 → 12:39:45) |
-| 2026-12-01 | da-v256 Origin field for comic series + Stats 'Published in · Comes from' switch + country codes case-blind | 1–2 min | 0–0 min (12:42 → 12:42:40) |
-| 2026-12-01 | Research: origin of the user's comic series (34 non-Disney by knowledge + backup, Disney by their stories' codes) + delivery plan | 1–2 min | 0–0 min (12:45 → 12:45:48) |
-| 2026-12-01 | Check: Disney origin by story codes (page weights, majorities, unclear codes) | 0–1 min | 0–0 min (12:51 → 12:51:37) |
+| 2026-12-01 | Lookup: groups/country for Valhall (Danish) and Ragnarök (Norwegian) | under 1 min | under 1 min (12:38 → 12:38:44) |
+| 2026-12-01 | Lookup + plan: origin country for comic series (countryOf, Stats Countries card) | 0–1 min | under 1 min (12:39 → 12:39:45) |
+| 2026-12-01 | da-v256 Origin field for comic series + Stats 'Published in · Comes from' switch + country codes case-blind | 1–2 min | under 1 min (12:42 → 12:42:40) |
+| 2026-12-01 | Research: origin of the user's comic series (34 non-Disney by knowledge + backup, Disney by their stories' codes) + delivery plan | 1–2 min | under 1 min (12:45 → 12:45:48) |
+| 2026-12-01 | Check: Disney origin by story codes (page weights, majorities, unclear codes) | 0–1 min | under 1 min (12:51 → 12:51:37) |
 | 2026-12-01 | Check: LTB Young Comics / Premium Plus are not W.I.T.C.H. (young Donald/Mickey series made in Italy, XPW MDT) | under 1 min | 0–1 min (12:59 → 13:00:23) |
 | 2026-12-01 | da-v257 Origin hint + Restore/batch accept origin + origin Restore file (108 series) + Stats card per-series story origins + XPW label | 2–3 min | 1–2 min (13:02 → 13:04:02) |
+| 2026-12-01 | Check: Model/effort table vs support.claude.com (levels Low–Max, Opus 5.5 default Medium) and this chat's jobs | 1–2 min | under 1 min (22:44 → 22:44:25) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
