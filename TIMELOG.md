@@ -347,4 +347,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | da-v255 review fixes (restore-safe conversion, reuse series, ISBN button empty-only, book drafts, leftovers) + retest with restore simulation | 2–3 min | 1–2 min (12:11 → 12:13:21) |
 | 2026-12-01 | Publish da-v254 + da-v255 + check run (8 screens + prices + visit: no errors) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (12:24 → 12:27:09) |
 | 2026-12-01 | Lookup: groups/country for Valhall (Danish) and Ragnarök (Norwegian) | under 1 min | 0–0 min (12:38 → 12:38:44) |
+| 2026-12-01 | Lookup + plan: origin country for comic series (countryOf, Stats Countries card) | 0–1 min | 0–0 min (12:39 → 12:39:45) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
