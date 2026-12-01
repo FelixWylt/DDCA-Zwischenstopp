@@ -97,6 +97,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   on singles, moves book: price ranges only when all of a book series went to one comic series, cleans bookSeriesExtra. Book-series drafts
   (collection.js, add.js "next volume", gaps.js) always bookType "book". "Fill from book databases" calls Books.lookupIsbn + fillEmptyFromBook
   only (never series/number/title). Retest: + simulated restore of the old backup (nothing comes back) and a forced re-run (0 new series).
+- **da-v256 (committed 2026-12-01, not published; check stats-collection + visit):** comic series get "Origin" (Edit series, next to
+  "Country (this edition)"); Stats › Collection › Countries: switch "Published in · Comes from" (S.statFrom, default Published in; empty Origin =
+  edition country); countryOf matches codes case-blind (hand-typed "SE" now = Sweden, was shown as "SE"). Valhall = DK, Ragnarök = NO (the user).
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

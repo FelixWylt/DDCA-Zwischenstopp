@@ -133,7 +133,8 @@ function bookCountry(c) {
   const translated = c.translator || c.originalTitle || (c.origLang && c.origLang !== c.lang);
   return (!translated && LANG_COUNTRY[c.lang]) || "";
 }
-function countryOf(c) { if (c.kind === "book") return bookCountry(c) || "Not set"; const se = seriesById(c.seriesId); const k = se && (se.country || String(se.code || (catEntry(se) || {}).code || "").split("/")[0]); return k ? COUNTRY_NAMES[k] || k.toUpperCase() : "Not set"; }
+// da-v256: Stats › Countries can show where a comic comes from (series Origin; empty = the edition's country) instead of where it was published
+function countryOf(c) { if (c.kind === "book") return bookCountry(c) || "Not set"; const se = seriesById(c.seriesId); const k = se && ((S.statFrom === "from" && String(se.origin || "").trim()) || se.country || String(se.code || (catEntry(se) || {}).code || "").split("/")[0]); return k ? COUNTRY_NAMES[String(k).toLowerCase()] || String(k).toUpperCase() : "Not set"; }
 // a line chart over months, one line per series of values; tapping a month opens what was bought then
 function lineChart(ks, lines, pickType, bars, barWord) {
   if (!ks.length) return "";
@@ -312,7 +313,7 @@ VIEWS.stats = {
       // countries and languages
       const sc = scope === "b" ? "b" : scope === "c" ? "c" : "a";
       const countries = tallyOf(sel, c => [countryOf(c)], 8).map(([n, k]) => [n, k, `country|${n}|${sc}`]), langs = tallyOf(sel, c => [langOfEntry(c)], 8).map(([n, k]) => [n, k, `lang|${n}|${sc}`]);
-      const geo = card("Countries and languages", "", `${scope !== "c" ? note("Books count where the work first came out; comics where your edition was published.") : ""}${pickBars(countries)}<div class="small muted" style="margin-top:6px">Languages</div>${pickBars(langs)}`);
+      const geo = card("Countries and languages", "", `${scope !== "b" ? `<div class="seg small" role="group" aria-label="Comics count"><button type="button" data-cfrom="" aria-pressed="${S.statFrom !== "from"}">Published in</button><button type="button" data-cfrom="from" aria-pressed="${S.statFrom === "from"}">Comes from</button></div>` : ""}${note(scope === "b" ? "Books count where the work first came out." : S.statFrom === "from" ? "Comics count where they come from (Origin in Edit series; a series without one counts its edition's country)" + (scope === "c" ? "." : "; books where the work first came out.") : "Comics count where your edition was published" + (scope === "c" ? "." : "; books where the work first came out."))}${pickBars(countries)}<div class="small muted" style="margin-top:6px">Languages</div>${pickBars(langs)}`);
       // completion: biggest or fewest missing
       const fewest = S.statCompl === "few", cl = perSeries.slice().map(x => Object.assign({ miss: x.tot - x.n }, x)).filter(x => !fewest || x.miss > 0)
         .sort(fewest ? (a, b) => a.miss - b.miss || b.n - a.n : (a, b) => b.n - a.n);
@@ -522,6 +523,7 @@ VIEWS.stats = {
     document.querySelectorAll("[data-sscope]").forEach(b => b.onclick = () => { S.statScope = b.dataset.sscope; renderKeep(); });
     document.querySelectorAll("[data-money]").forEach(b => b.onclick = () => { S.statMoney = b.dataset.money; renderKeep(); });
     document.querySelectorAll("[data-compl]").forEach(b => b.onclick = () => { S.statCompl = b.dataset.compl; renderKeep(); });
+    document.querySelectorAll("[data-cfrom]").forEach(b => b.onclick = () => { S.statFrom = b.dataset.cfrom; renderKeep(); });
     document.querySelectorAll("[data-fg]").forEach(b => b.onclick = () => { S.statFG = b.dataset.fg; renderKeep(); });
     document.querySelectorAll(".highlight[data-gap]").forEach(b => b.onclick = () => { S.gapSeries = b.dataset.gap; S.gapTab = "gaps"; nav("gaps"); });
     document.querySelectorAll("[data-stq]").forEach(b => b.onclick = () => storiesGo({ q: b.dataset.stq }));
