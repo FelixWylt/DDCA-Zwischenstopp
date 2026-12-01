@@ -106,7 +106,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   6 made by mergeComicBooks; sent in chat, not committed). Stats › Stories: new card "Where each series' stories come from" (per series stacked
   seg-bar by ORIGIN group, Pages/Stories switch S.stOrigW, Biggest/Most mixed S.stOrigSort, 8 + Show all, "few" when ≤2 copies; no tap-through).
   XPW label "Film & TV comics · Italy" → "Disney Italia · international" (note explains). Not tested in a browser here: check the shot.
-  Tap-through (go 2026-12-01 22:53): tapping a coloured part (data-oset/data-oorg, bars 22px high) → storiesGo({oser, oorig, status: "all"}); Stories
+  Tap-through (go 2026-12-01 22:53): tapping a coloured part (data-oset/data-oorg, bars 22px high) → storiesGo({oser, oorig, status: "owned"}) (first try used "all" = with wishlist stories the bar doesn't count; fixed 2026-12-01); Stories
   › All stories filters by series + storyOriginGroup(code) (STORY_ORIGIN + storyOriginGroup now top-level in stats.js), chip "Series · origin ✕".
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

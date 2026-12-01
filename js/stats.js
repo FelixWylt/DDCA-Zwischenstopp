@@ -552,7 +552,7 @@ VIEWS.stats = {
     document.querySelectorAll("[data-osw]").forEach(b => b.onclick = () => { S.stOrigW = b.dataset.osw; renderKeep(); });
     document.querySelectorAll("[data-oss]").forEach(b => b.onclick = () => { S.stOrigSort = b.dataset.oss; renderKeep(); });
     $("#stAllOS") && ($("#stAllOS").onclick = () => { S.statAllOrigSer = !S.statAllOrigSer; renderKeep(); });
-    document.querySelectorAll("[data-oset]").forEach(b => { const go = () => storiesGo({ oser: b.dataset.oset, oorig: b.dataset.oorg, status: "all" }); b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+    document.querySelectorAll("[data-oset]").forEach(b => { const go = () => storiesGo({ oser: b.dataset.oset, oorig: b.dataset.oorg, status: "owned" /* the card counts owned stories */ }); b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
     document.querySelectorAll("[data-fg]").forEach(b => b.onclick = () => { S.statFG = b.dataset.fg; renderKeep(); });
     document.querySelectorAll(".highlight[data-gap]").forEach(b => b.onclick = () => { S.gapSeries = b.dataset.gap; S.gapTab = "gaps"; nav("gaps"); });
     document.querySelectorAll("[data-stq]").forEach(b => b.onclick = () => storiesGo({ q: b.dataset.stq }));
