@@ -62,7 +62,7 @@ function gapWishesOf(key) { return S.comics.filter(c => c.status === "wanted" &&
 function gapWishDraft(key, label, lv) {   // one wish, like a single "Add to wishlist" tap on that square
   if (gapIsBook(key)) {
     const name = key.slice(5), mine = S.comics.filter(c => c.kind === "book" && c.seriesName === name), extra = (S.bookSeriesExtra || []).find(x => x.name === name), proto = mine[0] || { bookType: "book" };
-    return blankDraft({ kind: "book", bookType: proto.bookType || "", seriesId: "_book", seriesName: name, issue: label, author: proto.author || "", publisher: proto.publisher || "", lang: proto.lang || "", status: "wanted", wishLevel: lv });
+    return blankDraft({ kind: "book", bookType: "book", seriesId: "_book", seriesName: name, issue: label, author: proto.author || "", publisher: proto.publisher || "", lang: proto.lang || "", status: "wanted", wishLevel: lv });
   }
   const se = seriesById(key), p = parseIssue(se, label);
   return Object.assign(blankDraft({ seriesId: se.id, seriesName: se.name, issue: label, status: "wanted", wishLevel: lv }), { issueLabel: p.label, issueSort: p.sort, issueYear: p.year || null, issueNum: p.n });

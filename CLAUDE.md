@@ -92,6 +92,11 @@ except typing the reply itself. Say in the report that the reply writing and Git
   also under id:x-frieren-beyond-journey-s-end / id:x-ragnarok (restore-batch unchanged: already added). Test on the 2026-11-30 backup: 20 moved
   (15 Frieren wishes, Valhall, Ragnarök, 2 Chappatte, Jekyll & Hyde), 945/945 entries, 864/864 price ranges, nothing else changed, 2nd run 0.
   The user's German Frieren series sits under Disney (told 2026-11-30).
+  Fixes after an independent review (go 2026-12-01): mergeComicBooks no longer calls bookToComicSeries: it reuses an x- series of the same name
+  (no "-2"), gives moved entries updatedAt = now (an older backup or Restore file can't bring "Comic book" copies back), keeps a volume number
+  on singles, moves book: price ranges only when all of a book series went to one comic series, cleans bookSeriesExtra. Book-series drafts
+  (collection.js, add.js "next volume", gaps.js) always bookType "book". "Fill from book databases" calls Books.lookupIsbn + fillEmptyFromBook
+  only (never series/number/title). Retest: + simulated restore of the old backup (nothing comes back) and a forced re-run (0 new series).
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

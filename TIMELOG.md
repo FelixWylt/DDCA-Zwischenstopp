@@ -344,4 +344,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-11-30 | Answer: is a clean test run suspicious? (what the test covered and didn't) + typo fix in notes | under 1 min | 0–0 min (16:36 → 16:36:30) |
 | 2026-11-30 | Answer: what the fresh helper (independent review) is | under 1 min | 0–1 min (16:39 → 16:40:03) |
 | 2026-11-30 | Independent review (helper) of da-v254/255: 1 bug (restore of old backup → duplicate series), 4 risks, nits; main ones checked | 2–3 min | 1–2 min (16:41 → 16:43:23) |
+| 2026-12-01 | da-v255 review fixes (restore-safe conversion, reuse series, ISBN button empty-only, book drafts, leftovers) + retest with restore simulation | 2–3 min | 1–2 min (12:11 → 12:13:21) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

@@ -90,7 +90,7 @@ async function comicFromCode(d, code, ext) {
       if (catEntry(se)) setTimeout(() => $("#lookup") && $("#lookup").click(), 50);
     } else {
       fillEmptyFromBook(d, r); render();
-      bookMsg(`<div class="banner warn">ISBN ${isbn}: ${esc(r.title || "found")}${r.rawSeries ? " (" + esc(r.rawSeries + (r.rawVolume ? " " + r.rawVolume : "")) + ")" : ""}. That series isn't one of yours yet: pick the series and number, or add the series under Series. If it's a single volume, add it as a <strong>Comic book</strong> instead.</div>`);
+      bookMsg(`<div class="banner warn">ISBN ${isbn}: ${esc(r.title || "found")}${r.rawSeries ? " (" + esc(r.rawSeries + (r.rawVolume ? " " + r.rawVolume : "")) + ")" : ""}. That series isn't one of yours yet: pick the series and number, or add the series under Series. If it's a one-off volume, add it as a single comic (a series that holds just this one).</div>`);
     }
     return;
   }

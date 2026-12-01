@@ -198,7 +198,7 @@ VIEWS.collection = {
       S.editing = null; S.draft = null;
       const c = S.col || {};
       if (S.colTab === "books") { S.draft = blankDraft({ kind: "book", bookType: "book", seriesId: "_book", seriesName: c.s && c.s.startsWith("book:") ? c.s.slice(5) : "" }); nav("add"); return; }
-      if (c.s && c.s.startsWith("book:")) S.draft = blankDraft({ kind: "book", seriesId: "_book", seriesName: c.s.slice(5) });
+      if (c.s && c.s.startsWith("book:")) S.draft = blankDraft({ kind: "book", bookType: "book", seriesId: "_book", seriesName: c.s.slice(5) });
       else if (c.s && seriesById(c.s)) S.draft = blankDraft({ seriesId: c.s });
       nav("add");
     };

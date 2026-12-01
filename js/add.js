@@ -231,7 +231,18 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
     if ($("#isbnsbn")) { const sb = $("#isbnsbn"), inp = $("#f-isbn"); inp.addEventListener("input", () => { sb.hidden = !Books.isItalian(inp.value); }); sb.onclick = () => { const u = Books.sbnUrl(inp.value); if (u) window.open(u, "_blank", "noopener"); }; }
     $("#f-isbn") && ($("#f-isbn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (d.kind === "book") fillFromIsbn(d, grab); else e.target.blur(); } });
     // da-v255: comics found by ISBN (manga, albums …): the same lookup on a tap; empty fields are filled from the book databases
-    $("#isbnlook") && ($("#isbnlook").onclick = async () => { grab(); const sc = splitCode(d.isbn || ""); if (!sc) { bookMsg('<div class="banner warn">Type the ISBN first (13 digits, or 10 on older books).</div>'); return; } await comicFromCode(d, sc.isbn || sc.code, sc.ext || ""); });
+    // the button only fills EMPTY fields (author, publisher, pages, cover …); series, number and a typed title are never changed
+    $("#isbnlook") && ($("#isbnlook").onclick = async () => {
+      grab(); const isbn = window.Books && Books.normalize(String(d.isbn || "").split(/\s+/)[0]);
+      if (!isbn) { bookMsg('<div class="banner warn">Type the ISBN first (13 digits, or 10 on older books).</div>'); return; }
+      bookMsg('<div class="banner">Asking the book databases…</div>');
+      try {
+        const res = await Books.lookupIsbn(isbn), r = res.data;
+        if (!r) { bookMsg(`<div class="banner warn">${res.offline ? "No connection right now: try again later." : "The book databases don't know this ISBN."}</div>`); return; }
+        const before = JSON.stringify(d); fillEmptyFromBook(d, r); render();
+        bookMsg(JSON.stringify(d) === before ? '<div class="banner">Nothing new: every field the databases know is already filled.</div>' : '<div class="banner ok">Empty fields filled from the book databases. Check them before saving.</div>');
+      } catch (e) { bookMsg('<div class="banner warn">The lookup failed: try again later.</div>'); }
+    });
     if (d.kind !== "book" && $("#f-isbn")) $("#f-isbn").onchange = async e => {
       const sc = splitCode(e.target.value); if (!sc) return;
       grab(); await comicFromCode(d, sc.isbn || sc.code, sc.ext || "");
@@ -563,7 +574,7 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
         toast("✓ " + (moved ? "Moved from your wishlist to your collection: " : S.editing ? "Changes saved: " : c.status === "wanted" ? "Added to your wishlist: " : notOwned(c) ? "Saved as read (not owned): " : "Saved to your archive: ") + (c.title || "book") + lotNote);
         if (next) {
           S.editing = null;
-          S.draft = blankDraft({ kind: "book", bookType: c.bookType || "", seriesId: "_book", seriesName: c.seriesName, issue: vm ? String(Math.floor(+vm[0]) + 1) : "", author: c.author, publisher: c.publisher, format: c.format, lang: c.lang, status: c.status, currency: c.currency, source: c.source, purchaseDate: c.purchaseDate, link: c.link || "", genre: c.genre || "", read: notOwned(c) || undefined, readDate: notOwned(c) ? todayIso() : undefined, location: c.location, lotId: c.lotId || "", lotTotal: c.lotId ? c.lotTotal : "", lotParts: c.lotId ? c.lotParts || null : null, pricePaid: c.lotId ? "" : c.pricePaid, priceParts: c.lotId ? null : c.priceParts || null });
+          S.draft = blankDraft({ kind: "book", bookType: "book", seriesId: "_book", seriesName: c.seriesName, issue: vm ? String(Math.floor(+vm[0]) + 1) : "", author: c.author, publisher: c.publisher, format: c.format, lang: c.lang, status: c.status, currency: c.currency, source: c.source, purchaseDate: c.purchaseDate, link: c.link || "", genre: c.genre || "", read: notOwned(c) || undefined, readDate: notOwned(c) ? todayIso() : undefined, location: c.location, lotId: c.lotId || "", lotTotal: c.lotId ? c.lotTotal : "", lotParts: c.lotId ? c.lotParts || null : null, pricePaid: c.lotId ? "" : c.pricePaid, priceParts: c.lotId ? null : c.priceParts || null });
           render(); $("#f-title") && $("#f-title").focus();
         } else goBack(() => { S.col = isNovel(saved) ? (saved.seriesName ? { p: NOVEL_PUB, g: BOOK_GROUP, s: seriesKeyOf(saved) } : {}) : { p: publisherOf(saved), g: BOOK_GROUP, s: seriesKeyOf(saved) }; if (isNovel(saved)) S.colTab = "books"; S.filters.q = ""; S.filters.status = saved.status === "wanted" ? "wanted" : notOwned(saved) ? "notowned" : "owned"; nav("collection"); });
       } catch (e) { toast(errText(e)); btns.forEach(b => b.disabled = false); }

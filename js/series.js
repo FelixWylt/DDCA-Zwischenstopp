@@ -513,36 +513,57 @@ async function bookToComicSeries(name, universe) {
   return se;
 }
 // ---- da-v255: no more "Comic book" type: comics in book form become comics. A book series of them becomes your own comic series
-// (volumes keep their numbers, price ranges, size and description go along); one without a volume number becomes a single comic ----
+// (volumes keep their numbers, price ranges, size and description go along); one without a volume number becomes a single comic.
+// Safe to run again (at every start and after a restore): an existing comic series of the same name is reused, never a second "-2" one;
+// moved entries get a new "last changed" time, so restoring an older backup can't bring the old "Comic book" copies back over them.
+// Returns how many entries became comics. ----
 async function mergeComicBooks() {
   const cb = S.comics.filter(c => c.kind === "book" && c.bookType !== "book");
   if (!cb.length) return 0;
-  const volName = c => String(c.seriesName || "").trim() && String(c.issue || "").trim() ? c.seriesName : "";
   // a book series that also holds real books stays a book series: its comics count as books there
   const mixed = new Set(S.comics.filter(c => c.kind === "book" && c.bookType === "book" && c.seriesName).map(c => c.seriesName));
-  const names = [...new Set(cb.map(volName).filter(Boolean))].filter(n => !mixed.has(n));
-  for (const n of names) await bookToComicSeries(n, OTHER_PUB);
-  const rest = S.comics.filter(c => c.kind === "book" && c.bookType !== "book");
-  const toBook = rest.filter(c => mixed.has(c.seriesName)).map(c => Object.assign({}, c, { bookType: "book" }));
-  const singles = [];
-  rest.filter(c => !mixed.has(c.seriesName)).forEach(c => {
-    const name = String(c.title || c.seriesName || "Comic").trim().slice(0, 120);
+  const now = new Date().toISOString(), fix = [], targets = new Map();   // old book series name -> ids of the comic series its entries went to
+  let changedSeries = false, comics = 0;
+  const sameName = (name, single) => S.series.find(s => String(s.id).startsWith("x-") && norm(s.name) === norm(name) && (s.single === "yes") === single);
+  const newSeries = (name, extra) => {
     const used = new Set(S.series.map(s => s.id)); let id = "x-" + slug(name), k = 2; while (used.has(id)) id = "x-" + slug(name) + "-" + k++;
-    const se = { id, name, short: "", publisher: OTHER_PUB, group: guessGroup(name), code: "", country: "", numbering: "running", latest: "", pubHouse: c.publisher || "", about: "", single: "yes", first: "" };
-    S.series.push(se);
-    singles.push(Object.assign(entryMovedTo(Object.assign({}, c, { issue: "1", issueLabel: "1" }), id), { bookType: "" }));
-    // a "book series" that only held this one (e.g. a publisher's name): its price ranges, size and description go along
-    const old = String(c.seriesName || "").trim();
-    if (old && !S.comics.some(x => x.id !== c.id && x.kind === "book" && x.seriesName === old)) {
-      (S.valueRules || []).forEach(r => { if (r.s === "book:" + old) r.s = id; });
-      const sizes = Object.assign({}, S.bookSizes || {}), meta = Object.assign({}, S.bookMeta || {}); delete sizes[old]; delete meta[old]; S.bookSizes = sizes; S.bookMeta = meta;
-    }
+    const se = Object.assign({ id, name, short: "", publisher: OTHER_PUB, group: guessGroup(name), code: "", country: "", numbering: "running", latest: "", pubHouse: "", about: "" }, extra);
+    S.series.push(se); changedSeries = true; return se;
+  };
+  const toComic = (c, se, issue) => { comics++; const old = String(c.seriesName || "").trim(); if (old) (targets.get(old) || targets.set(old, new Set()).get(old)).add(se.id);
+    return Object.assign(entryMovedTo(Object.assign({}, c, { issue, issueLabel: issue }), se.id), { kind: "issue", bookType: "", updatedAt: now }); };
+  const groups = new Map();
+  cb.forEach(c => {
+    if (mixed.has(c.seriesName)) { fix.push(Object.assign({}, c, { bookType: "book", updatedAt: now })); return; }
+    const name = String(c.seriesName || "").trim(), key = name && String(c.issue || "").trim() ? "s:" + name : "1:" + c.id;
+    (groups.get(key) || groups.set(key, []).get(key)).push(c);
   });
-  const fix = toBook.concat(singles);
-  if (singles.length) await saveSeries();
+  for (const [key, list] of groups) {
+    if (key.startsWith("s:")) {
+      const name = list[0].seriesName, m = bookInfo(name) || {}, size = parseInt((S.bookSizes || {})[name], 10) || 0, maxVol = Math.max(0, ...list.map(c => parseInt(c.issue, 10) || 0)), top = Math.max(size, maxVol);
+      let se = sameName(name, false);
+      if (!se) se = newSeries(name, { latest: top || "", pubHouse: m.publisher || "", about: m.about || "" });
+      else if (top > (parseInt(se.latest, 10) || 0)) { se.latest = top; changedSeries = true; }
+      list.forEach(c => fix.push(toComic(c, se, String(c.issue).trim())));
+    } else {
+      const c = list[0], name = String(c.title || c.seriesName || "Comic").trim().slice(0, 120);
+      const se = sameName(name, true) || newSeries(name, { single: "yes", first: "", pubHouse: c.publisher || "" });
+      fix.push(toComic(c, se, String(c.issue || "").trim() || "1"));   // a volume number it had stays
+    }
+  }
+  if (changedSeries) await saveSeries();
   if (fix.length) await saveMany(fix, null, true);
-  await setConfig("valueRules", S.valueRules || []); await setConfig("bookSizes", S.bookSizes || {}); await setConfig("bookSeriesInfo", S.bookMeta || {});
-  return cb.length;
+  // book series left without entries: their price ranges go to the one comic series they became (if it was one), size and description are dropped
+  const sizes = Object.assign({}, S.bookSizes || {}), meta = Object.assign({}, S.bookMeta || {});
+  targets.forEach((ids, old) => {
+    if (S.comics.some(x => x.kind === "book" && x.seriesName === old)) return;
+    if (ids.size === 1) { const id = [...ids][0], has = (S.valueRules || []).some(r => r.s === id);
+      (S.valueRules || []).forEach(r => { if (r.s === "book:" + old) r.s = has ? r.s : id; }); }
+    delete sizes[old]; delete meta[old]; S.bookSeriesExtra = (S.bookSeriesExtra || []).filter(x => x.name !== old);
+  });
+  S.bookSizes = sizes; S.bookMeta = meta;
+  await setConfig("valueRules", S.valueRules || []); await setConfig("bookSizes", sizes); await setConfig("bookSeriesInfo", meta); await setConfig("bookSeriesExtra", S.bookSeriesExtra || []);
+  return comics;
 }
 async function comicToBookSeries(se, bookType) {
   const name = se.name, cs = S.comics.filter(c => c.seriesId === se.id);
