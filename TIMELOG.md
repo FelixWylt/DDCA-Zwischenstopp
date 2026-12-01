@@ -355,4 +355,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | da-v257 Origin hint + Restore/batch accept origin + origin Restore file (108 series) + Stats card per-series story origins + XPW label | 2–3 min | 1–2 min (13:02 → 13:04:02) |
 | 2026-12-01 | Check: Model/effort table vs support.claude.com (levels Low–Max, Opus 5.5 default Medium) and this chat's jobs | 1–2 min | under 1 min (22:44 → 22:44:25) |
 | 2026-12-01 | Notes (effort table, failure rule, reviews for data changes) + da-v257 tap-through card → Stories filter | 2–3 min | 0–1 min (22:53 → 22:54:20) |
+| 2026-12-01 | Self-review of the tap-through (done below High): 1 mistake (status 'all' shows wishlist stories the bar doesn't count) | 1–2 min | 0–1 min (22:54 → 22:55:22) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
