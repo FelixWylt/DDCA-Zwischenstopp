@@ -357,4 +357,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | Notes (effort table, failure rule, reviews for data changes) + da-v257 tap-through card → Stories filter | 2–3 min | 0–1 min (22:53 → 22:54:20) |
 | 2026-12-01 | Self-review of the tap-through (done below High): 1 mistake (status 'all' shows wishlist stories the bar doesn't count) | 1–2 min | 0–1 min (22:54 → 22:55:22) |
 | 2026-12-01 | Fix da-v257 tap-through: open Stories on Owned (was Both); a comment first broke the line, caught by the syntax check and fixed | under 1 min | under 1 min (22:59 → 22:59:46) |
+| 2026-12-01 | Independent review of da-v256/257 + Origin file: nothing serious; Japan missing in country names, confusing restore message, 3 nits | 2–3 min | 2–3 min (23:00 → 23:03:20) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
