@@ -105,7 +105,7 @@ function loadStoryInfo() {
 // open Stories from somewhere else (Stats, a comic's page) with a clean slate: old filters (language rows, I have it,
 // Story series, Reprinted/Rated/Unread) would hide what was tapped
 function storiesGo(o) {
-  S.st = Object.assign(S.st || {}, { tab: "all", who: null, q: "", shown: 100, status: "owned", sub: "stories", olang: "", clang: "", pc: "", chl: "", ownf: "", reprinted: false, rated: false, unread: false }, o);
+  S.st = Object.assign(S.st || {}, { tab: "all", who: null, q: "", shown: 100, status: "owned", sub: "stories", olang: "", clang: "", pc: "", chl: "", ownf: "", reprinted: false, rated: false, unread: false, oser: "", oorig: "" }, o);
   nav("stories"); window.scrollTo(0, 0);
 }
 const _dn = {};
@@ -346,7 +346,7 @@ VIEWS.stories = {
     const inChips = [["owned", "Owned"], ["wanted", "Wishlist"], ["all", "Both"]].concat(st.tab === "all" && st.sub !== "series" && !st.who ? [["inducks", "All INDUCKS"]] : []).map(([k, l]) => chip(`data-stin="${k}"`, st.status === k, l)).join("");
     const filters = st.tab === "people"
       ? `<div class="fchips">${[["writers", "Writers"], ["artists", "Artists"], ["chars", "Characters"]].map(([k, l]) => chip(`data-role="${k}"`, st.role === k, l)).join("")}</div>`
-      : `<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
+      : `${st.oser && st.tab === "all" ? `<div class="fchips"><button type="button" class="fchip on" data-stoser="1" aria-label="Remove this filter">${esc(((seriesById(st.oser) || {}).name || "Series") + " · " + st.oorig)} ✕</button></div>` : ""}<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
     // filter rows (one swipe row each, only values you have): original language + language in your comics on All stories and
     // Favourites; the creator's own country on Writers/Artists; the language of your comics on Characters
     const optRow = (label, attr, cur, counts) => {
@@ -388,6 +388,7 @@ VIEWS.stories = {
     document.querySelectorAll("[data-stin]").forEach(b => b.onclick = () => { st.status = b.dataset.stin; st.shown = 100; render(); });
     $("[data-strep]") && ($("[data-strep]").onclick = () => { st.reprinted = !st.reprinted; st.shown = 100; render(); });
     $("[data-stunread]") && ($("[data-stunread]").onclick = () => { st.unread = !st.unread; st.shown = 100; render(); });
+    $("[data-stoser]") && ($("[data-stoser]").onclick = () => { st.oser = ""; st.oorig = ""; st.shown = 100; render(); });
     $("[data-strated]") && ($("[data-strated]").onclick = () => { st.rated = !st.rated; if (st.rated && st.sort === "title") st.sort = "rating"; st.shown = 100; render(); });
     // search 0.2 s after the last key, so typing or deleting quickly doesn't redraw the list for every letter
     $("#stq").oninput = e => { st.q = e.target.value; st.shown = 100; clearTimeout(st._t); st._t = setTimeout(drawStories, 200); };
@@ -565,6 +566,8 @@ function drawStories() {
         (total ? parts.map(([h, xs]) => { if (left <= 0) return ""; const shown = xs.slice(0, left); left -= shown.length; return `<h3 class="listhead">${esc(h)} <span class="muted">${xs.length}</span></h3><div class="list">${shown.map(storyRow).join("")}</div>`; }).join("")
           : '<div class="empty"><h3>No favourites yet</h3><p>Open a story under All stories and tap the heart.</p></div>') + more(total);
     } else {
+      // from Stats › Stories › "Where each series' stories come from" (da-v257): one series' stories of one origin
+      if (st.oser) list = list.filter(e => e.items.some(c => c.seriesId === st.oser) && storyOriginGroup(e.code) === st.oorig);
       if (st.reprinted) list = list.filter(e => e.items.length > 1);
       if (st.rated) list = list.filter(e => { const r = storyRate(e); return +r.rating > 0 || +r.writing > 0 || +r.art > 0; });
       if (st.unread) list = list.filter(e => !storyRead(e));

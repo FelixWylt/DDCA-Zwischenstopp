@@ -106,6 +106,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
   6 made by mergeComicBooks; sent in chat, not committed). Stats › Stories: new card "Where each series' stories come from" (per series stacked
   seg-bar by ORIGIN group, Pages/Stories switch S.stOrigW, Biggest/Most mixed S.stOrigSort, 8 + Show all, "few" when ≤2 copies; no tap-through).
   XPW label "Film & TV comics · Italy" → "Disney Italia · international" (note explains). Not tested in a browser here: check the shot.
+  Tap-through (go 2026-12-01 22:53): tapping a coloured part (data-oset/data-oorg, bars 22px high) → storiesGo({oser, oorig, status: "all"}); Stories
+  › All stories filters by series + storyOriginGroup(code) (STORY_ORIGIN + storyOriginGroup now top-level in stats.js), chip "Series · origin ✕".
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·
@@ -204,14 +206,26 @@ except typing the reply itself. Say in the report that the reply writing and Git
   this table, without working it out anew (saves energy):
   | Kind of job | Model | Effort |
   |---|---|---|
-  | Answers, explanations, value estimates, notes/CLAUDE.md edits | Opus (Sonnet is enough too) | low or medium |
-  | Price lists from a pasted CSV/table, one small fix | Opus (Sonnet is enough too) | medium |
-  | Bundles of several app changes, a new screen/filter, catalogue build changes | Opus | high |
-  | One very tricky bug that already failed once, or a big rebuild of a whole tab | Opus | extra |
-  | Only if Opus on extra failed twice on the same problem | Fable | high |
+  | Plain answers, explanations, notes/CLAUDE.md edits | Opus (Sonnet is enough too) | Low or Medium |
+  | Checks/research that draw conclusions from the user's data or the web; value estimates; price lists from a table; one small fix | Opus | Medium |
+  | Bundles of several changes, a new screen/card/filter, catalogue build changes | Opus | High |
+  | One very tricky bug that already failed once, a whole-tab rebuild | Opus | Extra high |
+  | Extra high failed on the same problem | Opus | Max |
+  | Max failed twice on the same problem | Fable | High |
+  (Checked 2026-12-01 on support.claude.com: the app's levels are Low, Medium, High, Extra high, Max; Opus 5.5 defaults to Medium. Opus 5.5 at Max
+  beat Fable 5.1 on Anthropic's knowledge-work test, so Opus Max comes before Fable. 2026-12-01: two wrong "answers" in one chat (Disney story
+  majorities, a W.I.T.C.H. guess) were really conclusions from data done at Low: hence the Medium row for checks/research.)
   Say it only when the current setting differs from the table ("switch to high for this one"), else just "current setting is fine".
   Judge by the job's real size, not by "it's an app change": ONE feature with one or two small parts is a "small fix" (medium);
   high only for bundles of several changes or a tricky part (2026-11-22: a 2-part cover finder was wrongly put at high).
+- **Say failures plainly (the user's wish, 2026-12-01):** when something called done turns out wrong (a fix that didn't work, a bug found by
+  the check run, the phone or a review), the reply STARTS with "First try failed: …" / "Second try failed: …" and names the next step from the
+  table. Don't soften it ("weak spots"). Keep a count per problem under "Failures" below so it carries into a new chat.
+- **Independent review for data changes (the user's wish, 2026-12-01):** every job that converts, moves or rewrites the user's data
+  (migrations, Restore files that change entries) gets an independent review by a fresh helper (Agent tool, no access to this chat) BEFORE
+  publishing; ~2 min. Check each finding against the code yourself before reporting it.
+- **Failures** (count per problem): da-v255 comic-book merge: first try failed (review 2026-12-01: restoring an older backup would have made
+  duplicate series), fixed on the second try (retest with a simulated restore).
 - **New chat (the user's wish, 2026-11-20):** say on your own when it's time for a new chat: when the chat has grown long
   (many replies, this file re-sent many times) or answers slow down, and best at a quiet moment (nothing local, nothing waiting).
 - Bundle changes. Ask before bigger changes. Keep the climate impact low (few test runs, no needless searches).
