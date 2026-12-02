@@ -111,6 +111,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Review 2026-12-01 23:00 (independent): nothing serious. Fixed (go 23:31): jp "Japan" in COUNTRY_NAMES; a Restore file with only seriesPatch (patchOnly)
   asks "Change details of N of your series (only Origin)?" without the red backup comparison, toast "N series updated"; the chip shows only where the
   filter applies (not Story series, not All INDUCKS) and uses short || name; Merge series carries origin over.
+- **Later (the user's wish, 2026-12-02):** show the app version somewhere visible (e.g. a line at the bottom of More: "App da-vNNN"). Today it
+  appears only in the update message ("A new version is ready: da-vX → da-vY" + Update). Don't tell the user to look for a version in More until then.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·
