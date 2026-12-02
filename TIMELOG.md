@@ -361,4 +361,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-01 | da-v257 review fixes: Japan, clear message for series-only Restore files, chip only where it filters + short name, Merge keeps Origin | 1–2 min | under 1 min (23:31 → 23:31:48) |
 | 2026-12-01 | Publish da-v256 + da-v257 + check run (3 screens + visit: no errors, new card checked on the shot) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 2 min of waiting (23:32 → 23:35:12) |
 | 2026-12-02 | Check: 'it's not appearing' – da-v257 is online (Pages build 23:35 ok); asked what exactly | under 1 min | under 1 min (09:20 → 09:20:52) |
+| 2026-12-02 | Lookup: where the app shows its version (nowhere in More; only the update banner) | under 1 min | under 1 min (09:22 → 09:22:31) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
