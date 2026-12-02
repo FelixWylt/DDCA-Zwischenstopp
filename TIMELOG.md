@@ -367,4 +367,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-02 | Lookup: non-English genres (33 genres in backup; Rollspel, Hjältediktning, Karikatur; map in books.js) | 1–2 min | under 1 min (20:33 → 20:33:29) |
 | 2026-12-02 | Lookup: book genres quality (204 books: 9 none, 29 only Novel/Children's/YA) | under 1 min | under 1 min (20:38 → 20:38:59) |
 | 2026-12-02 | Lookup: genres per book (115 books with only one real genre, 38 none, 51 with 2–3; app keeps up to 3) | under 1 min | under 1 min (20:40 → 20:40:37) |
+| 2026-12-02 | Check: Wish all missing From/To in a local browser with the backup (works for LTB and KA; yearly series show newest first, so the hints read backwards) | 1–2 min | 0–1 min (20:44 → 20:45:28) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
