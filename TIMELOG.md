@@ -363,4 +363,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-02 | Check: 'it's not appearing' – da-v257 is online (Pages build 23:35 ok); asked what exactly | under 1 min | under 1 min (09:20 → 09:20:52) |
 | 2026-12-02 | Lookup: where the app shows its version (nowhere in More; only the update banner) | under 1 min | under 1 min (09:22 → 09:22:31) |
 | 2026-12-02 | Check: update not appearing – live sw.js is da-v257, all 29 cached files exist; a waiting update also starts without the message once the app is fully closed | 1–2 min | 0–1 min (09:24 → 09:25:20) |
+| 2026-12-02 | Check: median vs average for every average in Stats (prices, story length, ratings, per-month rates) | 1–2 min | under 1 min (20:28 → 20:28:37) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
