@@ -1,4 +1,4 @@
-INDUCKS publications: 7,377
+INDUCKS publications: 7,381
 
 PUBLICATIONS
   ✓ Lustiges Taschenbuch  →  de/LTB  'Lustiges Taschenbuch'  (by code)
@@ -80,16 +80,16 @@ PUBLICATIONS
   ✓ Der Stammbaum der Ducks (2019)  →  de/DSBDD  'Der Stammbaum der Ducks'  (by code)
   ✓ Der Stammbaum der Ducks (1999)  →  de/SDD  'Der Stammbaum der Ducks'  (by code)
 
-issues in chosen publications: 21,719
-entries: 236,366, story versions: 120,527
-cover scans: 21,091 of 21,719 issues
-story heroes: 76,392, their names: 5,577
+issues in chosen publications: 21,729
+entries: 236,661, story versions: 120,664
+cover scans: 21,100 of 21,729 issues
+story heroes: 76,457, their names: 5,578
 
 FILES
   inducks-de-LTB.json: 667 issues, 867 KB  e.g. 334 = de/LTB 334 2005-02-01 (9 stories)
   inducks-de-LTBSP.json: 133 issues, 293 KB  e.g. 67 = de/LTBSP 67 2015-11-19 (14 stories)
   inducks-de-MM.json: 3,440 issues, 2,761 KB  e.g. 1988/45 = de/MM1988-45 1988-11-03 (5 stories)
-  inducks-de-TGDD.json: 474 issues, 438 KB  e.g. 238 = de/TGDD 238 2007-03-06 (7 stories)
+  inducks-de-TGDD.json: 476 issues, 440 KB  e.g. 239 = de/TGDD 239 2007-04-03 (6 stories)
   inducks-de-LTBM.json: 21 issues, 30 KB  e.g. 11 = de/LTBM 11 2019-10-29 (11 stories)
   inducks-de-LTBEX.json: 4 issues, 5 KB  e.g. 3 = de/LTBEX 3 2014-11-04 (8 stories)
   inducks-de-LTBGA.json: 6 issues, 8 KB  e.g. 4 = de/LTBGA  4 2018-08-17 (8 stories)
@@ -97,9 +97,9 @@ FILES
   inducks-de-MMC.json: 106 issues, 155 KB  e.g. 54 = de/MMC 54 2020-05-05 (13 stories)
   inducks-de-MMP.json: 40 issues, 45 KB  e.g. 21 = de/MMP 21 1997-03 (6 stories)
   inducks-de-EEDCB.json: 100 issues, 65 KB  e.g. 51 = de/EEDCB 51 2018-08-03 (6 stories)
-  inducks-it-TL.json: 3,799 issues, 3,829 KB  e.g. 1902 = it/TL 1902 1992-05-10 (5 stories)
+  inducks-it-TL.json: 3,800 issues, 3,830 KB  e.g. 1903 = it/TL 1903 1992-05-17 (6 stories)
   inducks-it-TG.json: 739 issues, 742 KB  e.g. 369 = it/TG  369 1940-01-18 (9 stories)
-  inducks-se-KA.json: 3,634 issues, 3,679 KB  e.g. 1990/25 = se/KA1990-25 1990-06-18 (5 stories)
+  inducks-se-KA.json: 3,635 issues, 3,680 KB  e.g. 1990/25 = se/KA1990-25 1990-06-18 (5 stories)
   inducks-se-KAP.json: 590 issues, 807 KB  e.g. 306 = se/KAP 306 2005-01 (9 stories)
   inducks-se-X.json: 96 issues, 56 KB  e.g. 2012/04 = se/X 2012-04 2012 (4 stories)
   inducks-se-KABS.json: 25 issues, 42 KB  e.g. 2019/02 = se/KABS2019-02 2019 (11 stories)
@@ -109,10 +109,10 @@ FILES
   inducks-se-J.json: 224 issues, 149 KB  e.g. 1986/01 = se/J 1986-01 1986-01 (4 stories)
   inducks-se-BL.json: 53 issues, 28 KB  e.g. 1990/06 = se/BL 1990-06 1990-11-23 (3 stories)
   inducks-se-MP.json: 319 issues, 204 KB  e.g. 1995-05-06 = se/MP1995-05-06 1995 (8 stories)
-  inducks-no-DD.json: 4,071 issues, 3,651 KB  e.g. 1993/37 = no/DD1993-37 1993-09-14 (7 stories)
+  inducks-no-DD.json: 4,073 issues, 3,654 KB  e.g. 1993/38 = no/DD1993-38 1993-09-21 (7 stories)
   inducks-ch-MMZ.json: 19 issues, 8 KB  e.g. 9 = ch/MMZ  9 1937-05 (1 stories)
   inducks-de-DDCO.json: 104 issues, 52 KB  e.g. 53 = de/DDCO 53 2018-04-13 (3 stories)
-  inducks-it-PM.json: 495 issues, 593 KB  e.g. 314 = it/PM  314 2006-08 (8 stories)
+  inducks-it-PM.json: 496 issues, 594 KB  e.g. 315 = it/PM  315 2006-09 (8 stories)
   inducks-se-KAJ.json: 77 issues, 310 KB  e.g. 1980 = se/KAJ 1980 1979-12 (64 stories)
   inducks-se-KAPS.json: 159 issues, 341 KB  e.g. 2015/06 = se/KAPS2015-06 2015 (15 stories)
   inducks-se-ASP.json: 51 issues, 76 KB  e.g. 2019/05 = se/ASP2019-05 2019 (9 stories)
@@ -124,7 +124,7 @@ FILES
   inducks-de-LTBRO.json: 7 issues, 9 KB  e.g. 4 = de/LTBRO  4 2018-04-12 (7 stories)
   inducks-de-LTBSE.json: 65 issues, 83 KB  e.g. 2015/01 = de/LTBSE2015-1 2015-04-07 (11 stories)
   inducks-de-LTBPS.json: 8 issues, 8 KB  e.g. 5 = de/LTBPS  5 2017-04-06 (5 stories)
-  inducks-de-LTBE.json: 100 issues, 169 KB  e.g. 51 = de/LTBE 51 2016-08-05 (14 stories)
+  inducks-de-LTBE.json: 100 issues, 172 KB  e.g. 51 = de/LTBE 51 2016-08-05 (14 stories)
   inducks-de-LTBSBM.json: 2 issues, 3 KB  e.g. 2 = de/LTBSBM 2 2019-05-14 (11 stories)
   inducks-de-LTBX.json: 9 issues, 16 KB  e.g. 5 = de/LTBX 5 2018-05-17 (6 stories)
   inducks-de-LTBWR.json: 6 issues, 11 KB  e.g. 4 = de/LTBWR 4 2021-08-12 (15 stories)
@@ -139,14 +139,14 @@ FILES
   inducks-de-DD.json: 533 issues, 350 KB  e.g. 263 = de/DD 263 1983-06-24 (6 stories)
   inducks-de-MC.json: 359 issues, 827 KB  e.g. 122 = de/MC122 2016-Q4 (0 stories)
   inducks-de-MMT.json: 36 issues, 71 KB  e.g. 19 = de/MMT  19 2020-01-24 (15 stories)
-  inducks-it-DSBP.json: 102 issues, 128 KB  e.g. 57 = it/DSBP 57 2024 (6 stories)
+  inducks-it-DSBP.json: 104 issues, 137 KB  e.g. 58 = it/DSBP 58 2024 (2 stories)
   inducks-de-PK.json: 17 issues, 9 KB  e.g. 9 = de/PK  9 1987-01-08 (3 stories)
   inducks-it-PBST.json: 71 issues, 109 KB  e.g. 36 = it/PBST 36 2017-07 (11 stories)
   inducks-it-DSB.json: 8 issues, 9 KB  e.g. 5 = it/DSB   5 2017-03 (7 stories)
   inducks-it-ABB.json: 24 issues, 72 KB  e.g. 1978 = it/ABB1978 1979 (10 stories)
   inducks-it-DLL.json: 6 issues, 2 KB  e.g. 4 = it/DLL   4 1984 (1 stories)
   inducks-de-CBC.json: 30 issues, 75 KB  e.g. 6 = de/CBC  6 2007-04 (28 stories)
-  inducks-it-TLDLE.json: 86 issues, 48 KB  e.g. 32 = it/TLDLE32 2021-11 (3 stories)
+  inducks-it-TLDLE.json: 86 issues, 49 KB  e.g. 32 = it/TLDLE32 2021-11 (3 stories)
   inducks-it-DDCO.json: 49 issues, 33 KB  e.g. 24 = it/DDCO 24 2018-01-15 (3 stories)
   inducks-it-CALE.json: 26 issues, 15 KB  e.g. 14 = it/CALE 14 2019-09 (1 stories)
   inducks-de-MMS.json: 1 issues, 1 KB  e.g. 1 = de/MMS   1 2017-11-17 (6 stories)
@@ -158,20 +158,20 @@ FILES
   inducks-it-TXTR.json: 37 issues, 25 KB  e.g. 15I = it/TXTR 15I 2023-05-25 (3 stories)
   inducks-it-TLB.json: 8 issues, 7 KB  e.g. 3653 = it/TLB3653 2025-11-26 (5 stories)
   inducks-se-KAKLS.json: 6 issues, 5 KB  e.g. 4 = se/KAKLS  4 2019 (6 stories)
-  inducks-it-LETP.json: 20 issues, 14 KB  e.g. 12 = it/LETP 12 2025-06-25 (6 stories)
+  inducks-it-LETP.json: 21 issues, 15 KB  e.g. 12 = it/LETP 12 2025-06-25 (6 stories)
   inducks-de-MHDW.json: 1 issues, 2 KB  e.g. 1 = de/MHDW 1 2018-01-11 (14 stories)
   inducks-de-DSBDD.json: 1 issues, 2 KB  e.g. 1 = de/DSBDD 1 2019-03-07 (18 stories)
   inducks-de-SDD.json: 1 issues, 0 KB  e.g. 1 = de/SDD 1 1999-11 (0 stories)
-directory.json: 2,776 publications (at, ch, de, it, se, uk, us), 199 KB
+directory.json: 2,780 publications (at, ch, de, it, se, uk, us), 199 KB
 
 STORY INFO
   inducks_storysubseries: storycode, subseriescode, storysubseriescomment
   inducks_subseries: subseriescode, subseriesname, official, subseriescomment, subseriescategory
   inducks_subseriesname: subseriescode, languagecode, subseriesname, preferred, subseriesnamecomment
-stories in a story series: 12,816 of 88,763, series: 1,070
-original languages: 88,762 stories, 18,312 differ from their prefix's usual language
+stories in a story series: 12,864 of 88,872, series: 1,074
+original languages: 88,871 stories, 18,356 differ from their prefix's usual language
   inducks_person: personcode, nationalitycountrycode, fullname, official, personcomment, unknownstudiomember, isfake, numberofindexedissues, birthname, borndate, bornplace, deceaseddate, deceasedplace, education, moviestext, comicstext, othertext, photofilename, photocomment, photosource, personrefs
-creators with a country: 1,521 of 2,573
-story-info.json: 919 KB
+creators with a country: 1,521 of 2,576
+story-info.json: 922 KB
 
 files in the ISV export: createtables.sql

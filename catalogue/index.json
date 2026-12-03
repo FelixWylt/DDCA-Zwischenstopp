@@ -1,5 +1,5 @@
 {
- "built": "2026-11-24T17:48",
+ "built": "2026-12-03T08:48",
  "source": "I.N.D.U.C.K.S. (https://inducks.org)",
  "licence": "Data from the Inducks database, used under the Inducks licence (see inducks.org).",
  "series": {
@@ -33,7 +33,7 @@
    "code": "de/TGDD",
    "title": "Die tollsten Geschichten von Donald Duck (Sonderheft)",
    "file": "inducks-de-TGDD.json",
-   "issues": 474
+   "issues": 476
   },
   "lustiges taschenbuch maus edition": {
    "series": "Lustiges Taschenbuch Maus-Edition",
@@ -99,7 +99,7 @@
    "code": "it/TL",
    "title": "Topolino (libretto)",
    "file": "inducks-it-TL.json",
-   "issues": 3799
+   "issues": 3800
   },
   "topolino giornale": {
    "series": "Topolino Giornale",
@@ -115,7 +115,7 @@
    "code": "se/KA",
    "title": "Kalle Anka & C:o",
    "file": "inducks-se-KA.json",
-   "issues": 3634
+   "issues": 3635
   },
   "kalle ankas pocket": {
    "series": "Kalle Ankas Pocket",
@@ -197,7 +197,7 @@
    "code": "no/DD",
    "title": "Donald Duck & Co",
    "file": "inducks-no-DD.json",
-   "issues": 4071
+   "issues": 4073
   },
   "micky maus zeitung": {
    "series": "Micky Maus Zeitung",
@@ -221,7 +221,7 @@
    "code": "it/PM",
    "title": "Paperino Mese",
    "file": "inducks-it-PM.json",
-   "issues": 495
+   "issues": 496
   },
   "kalle ankas julbok": {
    "series": "Kalle Ankas julbok",
@@ -442,7 +442,7 @@
    "code": "it/DSBP",
    "title": "Disney Special Books Panini",
    "file": "inducks-it-DSBP.json",
-   "issues": 102
+   "issues": 104
   },
   "panzerknacker co": {
    "series": "Panzerknacker & Co",
@@ -607,7 +607,7 @@
    "code": "it/LETP",
    "title": "Letteratura Disney Panini",
    "file": "inducks-it-LETP.json",
-   "issues": 20
+   "issues": 21
   },
   "micky holmes donald watson": {
    "series": "Micky Holmes & Donald Watson",
