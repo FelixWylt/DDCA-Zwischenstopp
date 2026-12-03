@@ -369,4 +369,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-02 | Lookup: genres per book (115 books with only one real genre, 38 none, 51 with 2–3; app keeps up to 3) | under 1 min | under 1 min (20:40 → 20:40:37) |
 | 2026-12-02 | Check: Wish all missing From/To in a local browser with the backup (works for LTB and KA; yearly series show newest first, so the hints read backwards) | 1–2 min | 0–1 min (20:44 → 20:45:28) |
 | 2026-12-02 | Check: Wish all missing on Mother of Learning (new backup, local browser): From/To works inside volumes 1–4; it can't go past the series size (4) | 1–2 min | 1–2 min (20:48 → 20:50:45) |
+| 2026-12-03 | Check: Wish all missing skips read-not-owned squares (gaps.js filter 'readno'); first diagnosis (series size) was wrong; local notes rebased onto the 12-03 catalogue job | under 1 min | 0–1 min (11:19 → 11:20:08) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
