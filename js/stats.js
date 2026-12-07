@@ -56,6 +56,8 @@ function pickInfo(pick) {
     pub: [c => (c.publisher || "Not set") === val, `from ${val}`],
     author: [c => splitPeople(c.author).includes(val), `by ${val}`],
     miss: [c => !!MISSING[val] && MISSING[val].test(c), `without ${(MISSING[val] || {}).label || val}`],
+    // da-v258: gifts and free copies (price paid 0; "d" = only those with a purchase date, as in the typical-price card)
+    free: [c => c.pricePaid === 0 && (val !== "d" || !!boughtOn(c)), "gifts and free copies"],
     added: [c => boughtOn(c).startsWith(val), `bought ${val.length === 4 ? "in " + val : niceDate(val + "-01").replace(/^1\.\s*/, "")}`],
     entered: [c => enteredOn(c).startsWith(val), `entered in the app ${val.length === 4 ? "in " + val : niceDate(val + "-01").replace(/^1\.\s*/, "")}`],
     read: [c => c.read && String(c.readDate || "").startsWith(val), `read in ${val}`],
@@ -435,11 +437,13 @@ VIEWS.stats = {
       const pys = Object.keys(py).sort(); pys.forEach(y => { py[y].m = median(py[y].v); });
       const pmax = niceMax(Math.max(1, ...pys.map(y => py[y].m))), pstep = labStep(pys.length), lastY = py[pys[pys.length - 1]], firstY = py[pys[0]];
       const avgCard = pys.length ? card("Typical price per " + (scope === "b" ? "book" : scope === "c" ? "comic" : "entry"), "CHF median, by year bought", `${ychart(pmax, `<div class="cols short">${pys.map((y, i) => { const m = py[y].m, a = py[y].t / py[y].n; return `<button class="col" data-pick="added|${y}|${sc}" title="${y}: median CHF ${fmt2(m)}, average CHF ${fmt2(a)} (${py[y].n})"><span class="bar" style="height:${(m / pmax * 100).toFixed(1)}%"></span><span class="x">${(pys.length - 1 - i) % pstep ? "" : "'" + y.slice(2)}</span></button>`; }).join("")}</div>`)}
-        ${note(`Median: half of the copies cost less, half more, so a few expensive ones don't lift a year.${freeN ? ` ${nf(freeN)} free ${freeN === 1 ? "copy" : "copies"} (price 0, e.g. gifts) not counted.` : ""} Last year with prices: CHF ${fmt2(lastY.m)} (average ${fmt2(lastY.t / lastY.n)})${pys.length > 1 ? `; first: CHF ${fmt2(firstY.m)} (average ${fmt2(firstY.t / firstY.n)}, ${pys[0]})` : ""}.`)}`) : "";
+        ${freeN ? `<p class="small" style="margin:6px 0 0"><button type="button" class="link" data-pick="free|d|${sc}">Gifts and free copies: <strong>${nf(freeN)}</strong></button> <span class="muted">(price 0, not in the typical price)</span></p>` : ""}
+        ${note(`Median: half of the copies cost less, half more, so a few expensive ones don't lift a year. Last year with prices: CHF ${fmt2(lastY.m)} (average ${fmt2(lastY.t / lastY.n)})${pys.length > 1 ? `; first: CHF ${fmt2(firstY.m)} (average ${fmt2(firstY.t / firstY.n)}, ${pys[0]})` : ""}.`)}`) : "";
       // lots against single purchases
+      const freeAll = sel.filter(c => paidOf(c) === 0).reduce((a, c) => a + (c.copies || 1), 0);
       const lotC = sel.filter(c => c.lotId && paidOf(c) > 0), single = sel.filter(c => !c.lotId && paidOf(c) > 0);   // da-v258: free (price 0) left out
       const avgOf = xs => { const n = xs.reduce((a, c) => a + (c.copies || 1), 0); return n ? xs.reduce((a, c) => a + paidOf(c), 0) / n : null; };
-      const lots = lotC.length ? card("Lots and single buys", "CHF per item, median", `<div class="row" style="gap:24px"><div><div class="v2">${fmt2(median(unitPrices(lotC, paidOf)))}</div><div class="k small muted">in lots · ${nf(lotC.length)} from ${nf(new Set(lotC.map(c => c.lotId)).size)} lots · average ${fmt2(avgOf(lotC))}</div></div>${single.length ? `<div><div class="v2">${fmt2(median(unitPrices(single, paidOf)))}</div><div class="k small muted">bought singly · ${nf(single.length)} · average ${fmt2(avgOf(single))}</div></div>` : ""}</div>`) : "";
+      const lots = lotC.length ? card("Lots and single buys", "CHF per item, median", `<div class="row" style="gap:24px"><div><div class="v2">${fmt2(median(unitPrices(lotC, paidOf)))}</div><div class="k small muted">in lots · ${nf(lotC.length)} from ${nf(new Set(lotC.map(c => c.lotId)).size)} lots · average ${fmt2(avgOf(lotC))}</div></div>${single.length ? `<div><div class="v2">${fmt2(median(unitPrices(single, paidOf)))}</div><div class="k small muted">bought singly · ${nf(single.length)} · average ${fmt2(avgOf(single))}</div></div>` : ""}${freeAll ? `<div><div class="v2"><button type="button" class="link" data-pick="free||${sc}">${nf(freeAll)}</button></div><div class="k small muted">free · gifts, price 0</div></div>` : ""}</div>`) : "";
       // bought from
       const srcT = {}; let noSrc = 0;
       sel.forEach(c => { const v = String(c.source || "").trim(); if (!v) { noSrc++; return; } const k = v.toLowerCase(), t = srcT[k] = srcT[k] || { name: v, n: 0, chf: 0 }; t.n++; t.chf += paidOf(c) || 0; });

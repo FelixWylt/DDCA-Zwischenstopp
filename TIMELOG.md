@@ -373,4 +373,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-07 | Check: Stats Genres counts each genre once per book (tallyOf), so more genres per book don't flatten it; earlier claim wrong | under 1 min | under 1 min (17:07 → 17:07:36) |
 | 2026-12-07 | Lookup: book fields + form-like genres (41 of 207 books: Novel 25, Short Stories 6, Drama 4, Poetry 3 …) for a Form field | under 1 min | under 1 min (17:09 → 17:09:40) |
 | 2026-12-07 | da-v258 step 1 (Wish all read-not-owned, Form/Audience fields + move, genres up to 5/own, median, full names, version line) + browser test on backup + independent review + fixes | 9–11 min | 9–10 min (17:16 → 17:26:16) |
+| 2026-12-07 | da-v258: separate gift count (typical price card + Lots and single buys, tappable) + browser check | under 1 min | 0–1 min (17:43 → 17:44:23) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

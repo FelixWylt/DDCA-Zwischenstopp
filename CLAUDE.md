@@ -125,6 +125,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
   genres = splitGenres(...).genres, 3; genre suggestions without forms/audiences; splitGenres splits on , ; / and curly apostrophes; Forms/Audience
   switch falls back to Formats in the Comics scope; wording. Risk told to the user: moveFormsOut gives moved books updatedAt = now, so an OLDER
   Restore file (book values, wishlist values) loses on those books: load waiting Restore files BEFORE the update, or ask for a rebuilt file.
+  Gifts (go 2026-12-07 17:43, the user's wish): price 0 stays out of median/average but is counted on its own: "Gifts and free copies: N" under the
+  typical-price bars (pick free|d|sc = with a purchase date) and a third value "free" in Lots and single buys (pick free||sc).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
