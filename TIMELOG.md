@@ -374,5 +374,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-07 | Lookup: book fields + form-like genres (41 of 207 books: Novel 25, Short Stories 6, Drama 4, Poetry 3 …) for a Form field | under 1 min | under 1 min (17:09 → 17:09:40) |
 | 2026-12-07 | da-v258 step 1 (Wish all read-not-owned, Form/Audience fields + move, genres up to 5/own, median, full names, version line) + browser test on backup + independent review + fixes | 9–11 min | 9–10 min (17:16 → 17:26:16) |
 | 2026-12-07 | da-v258: separate gift count (typical price card + Lots and single buys, tappable) + browser check | under 1 min | 0–1 min (17:43 → 17:44:23) |
-| 2026-12-07 | Publish da-v258 + check run (6 screens + visit: no app errors; Duckipedia CORS from the runner only) | 1–2 min (including about 1 min of waiting) | 5–6 min, including about 6 min of waiting for the check run (18:27 → 18:33:47) |
+| 2026-12-07 | Publish da-v258 + check run (6 screens + visit: no app errors; Duckipedia CORS from the runner only) | 1–2 min (including about 1 min of waiting) | 5–6 min, including about 5 min of waiting for the check run (18:27 → 18:33:47) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
