@@ -371,4 +371,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-02 | Check: Wish all missing on Mother of Learning (new backup, local browser): From/To works inside volumes 1–4; it can't go past the series size (4) | 1–2 min | 1–2 min (20:48 → 20:50:45) |
 | 2026-12-03 | Check: Wish all missing skips read-not-owned squares (gaps.js filter 'readno'); first diagnosis (series size) was wrong; local notes rebased onto the 12-03 catalogue job | under 1 min | 0–1 min (11:19 → 11:20:08) |
 | 2026-12-07 | Check: Stats Genres counts each genre once per book (tallyOf), so more genres per book don't flatten it; earlier claim wrong | under 1 min | under 1 min (17:07 → 17:07:36) |
+| 2026-12-07 | Lookup: book fields + form-like genres (41 of 207 books: Novel 25, Short Stories 6, Drama 4, Poetry 3 …) for a Form field | under 1 min | under 1 min (17:09 → 17:09:40) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
