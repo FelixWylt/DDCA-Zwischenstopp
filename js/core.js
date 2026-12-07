@@ -76,6 +76,26 @@ function arrangeSeries(se) {
 }
 // for comics, "Comics" or "Graphic novels" says nothing: it's what they all are
 const noComicsGenre = g => String(g || "").split(/\s*,\s*/).filter(x => x && !/^(comics?|graphic novels?|comic books?|tegneserier|serier|fumetti|bandes dessinées)$/i.test(x)).join(", ");
+// da-v258: a book's form (Novel, Short Stories …) and audience (Children, Young Adult) have their own fields, not genres
+const BOOK_FORMS = ["Novel", "Novella", "Short Stories", "Anthology", "Poetry", "Epic Poetry", "Drama", "Non-fiction"];
+const BOOK_AUDIENCES = ["Children", "Young Adult", "Children & Young Adult", "Adult"];
+const FORM_OF = { "novel": "Novel", "novella": "Novella", "short stories": "Short Stories", "anthology": "Anthology", "poetry": "Poetry", "epic poetry": "Epic Poetry", "drama": "Drama", "non-fiction": "Non-fiction" };
+const AUD_OF = { "children's": "Children", "children": "Children", "young adult": "Young Adult", "children's & young adult": "Children & Young Adult", "children & young adult": "Children & Young Adult" };
+function splitGenres(g) {
+  const genres = [], forms = [], aud = [];
+  String(g || "").split(/\s*[,;\/]\s*/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    const k = x.toLowerCase().replace(/[’‘`]/g, "'"), f = FORM_OF[k], a = AUD_OF[k];
+    if (f) { if (!forms.includes(f)) forms.push(f); } else if (a) { if (!aud.includes(a)) aud.push(a); } else if (!genres.some(y => y.toLowerCase() === k)) genres.push(x);
+  });
+  return { genres, forms, aud: normAudience(aud) };
+}
+// "Children's" + "Young Adult" (or "Children's & Young Adult" next to one of them) = "Children & Young Adult", once
+function normAudience(list) {
+  const set = new Set(); [].concat(list || []).flatMap(x => String(x || "").split(/\s*,\s*/)).filter(Boolean).forEach(x => {
+    const k = AUD_OF[x.toLowerCase().replace(/[’‘`]/g, "'")] || x; if (k === "Children & Young Adult") { set.add("Children"); set.add("Young Adult"); } else set.add(k); });
+  const out = [...set]; if (set.has("Children") && set.has("Young Adult")) return ["Children & Young Adult"].concat(out.filter(x => x !== "Children" && x !== "Young Adult"));
+  return out;
+}
 // a comic's genres from its stories (Duckipedia: Abenteuer, Komik, Krimi ...), in the app's genre names
 // in a comic, "Komödie" or "Gag" is humour, not a stage play
 function storyGenres(c) {
@@ -926,6 +946,7 @@ async function boot() {
     }
     await adoptLooseSeries();
     if (typeof mergeComicBooks === "function") { try { const n = await mergeComicBooks(); if (n) setTimeout(() => toast(n + (n === 1 ? " comic in book form is" : " comics in book form are") + " now comics (in your own series)"), 1500); } catch (e) { console.error("mergeComicBooks", e); } }
+    if (typeof moveFormsOut === "function") { try { await moveFormsOut(); } catch (e) { console.error("moveFormsOut", e); } }
     S.dbState = "ready";
     loadCovers();
   } catch (e) { S.dbState = "error"; S.dbError = e; }
@@ -1344,7 +1365,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 257;
+const APP_BUILD = 258;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;

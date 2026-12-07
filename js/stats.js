@@ -3,6 +3,10 @@
 "use strict";
 // ---- Stats ----
 // ---- lists opened from Stats: "lang:German:c" = comics in German; scope c comics, b books, a everything ----
+// da-v258: the middle value (half above, half below): a few very high prices or very long stories don't pull it
+const median = xs => { const v = xs.filter(x => x != null && !isNaN(x)).sort((a, b) => a - b), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+// one price per copy (an entry with 3 copies counts 3 times at a third of its price)
+const unitPrices = (xs, paidOf) => xs.flatMap(c => { const p = paidOf(c), k = Math.max(1, c.copies || 1); return p == null ? [] : Array(k).fill(p / k); });
 const genresOf = c => String(c.genre || "").split(/\s*[,;\/]\s*/).map(x => x.trim()).filter(Boolean);
 function langOfEntry(c) { return c.lang || (c.kind !== "book" ? seriesLang(seriesById(c.seriesId) || {}) : "") || "Not set"; }
 const yearOf = d => +(String(d || "").slice(0, 4)) || 0;
@@ -46,6 +50,9 @@ function pickInfo(pick) {
     grade: [c => String(c.grade || "").split("-")[0] === val, `condition Z${val}`],
     dec: [c => { const y = yearOf(c.date) || c.issueYear; return y && Math.floor(y / 10) * 10 === +val; }, `published in the ${val}s`],
     fmt: [c => (c.format || "Not set") === val, `format ${val}`],
+    // da-v258: a book's form and audience (own fields; comics have none)
+    form: [c => c.kind === "book" && (String(c.form || "").split(/\s*,\s*/).filter(Boolean).length ? String(c.form).split(/\s*,\s*/).includes(val) : val === "Not set"), `form ${val}`],
+    aud: [c => c.kind === "book" && (String(c.audience || "").split(/\s*,\s*/).filter(Boolean).length ? String(c.audience).split(/\s*,\s*/).includes(val) : val === "Not set"), `audience ${val}`],
     pub: [c => (c.publisher || "Not set") === val, `from ${val}`],
     author: [c => splitPeople(c.author).includes(val), `by ${val}`],
     miss: [c => !!MISSING[val] && MISSING[val].test(c), `without ${(MISSING[val] || {}).label || val}`],
@@ -358,10 +365,11 @@ VIEWS.stats = {
       const gotN = Object.values(got).reduce((a, b) => a + b, 0);
       const wishCard = card("Wishes fulfilled", yNow, gotN ? `<div class="small"><strong>${nf(gotN)}</strong> <span class="muted">bought from your wishlist this year</span></div>${timeBarsYear(got, "wishes bought")}` : note("Counted from now on: anything you buy from your wishlist (Got it, or saving a wished comic as owned) shows up here."));
       // formats and genres, one card with chips
-      const fg = S.statFG || "fmt";
+      const fg = (S.statFG === "form" || S.statFG === "aud") && scope === "c" ? "fmt" : S.statFG || "fmt";
       const fgList = fg === "genre" ? tallyOf(sel, c => genresOf(c).length ? genresOf(c) : !isNovel(c) && storyGenres(c) ? storyGenres(c).split(", ") : [], 8, "fg").map(([n, k]) => [n, k, `genre|${n}|${sc}`])
+        : fg === "form" || fg === "aud" ? tallyOf(sel.filter(c => c.kind === "book"), c => { const v = String((fg === "form" ? c.form : c.audience) || "").split(/\s*,\s*/).filter(Boolean); return v.length ? v : ["Not set"]; }, 8, "fg").map(([n, k]) => [n, k, `${fg}|${n}|${sc}`])
         : tallyOf(sel, c => [c.format || "Not set"], 8, "fg").map(([n, k]) => [n, k, `fmt|${n}|${sc}`]);
-      const fgCard = card(`<span class="seg small" role="group"><button type="button" data-fg="fmt" aria-pressed="${fg === "fmt"}">Formats</button><button type="button" data-fg="genre" aria-pressed="${fg === "genre"}">Genres</button></span> ${sortBtn("fg")}`, "", fgList.length ? pickBars(fgList) : note("No genres yet. Comics get them from their stories (Duckipedia), books from the book databases."));
+      const fgCard = card(`<span class="seg small" role="group"><button type="button" data-fg="fmt" aria-pressed="${fg === "fmt"}">Formats</button>${scope !== "c" ? `<button type="button" data-fg="form" aria-pressed="${fg === "form"}">Forms</button><button type="button" data-fg="aud" aria-pressed="${fg === "aud"}">Audience</button>` : ""}<button type="button" data-fg="genre" aria-pressed="${fg === "genre"}">Genres</button></span> ${sortBtn("fg")}`, "", fgList.length ? pickBars(fgList) + (fg === "form" || fg === "aud" ? note((fg === "form" ? "Form" : "Audience") + " is a book's own field (Edit book); comics don't have it.") : "") : note(fg === "form" || fg === "aud" ? "No books here yet." : "No genres yet. Comics get them from their stories (Duckipedia), books from the book databases."));
       const cond = conditionCard(sel, sc === "a" ? "c" : sc);
       const bkS = bk(), books = bkS ? `<div class="two">${bkS.serCard}${bkS.closeCard}</div><div class="two">${bkS.authorsCard}${bkS.collectCard}</div>` : "";
       return head + growth + `<div class="two">${comp}${geo}</div><div class="two">${completion}${years}</div>` + books + `<div class="two">${dups}${wishCard}</div><div class="two">${fgCard}${cond}</div>`;
@@ -420,14 +428,18 @@ VIEWS.stats = {
           <div class="hbars">${kinds.map(([l, v]) => `<div class="hbar"><span class="lab">${l}</span><span class="track"><span class="fill" style="width:${(v / kmax * 100).toFixed(1)}%"></span></span><span class="n">${fmt2(v)}</span></div>`).join("")}</div>
           ${note(`${tot.disc > 0 ? "Discounts saved: CHF " + fmt2(tot.disc) + ". " : ""}From ${nf(totN)} ${totN === 1 ? "purchase" : "purchases"} with a split price and a purchase date. Dots: months you bought something; tap one to see what.`)}`); }
       // average price per entry, per purchase year
-      const py = {}; sel.forEach(c => { const y = boughtOn(c).slice(0, 4), p = paidOf(c); if (y && p != null) { const x = py[y] = py[y] || { t: 0, n: 0 }; x.t += p; x.n += c.copies || 1; } });
-      const pys = Object.keys(py).sort(), pmax = niceMax(Math.max(1, ...pys.map(y => py[y].t / py[y].n))), pstep = labStep(pys.length);
-      const avgCard = pys.length ? card("Average price per " + (scope === "b" ? "book" : scope === "c" ? "comic" : "entry"), "CHF, by year bought", `${ychart(pmax, `<div class="cols short">${pys.map((y, i) => { const a = py[y].t / py[y].n; return `<button class="col" data-pick="added|${y}|${sc}" title="${y}: CHF ${fmt2(a)} (${py[y].n})"><span class="bar" style="height:${(a / pmax * 100).toFixed(1)}%"></span><span class="x">${(pys.length - 1 - i) % pstep ? "" : "'" + y.slice(2)}</span></button>`; }).join("")}</div>`)}
-        ${note(`Last year with prices: CHF ${fmt2(py[pys[pys.length - 1]].t / py[pys[pys.length - 1]].n)} each${pys.length > 1 ? `, first: CHF ${fmt2(py[pys[0]].t / py[pys[0]].n)} (${pys[0]})` : ""}.`)}`) : "";
+      // da-v258: the bars show the median (typical) price; the average is in the tooltip and the note
+      // free copies (gifts, price 0) would make the typical price 0: left out of median and average, counted in the note
+      const freeN = sel.filter(c => boughtOn(c) && paidOf(c) === 0).reduce((a, c) => a + (c.copies || 1), 0);
+      const py = {}; sel.forEach(c => { const y = boughtOn(c).slice(0, 4), p = paidOf(c); if (y && p != null && p > 0) { const x = py[y] = py[y] || { t: 0, n: 0, v: [] }; x.t += p; x.n += c.copies || 1; x.v.push(...unitPrices([c], paidOf)); } });
+      const pys = Object.keys(py).sort(); pys.forEach(y => { py[y].m = median(py[y].v); });
+      const pmax = niceMax(Math.max(1, ...pys.map(y => py[y].m))), pstep = labStep(pys.length), lastY = py[pys[pys.length - 1]], firstY = py[pys[0]];
+      const avgCard = pys.length ? card("Typical price per " + (scope === "b" ? "book" : scope === "c" ? "comic" : "entry"), "CHF median, by year bought", `${ychart(pmax, `<div class="cols short">${pys.map((y, i) => { const m = py[y].m, a = py[y].t / py[y].n; return `<button class="col" data-pick="added|${y}|${sc}" title="${y}: median CHF ${fmt2(m)}, average CHF ${fmt2(a)} (${py[y].n})"><span class="bar" style="height:${(m / pmax * 100).toFixed(1)}%"></span><span class="x">${(pys.length - 1 - i) % pstep ? "" : "'" + y.slice(2)}</span></button>`; }).join("")}</div>`)}
+        ${note(`Median: half of the copies cost less, half more, so a few expensive ones don't lift a year.${freeN ? ` ${nf(freeN)} free ${freeN === 1 ? "copy" : "copies"} (price 0, e.g. gifts) not counted.` : ""} Last year with prices: CHF ${fmt2(lastY.m)} (average ${fmt2(lastY.t / lastY.n)})${pys.length > 1 ? `; first: CHF ${fmt2(firstY.m)} (average ${fmt2(firstY.t / firstY.n)}, ${pys[0]})` : ""}.`)}`) : "";
       // lots against single purchases
-      const lotC = sel.filter(c => c.lotId && paidOf(c) != null), single = sel.filter(c => !c.lotId && paidOf(c) != null);
+      const lotC = sel.filter(c => c.lotId && paidOf(c) > 0), single = sel.filter(c => !c.lotId && paidOf(c) > 0);   // da-v258: free (price 0) left out
       const avgOf = xs => { const n = xs.reduce((a, c) => a + (c.copies || 1), 0); return n ? xs.reduce((a, c) => a + paidOf(c), 0) / n : null; };
-      const lots = lotC.length ? card("Lots and single buys", "CHF per item", `<div class="row" style="gap:24px"><div><div class="v2">${fmt2(avgOf(lotC))}</div><div class="k small muted">in lots · ${nf(lotC.length)} from ${nf(new Set(lotC.map(c => c.lotId)).size)} lots</div></div>${single.length ? `<div><div class="v2">${fmt2(avgOf(single))}</div><div class="k small muted">bought singly · ${nf(single.length)}</div></div>` : ""}</div>`) : "";
+      const lots = lotC.length ? card("Lots and single buys", "CHF per item, median", `<div class="row" style="gap:24px"><div><div class="v2">${fmt2(median(unitPrices(lotC, paidOf)))}</div><div class="k small muted">in lots · ${nf(lotC.length)} from ${nf(new Set(lotC.map(c => c.lotId)).size)} lots · average ${fmt2(avgOf(lotC))}</div></div>${single.length ? `<div><div class="v2">${fmt2(median(unitPrices(single, paidOf)))}</div><div class="k small muted">bought singly · ${nf(single.length)} · average ${fmt2(avgOf(single))}</div></div>` : ""}</div>`) : "";
       // bought from
       const srcT = {}; let noSrc = 0;
       sel.forEach(c => { const v = String(c.source || "").trim(); if (!v) { noSrc++; return; } const k = v.toLowerCase(), t = srcT[k] = srcT[k] || { name: v, n: 0, chf: 0 }; t.n++; t.chf += paidOf(c) || 0; });
@@ -484,7 +496,7 @@ VIEWS.stats = {
         "Disney Italia · international": "#8e6bbf", "Film & TV comics · USA": "#b39ddb", "France": "#d4a017", "Abril · Brazil": "#16a085", "Sweden": "#e8c547" };
       const oCol = o => OCOL[o] || "#9a9a9a", byPages = S.stOrigW !== "n", bySer = {};
       idx.forEach(e => { if (!e.code) return; const o = oName(e.code), w = byPages ? (e.pages > 0 ? +e.pages : 1) : 1;
-        e.items.forEach(c => { const se = seriesById(c.seriesId); if (!se) return; const r = bySer[se.id] = bySer[se.id] || { id: se.id, name: se.short || se.name, tot: 0, by: {}, copies: new Set() };
+        e.items.forEach(c => { const se = seriesById(c.seriesId); if (!se) return; const r = bySer[se.id] = bySer[se.id] || { id: se.id, name: se.name,   /* full name (da-v258): short codes like "LTBE" weren't explained */ tot: 0, by: {}, copies: new Set() };
           r.tot += w; r.by[o] = (r.by[o] || 0) + w; r.copies.add(c.id); }); });
       const sers = Object.values(bySer).map(r => Object.assign(r, { parts: Object.entries(r.by).sort((a, b) => b[1] - a[1]) })).map(r => Object.assign(r, { top: r.parts[0][1] / r.tot }));
       const mixedSort = S.stOrigSort === "mixed";
@@ -494,7 +506,7 @@ VIEWS.stats = {
       const oserCard = sers.length > 1 ? card("Where each series' stories come from " + sortBtn("oser"), "by story code",
         `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="seg small" role="group" aria-label="Count by"><button type="button" data-osw="" aria-pressed="${byPages}">Pages</button><button type="button" data-osw="n" aria-pressed="${!byPages}">Stories</button></div>
         <div class="seg small" role="group" aria-label="Order"><button type="button" data-oss="" aria-pressed="${!mixedSort}">Biggest</button><button type="button" data-oss="mixed" aria-pressed="${mixedSort}">Most mixed</button></div></div>
-        <div class="stack" style="gap:10px">${oshow.map(r => `<div><div class="row" style="justify-content:space-between;gap:8px"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</span><span class="small muted" style="white-space:nowrap">${fmtW(r.tot)}</span></div>
+        <div class="stack" style="gap:10px">${oshow.map(r => `<div><div class="row" style="justify-content:space-between;gap:8px"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.name)}">${esc(r.name)}</span><span class="small muted" style="white-space:nowrap">${fmtW(r.tot)}</span></div>
           <div class="seg-bar" style="height:22px" aria-label="${esc(r.name + ": " + r.parts.map(([o, n]) => o + " " + Math.round(n / r.tot * 100) + "%").join(", "))}">${r.parts.map(([o, n]) => `<span role="button" tabindex="0" style="flex:${n};background:${oCol(o)};cursor:pointer" data-oset="${esc(r.id)}" data-oorg="${esc(o)}" title="${esc(o)}: ${fmtW(n)} (${Math.round(n / r.tot * 100)} %), tap for the stories" aria-label="${esc(o)}: ${Math.round(n / r.tot * 100)} %, show the stories"></span>`).join("")}</div>
           <div class="small muted">${esc(r.parts[0][0])} ${Math.round(r.top * 100)} %${r.parts[1] ? " · " + esc(r.parts[1][0]) + " " + Math.round(r.parts[1][1] / r.tot * 100) + " %" : ""} · from ${nf(r.copies.size)} ${r.copies.size === 1 ? "copy" : "copies"}${r.copies.size <= 2 ? " (few)" : ""}</div></div>`).join("")}</div>
         ${osl.length > 8 ? `<button class="ghost" id="stAllOS" type="button" style="margin-top:8px">${S.statAllOrigSer ? "Show fewer" : "Show all " + osl.length + " series"}</button>` : ""}
@@ -502,7 +514,7 @@ VIEWS.stats = {
         + note(`Who made the stories in your copies of each series, with the same groups as "Who the stories were made for". ${byPages ? "Weighted by pages, so a one-page gag counts less than a long story; a story without a page count counts as one page." : "Every story counts once per copy it's in."} A story in several of your copies of a series counts in each. Series where only one or two of your copies have stories are marked "few": their bar says more about those copies than about the series. Tap a coloured part to see those stories.`)) : "";
       // longest stories (page counts come from INDUCKS with Refresh all comics)
       const withPg = idx.filter(e => e.pages > 0), longest = ordered("long", withPg.slice().sort((a, b) => b.pages - a.pages)).slice(0, 8), pgSum = withPg.reduce((a, e) => a + e.pages, 0);
-      const longCard = card((isAsc("long") ? "Shortest stories " : "Longest stories ") + (withPg.length > 1 ? sortBtn("long") : ""), withPg.length ? "pages" : "", withPg.length ? openList(longest.map(e => `<li><button type="button" class="link" data-stq="${esc(storyTitle(e))}">${esc(storyTitle(e) || "Untitled")}</button><span class="muted"> · ${nf(e.pages)} pages</span></li>`)) + note(`${nf(withPg.length)} stories with a page count: ${nf(Math.round(pgSum))} pages, ${(pgSum / withPg.length).toFixed(1).replace(".", ",")} on average.${withPg.length < idx.length ? " The others get one with Series › Tools › Refresh all comics." : ""}`) : note("Page counts come with Series › Tools › Refresh all comics."));
+      const longCard = card((isAsc("long") ? "Shortest stories " : "Longest stories ") + (withPg.length > 1 ? sortBtn("long") : ""), withPg.length ? "pages" : "", withPg.length ? openList(longest.map(e => `<li><button type="button" class="link" data-stq="${esc(storyTitle(e))}">${esc(storyTitle(e) || "Untitled")}</button><span class="muted"> · ${nf(e.pages)} pages</span></li>`)) + note(`${nf(withPg.length)} stories with a page count: ${nf(Math.round(pgSum))} pages; a typical story (median) has ${String(median(withPg.map(e => +e.pages))).replace(".", ",")}, the average is ${(pgSum / withPg.length).toFixed(1).replace(".", ",")}.${withPg.length < idx.length ? " The others get one with Series › Tools › Refresh all comics." : ""}`) : note("Page counts come with Series › Tools › Refresh all comics."));
       // writers and artists by your story ratings (at least 2 rated stories)
       // writers by the Writing stars, artists by the Art stars; a story with only an Overall rating counts with that
       const best = role => { const m = {}; idx.forEach(e => { const sr = storyRate(e), r = +(role === "writers" ? sr.writing : sr.art) || +sr.rating; if (r > 0) e[role].forEach(n => { const x = m[n] = m[n] || { t: 0, n: 0 }; x.t += r; x.n++; }); }); return Object.entries(m).filter(([, x]) => x.n >= 2).map(([n, x]) => [n, x.t / x.n, x.n]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); };

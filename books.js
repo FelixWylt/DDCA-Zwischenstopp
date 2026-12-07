@@ -199,7 +199,7 @@
   }
 
   // genre: databases send lists and catalogue codes ("Serie:The_Kane_Chronicles", "Juvenile Fiction / Fantasy & Magic"),
-  // each in its own language. Common names become one English name; up to three genres are kept, comma separated.
+  // each in its own language. Common names become one English name; up to five genres (plus form and audience) are kept, comma separated.
   const GENRES = {
     "Fantasy": ["fantasy literature", "high fantasy", "urban fantasy", "fantasy", "fantasy fiction", "fantasy & magic", "fantasyroman", "fantasyromane", "fantasylitteratur", "fantasy-literatur", "fantastik", "fantasyberättelser"],
     "Science Fiction": ["science fiction literature", "dystopian fiction", "dystopias", "dystopier", "apocalyptic fiction", "science fiction novel", "science-fiction", "science fiction", "science-fiction", "sf", "sci-fi", "scifi", "science fiction-roman", "sciencefiction"],
@@ -223,7 +223,11 @@
     "Short Stories": ["short story collection", "short stories", "short story", "short fiction", "kurzgeschichten", "kurzgeschichte", "erzählungen", "erzählung", "noveller", "novellsamling", "berättelser", "short stories, english", "anthologies", "anthologie", "antologi"],
     "Novella": ["novella", "novellas", "novellen", "novelle", "novelette", "kortroman", "kortromaner", "romanzo breve", "racconto lungo"],
     "Drama": ["drama", "dramen", "schauspiel", "theaterstück", "bühnenwerk", "dramatisches gedicht", "tragödie", "trauerspiel", "komödie", "lustspiel", "tragische komödie", "plays", "play", "english drama", "german drama", "comedies", "tragedies", "drama (genre)", "dramatic works", "theater", "tragedy", "comedy (drama)", "pjäs", "pjäser", "skådespel", "dramatik"],
-    "Poetry": ["poems", "gedichte", "gedichte", "lyrik", "poetry", "dikter"]
+    "Poetry": ["poems", "gedichte", "gedichte", "lyrik", "poetry", "dikter"],
+    // da-v258
+    "Epic Poetry": ["epic poetry", "epic poems", "epics", "epos", "epen", "heldenepos", "heldenepen", "heldendichtung", "hjältediktning", "hjältedikter", "epik", "poema epico", "poemi epici", "epica"],
+    "Role-playing Games": ["role-playing games", "role playing games", "role-playing game", "roleplaying games", "rpg", "rollspel", "rollenspiel", "rollenspiele", "giochi di ruolo", "gioco di ruolo"],
+    "Caricature": ["caricature", "caricatures", "karikatur", "karikaturen", "karikatyr", "karikatyrer", "caricatura", "caricature e vignette", "political cartoons", "editorial cartoons"]
   };
   const GENRE_OF = {}; Object.keys(GENRES).forEach(k => { GENRE_OF[k.toLowerCase()] = k; GENRES[k].forEach(v => { GENRE_OF[v] = k; }); });
   const DROP = /^(ej skönlitteratur|pressendruck|geschenkbuch|geschenkbücher|fiktionale darstellung|lehr- und lernressource|lehrmittel|schulbuch|unterrichtsmaterial|lernhilfe|lektürehilfe|aufgabensammlung|quelle|hochschulschrift|online-publikation|bildband|ratgeber|verzeichnis|katalog|einführung|textsammlung|läromedel|study guides?|textbooks?|serie|series|reihe|general|ljudböcker|e-böcker|e-bok|talböcker|punktskrift|lättläst|storstil|audiobooks?|accessible book|protected daisy|in library|large type books|fiktionale darstellung|lending library|open library staff picks|english language|deutsch|svenska|nyt[: ].*|reading level.*|lexile.*|literature|fiction in english|translations into .*|.*\d{4}.*)$/i;
@@ -239,8 +243,9 @@
       });
     // specific genres before general ones ("Fantasy, Children's"); unknown words only when no known genre was found
     const specific = known.filter(k => !GENERIC.has(k)), general = known.filter(k => GENERIC.has(k));
-    const pick = specific.concat(general).filter((k, i, all) => k !== "Novel" || all.length === 1);   // "Novel" only when nothing more precise is known
-    return (pick.length ? pick : knownOnly ? [] : other).slice(0, 3).join(", ");
+    // da-v258: forms (Novel …) and audiences (Children's …) are kept here and moved to their own fields by the app; up to 5 genres plus those
+    const pick = specific.concat(general);
+    return (pick.length ? pick : knownOnly ? [] : other).slice(0, 8).join(", ");
   }
 
   // "adapted by Alan Grant", "Cam Kennedy (Illustrator)", "Hrsg. von ..." -> the name; each person once

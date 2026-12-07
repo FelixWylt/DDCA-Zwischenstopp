@@ -99,7 +99,11 @@ function bindMoveMode() {
 function bindWholeSeriesWishes() {
   const key = S.gapSeries, se = seriesById(key), name = se ? se.short || se.name : String(key || "").replace(/^book:/, "");
   $("#wishall") && ($("#wishall").onclick = () => {
-    const labels = [...document.querySelectorAll("#gridbox .cell[data-issue], #gridbox .cell[data-vol]")].filter(b => !["owned", "wanted", "readno"].some(k => b.classList.contains(k))).map(b => b.dataset.issue || b.dataset.vol);
+    // da-v258: a volume you've only read (not owned) is missing too; oldest first, also in series shown newest year first
+    const cells = [...document.querySelectorAll("#gridbox .cell[data-issue], #gridbox .cell[data-vol]")].filter(b => !["owned", "wanted"].some(k => b.classList.contains(k)));
+    const readOnly = new Set(cells.filter(b => b.classList.contains("readno")).map(b => b.dataset.issue || b.dataset.vol));
+    const labels = [...new Set(cells.map(b => b.dataset.issue || b.dataset.vol))].map((l, i) => [l, gapPos(key, l), i])
+      .sort((x, y) => (isNaN(x[1]) ? 1 : 0) - (isNaN(y[1]) ? 1 : 0) || (x[1] - y[1]) || x[2] - y[2]).map(x => x[0]);
     if (!labels.length) { toast("Nothing missing here"); return; }
     let lv = "";   // Want (the user's wish)
     sheetOpen(`<div class="confirm"><strong>Wish all missing: ${esc(name)}</strong>
@@ -107,10 +111,15 @@ function bindWholeSeriesWishes() {
       <div class="seg" role="group" aria-label="How much you want them">${WISH_LEVELS.map(([k, l]) => `<button type="button" data-wal="${k}" aria-pressed="${k === lv}">${k === "must" ? "★ " : ""}${l}</button>`).join("")}</div>
       <p class="small" id="wsum" style="margin:0"></p>
       <button class="primary" id="wgo">Add</button><button class="ghost" id="cpX">Cancel</button></div>`);
-    const pick = () => { const a = gapBound(key, $("#wfrom").value, false), b = gapBound(key, $("#wto").value, true); return labels.filter(l => { const v = gapPos(key, l); return isNaN(v) || (v >= a && v <= b); }); };
+    const pick = () => {
+      let f = $("#wfrom").value, t = $("#wto").value, a = gapBound(key, f, false), b = gapBound(key, t, true);
+      if (a > b) { a = gapBound(key, t, false); b = gapBound(key, f, true); }   // From and To typed the other way round
+      return labels.filter(l => { const v = gapPos(key, l); return isNaN(v) || (v >= a && v <= b); });
+    };
     const sum = () => {
       const ls = pick(), cost = wishCost(ls.map(l => gapWishDraft(key, l, lv)));
-      $("#wsum").innerHTML = ls.length ? `Adds <strong>${ls.length}</strong> ${ls.length === 1 ? "wish" : "wishes"}${ls.length > 1 ? " (" + esc(ls[0]) + " to " + esc(ls[ls.length - 1]) + ")" : ""}.${cost.n ? ` About <strong>${esc(money(Math.round(cost.t), "CHF"))}</strong>${cost.n < ls.length ? " for the " + cost.n + " with a price range" : ""}.` : " No price ranges for these yet."}${ls.length > 100 ? " <strong>That's a lot of wishes.</strong>" : ""}` : "No missing number in that range.";
+      const rd = ls.filter(l => readOnly.has(l)).length;
+      $("#wsum").innerHTML = ls.length ? `Adds <strong>${ls.length}</strong> ${ls.length === 1 ? "wish" : "wishes"}${ls.length > 1 ? " (" + esc(ls[0]) + " to " + esc(ls[ls.length - 1]) + ")" : ""}${rd ? (ls.length === 1 ? ", which you've already read" : `, ${rd} of them you've already read`) : ""}.${cost.n ? ` About <strong>${esc(money(Math.round(cost.t), "CHF"))}</strong>${cost.n < ls.length ? " for the " + cost.n + " with a price range" : ""}.` : " No price ranges for these yet."}${ls.length > 100 ? " <strong>That's a lot of wishes.</strong>" : ""}` : "No missing number in that range.";
       $("#wgo").disabled = !ls.length; $("#wgo").textContent = ls.length ? "Add " + ls.length + (ls.length === 1 ? " wish" : " wishes") : "Add";
     };
     $("#wfrom").oninput = sum; $("#wto").oninput = sum; sum();

@@ -437,7 +437,7 @@ async function fillBookSeries(name, quick) {
       set("publisher", lab("P123").slice(0, 2).join(", "), "publisher");
       // the country the work first came out in (P495); without one, the author's country (P27)
       if (!m.country) { let ctry = niceCountry(lab("P495")[0]); if (!ctry && ids("P50")[0]) ctry = await wdPersonCountry(ids("P50")[0]).catch(() => ""); set("country", ctry, "country"); }
-      set("genres", window.Books && Books.oneGenre ? Books.oneGenre(lab("P136").join(", ")) : lab("P136").slice(0, 3).join(", "), "genres");
+      set("genres", window.Books && Books.oneGenre ? splitGenres(Books.oneGenre(lab("P136").join(", "))).genres.slice(0, 3).join(", ") : lab("P136").slice(0, 3).join(", "), "genres");
       const yr = p => cl(p).map(v => +(String(v.time || "").match(/^\+?(\d{4})/) || [])[1]).filter(Boolean);
       const y0 = Math.min(...yr("P580"), ...yr("P577")), y1 = Math.max(...yr("P582"), ...yr("P577"));
       if (isFinite(y0)) set("years", y0 + (isFinite(y1) && y1 > y0 ? "–" + y1 : ""), "years");
@@ -461,7 +461,7 @@ async function fillBookSeries(name, quick) {
   set("publisher", [...new Set(bs.map(c => c.publisher).filter(Boolean))].slice(0, 2).join(", "), "publisher");
   const ys = bs.map(c => +(String(c.date || "").match(/(\d{4})/) || [])[1]).filter(Boolean);
   if (ys.length) set("years", Math.min(...ys) + (Math.max(...ys) > Math.min(...ys) ? "–" + Math.max(...ys) : ""), "years");
-  if (window.Books && Books.oneGenre) set("genres", Books.oneGenre(bs.map(c => c.genre).filter(Boolean).join(", ")), "genres");
+  if (window.Books && Books.oneGenre) set("genres", splitGenres(Books.oneGenre(bs.map(c => c.genre).filter(Boolean).join(", "))).genres.slice(0, 3).join(", "), "genres");
   S.bookMeta = Object.assign({}, S.bookMeta, { [name]: m });
   await setConfig("bookSeriesInfo", S.bookMeta);
   return got;
@@ -564,6 +564,19 @@ async function mergeComicBooks() {
   S.bookSizes = sizes; S.bookMeta = meta;
   await setConfig("valueRules", S.valueRules || []); await setConfig("bookSizes", sizes); await setConfig("bookSeriesInfo", meta); await setConfig("bookSeriesExtra", S.bookSeriesExtra || []);
   return comics;
+}
+// ---- da-v258: forms (Novel, Short Stories …) and audiences (Children's, Young Adult) move out of a book's genres into their own fields.
+// Only books; a Form or Audience already filled stays (the moved words are added after it). Safe to run again: nothing left to move = no change. ----
+async function moveFormsOut() {
+  const now = new Date().toISOString(), fix = [];
+  S.comics.forEach(c => {
+    if (c.kind !== "book" || !c.genre) return;
+    const sp = splitGenres(c.genre); if (!sp.forms.length && !sp.aud.length) return;
+    const add = (old, list) => { const have = String(old || "").split(/\s*,\s*/).filter(Boolean); list.forEach(x => { if (!have.some(h => h.toLowerCase() === x.toLowerCase())) have.push(x); }); return have.join(", "); };
+    fix.push(Object.assign({}, c, { genre: sp.genres.join(", "), form: add(c.form, sp.forms), audience: normAudience([c.audience, ...sp.aud]).join(", "), updatedAt: now }));
+  });
+  if (fix.length) await saveMany(fix, null, true);
+  return fix.length;
 }
 async function comicToBookSeries(se, bookType) {
   const name = se.name, cs = S.comics.filter(c => c.seriesId === se.id);

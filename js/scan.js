@@ -5,7 +5,10 @@
 function applyBookData(d, r) {
   const set = (k, v) => { if (v) d[k] = v; };
   set("title", r.title); set("author", (r.authors || []).join(", ")); set("publisher", r.publisher); set("date", r.year);
-  set("pages", r.pages); set("lang", r.lang); set("genre", isNovel(d) ? r.genre : noComicsGenre(r.genre)); set("translator", r.translator); set("originalTitle", r.originalTitle); set("origLang", r.origLang);
+  const sp = splitGenres(isNovel(d) ? r.genre : noComicsGenre(r.genre));   // da-v258: forms and audiences go to their own fields
+  if (!d.ownGenre) set("genre", d.kind === "book" ? sp.genres.slice(0, 5).join(", ") : String(noComicsGenre(r.genre) || "").split(/\s*,\s*/).filter(Boolean).slice(0, 5).join(", "));   // comics: no Form/Audience fields, so nothing is split off
+  if (d.kind === "book") { if (!String(d.form || "").trim()) set("form", sp.forms[0]); if (!String(d.audience || "").trim()) set("audience", sp.aud.join(", ")); }
+  set("pages", r.pages); set("lang", r.lang); set("translator", r.translator); set("originalTitle", r.originalTitle); set("origLang", r.origLang);
   set("coverUrl", r.cover); set("isbn", r.isbn); set("format", r.format);
   if (r.series && !d.seriesName) { d.seriesName = r.series; if (r.volume && !d.issue) d.issue = String(r.volume).replace(/^\D+/, ""); }
 }

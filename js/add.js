@@ -68,7 +68,7 @@ ${isBook ? `
           ${isNovel(d) ? `<label><span class="l">Original title</span><input id="f-originalTitle" value="${esc(d.originalTitle || "")}" placeholder="if translated"></label>
           <label><span class="l">Translator</span><input id="f-translator" value="${esc(d.translator || "")}"></label>
           ` : ""}
-          <label class="wide"><span class="l">Genres</span><input id="f-genre" list="genres" value="${esc(d.genre || "")}" placeholder="e.g. Fantasy, Adventure (separate with commas)"></label>
+          <label class="wide"><span class="l">Genres</span><input id="f-genre" list="genres" value="${esc(d.genre || "")}" placeholder="e.g. Fantasy, Adventure (up to 5, separate with commas)"></label>
           <label class="wide"><span class="l">Book series</span>${d.newBookSeries && !(d.seriesName && S.comics.some(x => x.id !== d.id && x.kind === "book" && x.seriesName === d.seriesName))
             ? `<input id="f-seriesName" value="${esc(d.seriesName)}" placeholder="${isNovel(d) ? "Name of the new series, e.g. Harry Potter" : "Name of the new series, e.g. Carl Barks Collection"}">`
             : `<span class="bseries"><button type="button" class="pickbtn wrap" id="f-bseries-btn"><span>${esc(d.seriesName || "No series (single book)")}</span><span class="chev" aria-hidden="true">▾</span></button>${d.seriesName ? '<button type="button" id="f-bseries-x">Single book</button>' : ""}</span><input type="hidden" id="f-seriesName" value="${esc(d.seriesName)}">`}</label>
@@ -76,6 +76,8 @@ ${isBook ? `
           <label><span class="l">Publisher</span><input id="f-publisher" list="publishers" value="${esc(d.publisher)}" placeholder="${isNovel(d) ? "e.g. dtv" : "e.g. Egmont Comic Collection"}"></label>
           <label><span class="l">Year</span><input id="f-date" inputmode="numeric" value="${esc(d.date)}" placeholder="2005"></label>
           <label><span class="l">Format</span><select id="f-format">${["", "Hardcover", "Softcover", "Paperback", "Box set", "E-book", "Audiobook", "Web serial", "Short story", "Webcomic", "Other"].map(v => `<option value="${v}"${d.format === v ? " selected" : ""}>${v || "Not set"}</option>`).join("")}</select></label>
+          <label><span class="l">Form</span><input id="f-form" list="formlist" value="${esc(d.form || "")}" placeholder="e.g. Novel, Short Stories"><datalist id="formlist">${BOOK_FORMS.map(v => `<option value="${esc(v)}">`).join("")}</datalist></label>
+          <label><span class="l">Audience</span><input id="f-audience" list="audlist" value="${esc(d.audience || "")}" placeholder="e.g. Children, Young Adult"><datalist id="audlist">${BOOK_AUDIENCES.map(v => `<option value="${esc(v)}">`).join("")}</datalist></label>
           <label><span class="l">Language</span><select id="f-lang">${[...new Set(["", "German", "Swedish", "Italian", "English", "French", "Norwegian", "Danish", "Dutch", "Spanish", "Other", d.lang || ""])].map(v => `<option value="${v}"${(d.lang || "") === v ? " selected" : ""}>${v || "Not set"}</option>`).join("")}</select></label>
           <label><span class="l">Pages</span><input id="f-pages" inputmode="numeric" value="${esc(d.pages)}"></label>
           ${isNovel(d) ? `<label><span class="l">Words</span><input id="f-words" inputmode="numeric" value="${esc(d.words || "")}" placeholder="pages = words ÷ 300"></label>` : ""}
@@ -85,7 +87,7 @@ ${isBook ? `
           <label class="wide"><span class="l">Cover image URL</span><input id="f-coverUrl" value="${esc(/^data:/.test(d.coverUrl || "") ? "" : d.coverUrl)}" placeholder="Filled in by the lookup, or paste a link"></label>
           ${coverPhotoHtml(d)}
         </div>
-        <datalist id="genres">${[...new Set(["Novel", "Novella", "Short Stories", "Drama", "Poetry", "Fantasy", "Science Fiction", "Crime", "Thriller", "Horror", "Adventure", "Historical Fiction", "Romance", "Humour", "Children's", "Young Adult", "Non-fiction", "Biography", "History", "Mythology", "Fairy Tales", "Superheroes"].concat(S.comics.map(c => c.genre).filter(Boolean).flatMap(g => g.split(",").map(x => x.trim()))))].filter(Boolean).map(n => `<option>${esc(n)}</option>`).join("")}</datalist>
+        <datalist id="genres">${[...new Set(["Fantasy", "Science Fiction", "Crime", "Thriller", "Horror", "Adventure", "Historical Fiction", "Romance", "Humour", "Biography", "History", "Mythology", "Fairy Tales", "Superheroes"].concat(S.comics.map(c => c.genre).filter(Boolean).flatMap(g => g.split(",").map(x => x.trim()))))].filter(Boolean).map(n => `<option>${esc(n)}</option>`).join("")}</datalist>
         <datalist id="bookseries">${[...new Set(S.comics.filter(c => c.kind === "book" && isNovel(c) === isNovel(d) && c.seriesName).map(c => c.seriesName))].sort().map(n => `<option>${esc(n)}</option>`).join("")}</datalist>
         <datalist id="publishers">${[...new Set(S.comics.filter(c => c.kind === "book" && isNovel(c) === isNovel(d)).map(c => c.publisher).concat(isNovel(d) ? [] : ["Egmont Ehapa", "Egmont Comic Collection", "Panini", "Giunti", "Mondadori", "Egmont Kärnan", "Fantagraphics"], S.comics.map(c => c.publisher)).filter(Boolean))].map(n => `<option>${esc(n)}</option>`).join("")}</datalist>
 ` : `
@@ -232,6 +234,8 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
     $("#f-isbn") && ($("#f-isbn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (d.kind === "book") fillFromIsbn(d, grab); else e.target.blur(); } });
     // da-v255: comics found by ISBN (manga, albums …): the same lookup on a tap; empty fields are filled from the book databases
     // the button only fills EMPTY fields (author, publisher, pages, cover …); series, number and a typed title are never changed
+    // da-v258: a genre typed here is your own: Refresh all books keeps it
+    if (d.kind === "book" && $("#f-genre")) $("#f-genre").addEventListener("input", () => { d.ownGenre = true; });
     $("#isbnlook") && ($("#isbnlook").onclick = async () => {
       grab(); const isbn = window.Books && Books.normalize(String(d.isbn || "").split(/\s+/)[0]);
       if (!isbn) { bookMsg('<div class="banner warn">Type the ISBN first (13 digits, or 10 on older books).</div>'); return; }
@@ -258,7 +262,7 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
       }
     });
     const grab = () => {
-      ["issue", "title", "date", "pages", "coverUrl", "grade", "copies", "location", "pricePaid", "currency", "value", "valueChecked", "valueCur", "purchaseDate", "source", "notes", "special", "edition", "seriesName", "author", "publisher", "isbn", "format", "lang", "genre", "translator", "originalTitle", "country", "lotTotal"].forEach(k => { const el = $("#f-" + k); if (el) d[k] = el.value; });
+      ["issue", "title", "date", "pages", "coverUrl", "grade", "copies", "location", "pricePaid", "currency", "value", "valueChecked", "valueCur", "purchaseDate", "source", "notes", "special", "edition", "seriesName", "author", "publisher", "isbn", "format", "lang", "genre", "translator", "originalTitle", "country", "lotTotal", "form", "audience"].forEach(k => { const el = $("#f-" + k); if (el) d[k] = el.value; });
       if (document.querySelector("[data-pp]")) { const p = {}; document.querySelectorAll("[data-pp]").forEach(x => p[x.dataset.pp] = x.value); if (d.lotId) d.lotParts = cleanParts(p); else d.priceParts = cleanParts(p); }
       if (!String(d.coverUrl || "").trim() && S.coverPhoto) d.coverUrl = S.coverPhoto;   // your own cover photo (not shown in the link box)
       const words0 = d.words;

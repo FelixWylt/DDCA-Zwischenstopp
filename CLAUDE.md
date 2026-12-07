@@ -111,8 +111,21 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Review 2026-12-01 23:00 (independent): nothing serious. Fixed (go 23:31): jp "Japan" in COUNTRY_NAMES; a Restore file with only seriesPatch (patchOnly)
   asks "Change details of N of your series (only Origin)?" without the red backup comparison, toast "N series updated"; the chip shows only where the
   filter applies (not Story series, not All INDUCKS) and uses short || name; Merge series carries origin over.
-- **Later (the user's wish, 2026-12-02):** show the app version somewhere visible (e.g. a line at the bottom of More: "App da-vNNN"). Today it
-  appears only in the update message ("A new version is ready: da-vX → da-vY" + Update). Don't tell the user to look for a version in More until then.
+- **da-v258 (go 2026-12-07 17:16, committed, not published; check gaps,stats-collection,stats-spend,stats-stories,edit-comic + visit):**
+  Wish all missing: read-not-owned squares count as missing (first diagnosis "series size" was wrong), labels oldest first, From/To swapped if reversed,
+  "N of them you've already read". Books: new fields Form (BOOK_FORMS) and Audience (BOOK_AUDIENCES) in Edit book + detail; splitGenres/normAudience
+  (core.js); moveFormsOut() (series.js, at start after mergeComicBooks and after restore, idempotent, updatedAt = now) moves form/audience words out
+  of genre (test on the 2026-12-02 backup: 41 forms, 59 audiences moved, 0 left, nothing else changed). Genres: oneGenre keeps up to 8 (forms split
+  off later), applyBookData keeps 5 genres, skips genre when d.ownGenre (set by typing in Genres), fills form/audience only when empty; new
+  translations Epic Poetry, Role-playing Games, Caricature. Stats: median() + unitPrices(); "Typical price per …" (median by year, average in
+  tooltip/note, price 0 = free left out and counted), Lots and single buys median + average (price 0 left out), longest stories median + average;
+  Collection card Formats · Forms · Audience · Genres (pick form/aud); "Where each series' stories come from" uses full names. More menu: "App da-vNNN"
+  (#appver). The user's wishes: up to 5 genres; forms/audience in own fields; "most often paid": no. Step 2 (later): genres/forms Restore file.
+  Review 2026-12-07 (independent): nothing serious. Fixed: comics keep their genres unsplit (no Form/Audience for comics); book-series "About"
+  genres = splitGenres(...).genres, 3; genre suggestions without forms/audiences; splitGenres splits on , ; / and curly apostrophes; Forms/Audience
+  switch falls back to Formats in the Comics scope; wording. Risk told to the user: moveFormsOut gives moved books updatedAt = now, so an OLDER
+  Restore file (book values, wishlist values) loses on those books: load waiting Restore files BEFORE the update, or ask for a rebuilt file.
+- App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
   v193 price batch · v194 own issue lists · v195 double issues · v205 titleNumbers · v208 patch keys · v210 Read, not owned, cover ratings ·

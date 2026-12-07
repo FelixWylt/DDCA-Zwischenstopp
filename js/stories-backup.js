@@ -346,7 +346,7 @@ VIEWS.stories = {
     const inChips = [["owned", "Owned"], ["wanted", "Wishlist"], ["all", "Both"]].concat(st.tab === "all" && st.sub !== "series" && !st.who ? [["inducks", "All INDUCKS"]] : []).map(([k, l]) => chip(`data-stin="${k}"`, st.status === k, l)).join("");
     const filters = st.tab === "people"
       ? `<div class="fchips">${[["writers", "Writers"], ["artists", "Artists"], ["chars", "Characters"]].map(([k, l]) => chip(`data-role="${k}"`, st.role === k, l)).join("")}</div>`
-      : `${st.oser && st.tab === "all" && st.sub !== "series" && !IND ? `<div class="fchips"><button type="button" class="fchip on" data-stoser="1" aria-label="Remove this filter">${esc((((s0 => s0 && (s0.short || s0.name))(seriesById(st.oser))) || "Series") + " · " + st.oorig)} ✕</button></div>` : ""}<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
+      : `${st.oser && st.tab === "all" && st.sub !== "series" && !IND ? `<div class="fchips"><button type="button" class="fchip on" data-stoser="1" aria-label="Remove this filter">${esc((((s0 => s0 && s0.name)(seriesById(st.oser))) || "Series") + " · " + st.oorig)} ✕</button></div>` : ""}<div class="fchips">${inChips}${st.tab === "all" && !IND && (st.sub !== "series" || st.who) ? chip('data-strep="1"', st.reprinted, "Reprinted") + chip('data-strated="1"', st.rated, "Rated") + chip('data-stunread="1"', st.unread, "Unread") : ""}</div>`;
     // filter rows (one swipe row each, only values you have): original language + language in your comics on All stories and
     // Favourites; the creator's own country on Writers/Artists; the language of your comics on Characters
     const optRow = (label, attr, cur, counts) => {
@@ -828,6 +828,7 @@ VIEWS.backup = {
             const n = await saveMany(fresh, d => { box.innerHTML = `<div class="banner">${isClz ? "Adding" : "Restoring"}… ${d} of ${fresh.length}</div>`; }, true);
             await adoptLooseSeries();
             if (typeof mergeComicBooks === "function") await mergeComicBooks().catch(e => console.error("mergeComicBooks", e));   // an older backup brings "Comic book" entries back
+            if (typeof moveFormsOut === "function") await moveFormsOut().catch(e => console.error("moveFormsOut", e));   // an older backup brings genres like "Novel" back
             await refreshStorageInfo(); toast(patchOnly ? patchN + (patchN === 1 ? " series" : " series") + " updated" : priceOnly ? "Price ranges added" : (isClz ? "Added " : "Restored ") + n + (n === 1 ? " entry" : " entries")); render();
           } catch (x) { box.innerHTML = '<div class="banner warn">' + esc(errText(x)) + '</div>'; }
         };

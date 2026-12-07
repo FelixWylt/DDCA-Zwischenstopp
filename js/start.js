@@ -27,5 +27,6 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     if (document.visibilityState === "visible" && navigator.onLine) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
   });
 }
+{ const v = document.getElementById("appver"); if (v) v.textContent = "App da-v" + APP_BUILD; }   // da-v258: shown at the bottom of More
 // only for the screenshot check on GitHub (address ending in ?test): lets it load sample comics and open screens
 if (/[?&]test\b/.test(location.search)) window.__dda = { S, nav, render, saveMany, saveSeries, parsePrices, storyIndex, owned };
