@@ -111,7 +111,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Review 2026-12-01 23:00 (independent): nothing serious. Fixed (go 23:31): jp "Japan" in COUNTRY_NAMES; a Restore file with only seriesPatch (patchOnly)
   asks "Change details of N of your series (only Origin)?" without the red backup comparison, toast "N series updated"; the chip shows only where the
   filter applies (not Story series, not All INDUCKS) and uses short || name; Merge series carries origin over.
-- **da-v258 (go 2026-12-07 17:16, committed, not published; check gaps,stats-collection,stats-spend,stats-stories,edit-comic + visit):**
+- **da-v258 published 2026-12-07 18:28 (check run wishlist-books,stats-collection,stats-spend,stats-stories,edit-comic,new-comic + visit: no app errors; only 12 Duckipedia CORS refusals from the GitHub runner, network-side; shots OK):**
   Wish all missing: read-not-owned squares count as missing (first diagnosis "series size" was wrong), labels oldest first, From/To swapped if reversed,
   "N of them you've already read". Books: new fields Form (BOOK_FORMS) and Audience (BOOK_AUDIENCES) in Edit book + detail; splitGenres/normAudience
   (core.js); moveFormsOut() (series.js, at start after mergeComicBooks and after restore, idempotent, updatedAt = now) moves form/audience words out
