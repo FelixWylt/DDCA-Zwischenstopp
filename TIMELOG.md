@@ -380,4 +380,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-09 | Genres file rebuilt: Nibelungenlied, Cultivation, Riordan audiences looked up (28 books) + browser test + independent review | 5–8 min (including 2–3 min of waiting) | 2–3 min, including about 1 min of waiting for the review (15:53 → 15:55:24) |
 | 2026-12-09 | Publish da-v259 + check run (failed to start: runner has no font packages for Playwright) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (16:02 → 16:04:02) |
 | 2026-12-09 | Lookup: does Playwright support Ubuntu 26.04 (check run failure) | under 1 min | 0–1 min (16:07 → 16:07:59) |
+| 2026-12-09 | Check run on ubuntu-24.04 (runner input) + check of da-v259 (no errors) + January scheduled task | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (16:10 → 16:12:23) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
