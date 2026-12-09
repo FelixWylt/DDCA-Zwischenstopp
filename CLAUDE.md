@@ -270,6 +270,10 @@ except typing the reply itself. Say in the report that the reply writing and Git
   lists load fresh, the code only with the update). Changing "added" makes a list show up again. A push to `main` publishes to GitHub Pages.
 - Network checks: push probe-books.mjs to the `cors-test` branch; the workflow writes probe-result.txt.
   2026-11-21: royalroad.com answers 403 to GitHub's servers and sends no CORS header; fullreads.com no CORS header either: the app can't fetch them.
+- **Check run system (2026-12-09):** screens.yml runs on ubuntu-24.04 (input `runner`, empty = 24.04). On 2026-12-09 ubuntu-latest (26.04) failed
+  at `playwright install --with-deps` (apt found no Ubuntu font packages, only Microsoft's list loaded; Playwright itself supports 26.04).
+  Reminder (the user's wish): in January 2027 test it with `-f 'inputs[runner]=ubuntu-latest'`; if it works, tell the user and offer to switch back.
+  A scheduled task for 2027-01-12 does this test and reports.
 - Screenshot check (the user's rule): only for a **visible** change, and only of the screens that changed. Start it by hand:
   `gh api -X POST repos/FelixWylt/DDCA-Zwischenstopp/actions/workflows/screens.yml/dispatches -f ref=main -f 'inputs[screens]=wishlist,copy-picker'`
   (`gh workflow run` is blocked here). Add `-f 'inputs[visit]=1'` to open every screen without pictures, only to catch errors (names: collection, group-ltb,

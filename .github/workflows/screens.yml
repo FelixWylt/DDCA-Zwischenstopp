@@ -12,12 +12,16 @@ on:
         description: "1 = open every screen to catch JavaScript errors (no pictures)"
         required: false
         default: ""
+      runner:
+        description: "GitHub system to run on; empty = ubuntu-24.04 (ubuntu-latest = 26.04 could not install the browser's fonts on 2026-12-09)"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency: { group: screens, cancel-in-progress: true }
 jobs:
   shots:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
