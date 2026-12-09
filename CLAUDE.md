@@ -127,7 +127,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Restore file (book values, wishlist values) loses on those books: load waiting Restore files BEFORE the update, or ask for a rebuilt file.
   Gifts (go 2026-12-07 17:43, the user's wish): price 0 stays out of median/average but is counted on its own: "Gifts and free copies: N" under the
   typical-price bars (pick free|d|sc = with a purchase date) and a third value "free" in Lots and single buys (pick free||sc).
-- **da-v259 (committed locally 2026-12-09, NOT published):** genres step 2. Restore file kind "bookPatch" ({comics: [], basedOn: backup time,
+- **da-v259 published 2026-12-09 16:03 (check run FAILED to start: GitHub's ubuntu-latest is now 26.04 and `playwright install --with-deps` finds no font packages; not an app error; fix proposed: runs-on ubuntu-24.04 in screens.yml):** genres step 2. Restore file kind "bookPatch" ({comics: [], basedOn: backup time,
   bookPatch: {id: {genre, form, audience, ownGenre}}}): changes only those fields (+ ownGenre, updatedAt = now) on the named books, asks "Change
   Genres, Form and Audience of N of your books?" (button "Change", no backup comparison), skips books changed on the phone after basedOn (also
   stops a second load). File book-genres-2026-12-09.json (157 books, from the 2026-12-09 backup; sent in chat, not committed; needs da-v259):

@@ -378,4 +378,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-09 | Lookup: books with fewer than 2 genres in the backup (163 of 212), Restore code (no estimate given first: a mistake) | none given | 0–1 min (15:26 → 15:27:00) |
 | 2026-12-09 | da-v259 genres step 2: genres/form/audience for 157 books + Restore kind "bookPatch" + browser test on backup + independent review + fixes | 8–12 min (including 2–3 min of waiting) | 10–11 min, including about 3 min of waiting for the review (15:30 → 15:40:17) |
 | 2026-12-09 | Genres file rebuilt: Nibelungenlied, Cultivation, Riordan audiences looked up (28 books) + browser test + independent review | 5–8 min (including 2–3 min of waiting) | 2–3 min, including about 1 min of waiting for the review (15:53 → 15:55:24) |
+| 2026-12-09 | Publish da-v259 + check run (failed to start: runner has no font packages for Playwright) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (16:02 → 16:04:02) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
