@@ -134,6 +134,10 @@ except typing the reply itself. Say in the report that the reply writing and Git
   genres added up to 5, form/audience only where empty, plus clear fixes (Comics off Eye of the World/Champion, SF off Eye of the World + audience
   Adult, forms Novel → Short Stories/Novella/Drama/Non-fiction/Epic Poetry on 7 books, Parzival Poetry → Epic Poetry). Left unchanged (unknown):
   Accidentally Legendary 1–2, I Swear I'm Not A Dark Lord! (4 entries), Laurentius Krönika 1, Sparven från Nim 1–2, Illborn. Review: nothing serious.
+  Rebuilt 15:53 (the user's answers): 167 books; Nibelungenlied Epic Poetry; Xianxia → Cultivation (the user: use Cultivation); all 28 Riordan books
+  audience Children & Young Adult (Disney Hyperion Ages 10+ for all series incl. Senior Year 2023/24, Puffin/Swedish shops 9–12, Carlsen Magnus Chase
+  ab 12; the user thought the newest are for younger readers: not confirmed by publishers, told). ownGenre only where the file sets genre. Review: nothing
+  serious; the confirm text "these genres count as your own" overstates for the 8 audience-only books (not changed: code frozen for this file).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
