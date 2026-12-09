@@ -386,4 +386,6 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-09 | Publish da-v260 + check run (wishlist-books + visit: no errors) | about 1 min | 1–2 min, including about 1 min of waiting (16:43:16 → 16:44:59) |
 | 2026-12-09 | da-v261: price split in "I bought it" + browser test on backup | 3–5 min | 1–2 min (17:03 → 17:04:09) |
 | 2026-12-09 | Publish da-v261 + check run (fair + visit: no errors, shot shows lot box and Split the price) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (17:34 → 17:36:39) |
+| 2026-12-09 | Lookup + plan: Senior Year audience, genres question wording | 1–2 min | 0–1 min (17:59 → 17:59:59) |
+| 2026-12-09 | da-v262 wording fix + Senior Year Restore file + review | 3–4 min (including about 2 min of waiting) | 2–3 min (19:12 → 19:13:11) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
