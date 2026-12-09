@@ -382,4 +382,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-09 | Lookup: does Playwright support Ubuntu 26.04 (check run failure) | under 1 min | 0–1 min (16:07 → 16:07:59) |
 | 2026-12-09 | Check run on ubuntu-24.04 (runner input) + check of da-v259 (no errors) + January scheduled task | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (16:10 → 16:12:23) |
 | 2026-12-09 | Lookup: "I bought it" has no lot option (gaps.js bindGot vs add.js lots) | under 1 min | 1–2 min (16:36 → 16:37:18) |
+| 2026-12-09 | da-v260: lot option in "I bought it" + browser test on backup | 4–6 min (including about 1 min of waiting) | 5–6 min (16:38 → 16:43:16) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

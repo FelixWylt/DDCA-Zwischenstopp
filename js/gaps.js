@@ -247,15 +247,26 @@ function bindGot(root) {
     const row = b.closest(".wishrow, .fairrow, .gotrow"), old = row.querySelector(".gotform"); if (old) { old.remove(); return; }
     const pr = gotPrefs(), cur = pr.cur || c.currency || "CHF";
     const f = document.createElement("div"); f.className = "gotform";
-    f.innerHTML = `<label><span class="l">Price paid</span><input data-gp inputmode="decimal" placeholder="e.g. 5"></label>
+    // da-v260: a lot from here too; a lot started today (same purchase date) is picked, so at a fair the lot price is typed once
+    const lots = allLots(), today = todayIso(), todayLot = lots.find(l => l.date === today);
+    f.innerHTML = `<label><span class="l" data-gpl>Price paid</span><input data-gp inputmode="decimal" placeholder="e.g. 5"></label>
       <label><span class="l">Currency</span><select data-gc>${CURRENCIES.map(k => `<option${k === cur ? " selected" : ""}>${k}</option>`).join("")}</select></label>
       <label class="wide"><span class="l">Bought from</span><input data-gs list="gotsrc" value="${esc(pr.src || "")}" placeholder="Stand, shop or seller"></label>
+      <label class="check wide" style="min-height:0"><input data-glot type="checkbox"> Bought as a lot: several for one price</label>
+      <label class="wide" data-glbox hidden><span class="l">Lot</span><select data-gl><option value="new">A new lot</option>${lots.slice(0, 12).map(l => `<option value="${esc(l.id)}">${esc(lotLabel(l))}</option>`).join("")}</select></label>
       ${c.kind === "book" && isNovel(c) ? "" : `<div class="wide"><span class="l">Condition (can stay empty)</span><div class="row" style="gap:4px;flex-wrap:wrap">${GRADES.filter(([k]) => !k.includes("-")).map(([k, t]) => `<button type="button" class="fchip${String(c.grade || "") === k ? " on" : ""}" data-gz="${k}" title="${esc(t)}">Z${k}</button>`).join("")}</div></div>`}
       <div class="row wide" style="gap:6px"><button type="button" class="primary" data-gsave>Save to collection</button><button type="button" class="ghost" data-gx>Cancel</button></div>`;
     row.appendChild(f); f.querySelector("[data-gp]").focus();
     let grade = String(c.grade || "");
     f.querySelectorAll("[data-gz]").forEach(z => z.onclick = ev => { ev.stopPropagation(); grade = grade === z.dataset.gz ? "" : z.dataset.gz; f.querySelectorAll("[data-gz]").forEach(x => x.classList.toggle("on", x.dataset.gz === grade)); });
     f.querySelector("[data-gx]").onclick = ev => { ev.stopPropagation(); f.remove(); };
+    const lotBox = f.querySelector("[data-glot]"), lotSel = f.querySelector("[data-gl]");
+    const pickLot = () => { const l = lotSel.value !== "new" ? lotInfo(lotSel.value) : null; if (!l) return;
+      f.querySelector("[data-gp]").value = amtVal(l.total); f.querySelector("[data-gc]").value = l.currency; if (!f.querySelector("[data-gs]").value.trim() && l.source) f.querySelector("[data-gs]").value = l.source; };
+    lotBox.onchange = ev => { ev.stopPropagation(); const on = lotBox.checked; f.querySelector("[data-glbox]").hidden = !on;
+      f.querySelector("[data-gpl]").textContent = on ? "Price for the whole lot" : "Price paid";
+      if (on && todayLot) { lotSel.value = todayLot.id; pickLot(); } else if (!on) f.querySelector("[data-gp]").value = ""; };
+    lotSel.onchange = ev => { ev.stopPropagation(); pickLot(); };
     f.querySelector("[data-gsave]").onclick = async ev => {
       ev.stopPropagation();
       const paid = parseAmt(f.querySelector("[data-gp]").value), cu = f.querySelector("[data-gc]").value, src = f.querySelector("[data-gs]").value.trim();
@@ -266,13 +277,21 @@ function bindGot(root) {
         const base = S.comics.find(x => x.id === c.id) || c, fromWish = base.status === "wanted";
         const body = Object.assign({}, base, { status: "owned", pricePaid: typeof paid === "number" ? paid : "", currency: cu, source: src || (fromWish ? base.source || "" : ""), purchaseDate: todayIso(), copies: base.copies || 1, wishLevel: "", grade });
         if (fromWish) body.wasWish = true;
+        // a lot (da-v260): the price is the whole lot's; the app shares it out, and date and seller are the lot's
+        const inLot = lotBox.checked, lot = inLot && lotSel.value !== "new" ? lotInfo(lotSel.value) : null;
+        if (inLot) {
+          if (!(typeof paid === "number" && paid >= 0)) { toast("Enter the price for the whole lot (0 if you got it for free)"); f.querySelector("[data-gp]").focus(); return; }
+          Object.assign(body, { lotId: lot ? lot.id : newId(), lotTotal: paid, lotCurrency: cu, pricePaid: "", purchaseDate: lot && lot.date ? lot.date : todayIso(), source: src || (lot ? lot.source : body.source) });
+          delete body.priceParts; if (lot && lot.parts) body.lotParts = lot.parts; else delete body.lotParts;
+        } else { body.lotId = ""; body.lotTotal = ""; body.lotCurrency = ""; delete body.lotParts; }
         // a wish made with "Want to own it": the read-only entry's read date, rating, heart and link come along, then it goes
         const rd = fromWish && base.fromRead ? S.comics.find(x => x.id === base.fromRead && notOwned(x)) : null;
         if (rd) ["read", "readDate", "rating", "fav", "coverRating", "link", "words"].forEach(k => { if (rd[k] !== undefined && rd[k] !== "" && (body[k] === undefined || body[k] === "" || body[k] === false || body[k] === null)) body[k] = rd[k]; });
         delete body.fromRead;
         const saved = await saveComic(body); if (rd) await deleteComic(rd.id);
+        const lotNote = inLot ? await afterLotSave(saved, null) : "";
         if (S.draft && S.draft.id === c.id) S.draft = JSON.parse(JSON.stringify(saved));
-        toast("✓ " + (base.kind === "book" && base.title ? base.title : comicTag(base)) + " moved to your collection" + (typeof paid === "number" ? " (" + money(paid, cu) + ")" : "")); renderKeep();
+        toast("✓ " + (base.kind === "book" && base.title ? base.title : comicTag(base)) + " moved to your collection" + (inLot ? lotNote : typeof paid === "number" ? " (" + money(paid, cu) + ")" : "")); renderKeep();
       } catch (x) { toast(errText(x)); }
     };
   });
