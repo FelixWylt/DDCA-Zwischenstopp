@@ -254,6 +254,7 @@ function bindGot(root) {
       <label class="wide"><span class="l">Bought from</span><input data-gs list="gotsrc" value="${esc(pr.src || "")}" placeholder="Stand, shop or seller"></label>
       <label class="check wide" style="min-height:0"><input data-glot type="checkbox"> Bought as a lot: several for one price</label>
       <label class="wide" data-glbox hidden><span class="l">Lot</span><select data-gl><option value="new">A new lot</option>${lots.slice(0, 12).map(l => `<option value="${esc(l.id)}">${esc(lotLabel(l))}</option>`).join("")}</select></label>
+      ${partsHtml(null, false)}
       ${c.kind === "book" && isNovel(c) ? "" : `<div class="wide"><span class="l">Condition (can stay empty)</span><div class="row" style="gap:4px;flex-wrap:wrap">${GRADES.filter(([k]) => !k.includes("-")).map(([k, t]) => `<button type="button" class="fchip${String(c.grade || "") === k ? " on" : ""}" data-gz="${k}" title="${esc(t)}">Z${k}</button>`).join("")}</div></div>`}
       <div class="row wide" style="gap:6px"><button type="button" class="primary" data-gsave>Save to collection</button><button type="button" class="ghost" data-gx>Cancel</button></div>`;
     row.appendChild(f); f.querySelector("[data-gp]").focus();
@@ -261,15 +262,21 @@ function bindGot(root) {
     f.querySelectorAll("[data-gz]").forEach(z => z.onclick = ev => { ev.stopPropagation(); grade = grade === z.dataset.gz ? "" : z.dataset.gz; f.querySelectorAll("[data-gz]").forEach(x => x.classList.toggle("on", x.dataset.gz === grade)); });
     f.querySelector("[data-gx]").onclick = ev => { ev.stopPropagation(); f.remove(); };
     const lotBox = f.querySelector("[data-glot]"), lotSel = f.querySelector("[data-gl]");
-    const pickLot = () => { const l = lotSel.value !== "new" ? lotInfo(lotSel.value) : null; if (!l) return;
+    // price split (da-v261): the parts add up into the price field (the whole lot's price when the lot box is ticked)
+    const readParts = () => { const p = {}; f.querySelectorAll("[data-pp]").forEach(x => p[x.dataset.pp] = x.value); return p; };
+    const fillParts = pp => f.querySelectorAll("[data-pp]").forEach(x => { const k = x.dataset.pp; x.value = !pp ? "" : k === "disc" ? (typeof pp.discPct === "number" ? pp.discPct + "%" : pp.disc != null ? amtVal(pp.disc) : "") : pp[k] != null ? amtVal(pp[k]) : ""; });
+    f.querySelectorAll("[data-pp]").forEach(el => el.addEventListener("input", () => { const dn = f.querySelector("#ppdiscnote"); if (dn) dn.textContent = discNote(readParts()); const t = partsSum(readParts()); if (t != null) f.querySelector("[data-gp]").value = t.toFixed(2); }));
+    f.querySelectorAll("[data-pp], .pparts summary").forEach(el => el.addEventListener("click", ev => ev.stopPropagation()));
+    const pickLot = () => { const l = lotSel.value !== "new" ? lotInfo(lotSel.value) : null; fillParts(l ? l.parts : null); if (!l) return;
       f.querySelector("[data-gp]").value = amtVal(l.total); f.querySelector("[data-gc]").value = l.currency; if (!f.querySelector("[data-gs]").value.trim() && l.source) f.querySelector("[data-gs]").value = l.source; };
     lotBox.onchange = ev => { ev.stopPropagation(); const on = lotBox.checked; f.querySelector("[data-glbox]").hidden = !on;
       f.querySelector("[data-gpl]").textContent = on ? "Price for the whole lot" : "Price paid";
+      f.querySelector(".pparts summary").textContent = "Split the price" + (on ? " (for the whole lot)" : "") + ": shipping, customs, fees";
       if (on && todayLot) { lotSel.value = todayLot.id; pickLot(); } else if (!on) f.querySelector("[data-gp]").value = ""; };
     lotSel.onchange = ev => { ev.stopPropagation(); pickLot(); };
     f.querySelector("[data-gsave]").onclick = async ev => {
       ev.stopPropagation();
-      const paid = parseAmt(f.querySelector("[data-gp]").value), cu = f.querySelector("[data-gc]").value, src = f.querySelector("[data-gs]").value.trim();
+      const parts = cleanParts(readParts()), paid = parts ? partsSum(parts) : parseAmt(f.querySelector("[data-gp]").value), cu = f.querySelector("[data-gc]").value, src = f.querySelector("[data-gs]").value.trim();
       try { localStorage.setItem("ddaGot", JSON.stringify({ cur: cu, src })); } catch (x) {}
       try {
         // the wishlist's maximum price isn't the price paid, so it is replaced by what you enter (or cleared).
@@ -282,8 +289,8 @@ function bindGot(root) {
         if (inLot) {
           if (!(typeof paid === "number" && paid >= 0)) { toast("Enter the price for the whole lot (0 if you got it for free)"); f.querySelector("[data-gp]").focus(); return; }
           Object.assign(body, { lotId: lot ? lot.id : newId(), lotTotal: paid, lotCurrency: cu, pricePaid: "", purchaseDate: lot && lot.date ? lot.date : todayIso(), source: src || (lot ? lot.source : body.source) });
-          delete body.priceParts; if (lot && lot.parts) body.lotParts = lot.parts; else delete body.lotParts;
-        } else { body.lotId = ""; body.lotTotal = ""; body.lotCurrency = ""; delete body.lotParts; }
+          delete body.priceParts; if (parts) body.lotParts = parts; else delete body.lotParts;   // the split belongs to the whole lot (shown pre-filled when an existing lot is picked)
+        } else { body.lotId = ""; body.lotTotal = ""; body.lotCurrency = ""; delete body.lotParts; if (parts) body.priceParts = parts; else delete body.priceParts; }
         // a wish made with "Want to own it": the read-only entry's read date, rating, heart and link come along, then it goes
         const rd = fromWish && base.fromRead ? S.comics.find(x => x.id === base.fromRead && notOwned(x)) : null;
         if (rd) ["read", "readDate", "rating", "fav", "coverRating", "link", "words"].forEach(k => { if (rd[k] !== undefined && rd[k] !== "" && (body[k] === undefined || body[k] === "" || body[k] === false || body[k] === null)) body[k] = rd[k]; });

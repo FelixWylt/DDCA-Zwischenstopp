@@ -142,6 +142,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (data-glot): price label → "Price for the whole lot", lot picker (A new lot + 12 newest); a lot with purchase date = today is pre-picked and fills
   price/currency/seller (createdAt rule of Edit doesn't work: a wish keeps its old createdAt). Save: lotId/lotTotal/lotCurrency, pricePaid "",
   lot's date/seller/parts, then afterLotSave (rebalance). Browser test on the 2026-12-09 backup: 2 wishes, 20 CHF → 10 + 10, nothing else changed.
+- **da-v261 (committed locally 2026-12-09, NOT published):** "I bought it" gets "Split the price" (partsHtml, closed; inputs scoped to the form):
+  parts add up into the price field (lot price when the lot box is ticked; summary says "for the whole lot"); single → priceParts, lot → lotParts
+  (replaces the lot's split; picking an existing lot pre-fills its split). Test on the backup: 10 + 5 ship = 15; lot 20 + 6 − 10% = 24 → 12 + 12.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
