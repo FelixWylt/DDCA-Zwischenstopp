@@ -375,4 +375,6 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-07 | da-v258 step 1 (Wish all read-not-owned, Form/Audience fields + move, genres up to 5/own, median, full names, version line) + browser test on backup + independent review + fixes | 9–11 min | 9–10 min (17:16 → 17:26:16) |
 | 2026-12-07 | da-v258: separate gift count (typical price card + Lots and single buys, tappable) + browser check | under 1 min | 0–1 min (17:43 → 17:44:23) |
 | 2026-12-07 | Publish da-v258 + check run (6 screens + visit: no app errors; Duckipedia CORS from the runner only) | 1–2 min (including about 1 min of waiting) | 5–6 min, including about 5 min of waiting for the check run (18:27 → 18:33:47) |
+| 2026-12-09 | Lookup: books with fewer than 2 genres in the backup (163 of 212), Restore code (no estimate given first: a mistake) | none given | 0–1 min (15:26 → 15:27:00) |
+| 2026-12-09 | da-v259 genres step 2: genres/form/audience for 157 books + Restore kind "bookPatch" + browser test on backup + independent review + fixes | 8–12 min (including 2–3 min of waiting) | 10–11 min, including about 3 min of waiting for the review (15:30 → 15:40:17) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
