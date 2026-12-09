@@ -138,7 +138,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   audience Children & Young Adult (Disney Hyperion Ages 10+ for all series incl. Senior Year 2023/24, Puffin/Swedish shops 9–12, Carlsen Magnus Chase
   ab 12; the user thought the newest are for younger readers: not confirmed by publishers, told). ownGenre only where the file sets genre. Review: nothing
   serious; the confirm text "these genres count as your own" overstates for the 8 audience-only books (not changed: code frozen for this file).
-- **da-v260 (go + publish 2026-12-09 16:38):** "I bought it" (Fair mode, a wish's or Read-not-owned page) gets "Bought as a lot: several for one price"
+- **da-v260 published 2026-12-09 16:43 (check run wishlist-books + visit: no errors):** "I bought it" (Fair mode, a wish's or Read-not-owned page) gets "Bought as a lot: several for one price"
   (data-glot): price label → "Price for the whole lot", lot picker (A new lot + 12 newest); a lot with purchase date = today is pre-picked and fills
   price/currency/seller (createdAt rule of Edit doesn't work: a wish keeps its old createdAt). Save: lotId/lotTotal/lotCurrency, pricePaid "",
   lot's date/seller/parts, then afterLotSave (rebalance). Browser test on the 2026-12-09 backup: 2 wishes, 20 CHF → 10 + 10, nothing else changed.
