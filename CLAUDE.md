@@ -145,7 +145,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v261 published 2026-12-09 17:35 (check run fair + visit: no errors; shot shows the lot box and Split the price):** "I bought it" gets "Split the price" (partsHtml, closed; inputs scoped to the form):
   parts add up into the price field (lot price when the lot box is ticked; summary says "for the whole lot"); single → priceParts, lot → lotParts
   (replaces the lot's split; picking an existing lot pre-fills its split). Test on the backup: 10 + 5 ship = 15; lot 20 + 6 − 10% = 24 → 12 + 12.
-- **da-v262 (go + publish 2026-12-09 19:12):** genres Restore question names only the fields the file changes ("Change Audience of 2 of your books? Nothing else changes.");
+- **da-v262 published 2026-12-09 19:13 (check run visit: no errors):** genres Restore question names only the fields the file changes ("Change Audience of 2 of your books? Nothing else changes.");
   "The new genres (N books) count as your own" only where the file sets genres. Restore file senior-year-audience-2026-12-09.json (Chalice of the Gods,
   Wrath of the Triple Goddess → audience Young Adult, the user's choice; sent in chat, not committed). Review: nothing serious.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
