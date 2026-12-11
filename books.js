@@ -181,7 +181,7 @@
   async function openLibrarySearch(q) {
     const j = await getJson("https://openlibrary.org/search.json?limit=12&fields=title,author_name,first_publish_year,isbn,cover_i,publisher,language&q=" + encodeURIComponent(q));
     return (j.docs || []).map(x => ({ title: tidy(x.title), authors: x.author_name || [], year: x.first_publish_year ? String(x.first_publish_year) : "",
-      publisher: tidy((x.publisher || [])[0]), isbn: ((x.isbn || []).find(i => i.length === 13) || (x.isbn || [])[0] || ""), cover: x.cover_i ? "https://covers.openlibrary.org/b/id/" + x.cover_i + "-M.jpg" : "",
+      publisher: tidy((x.publisher || [])[0]), isbn: ((x.isbn || []).find(i => i.length === 13) || (x.isbn || [])[0] || ""), cover: x.cover_i > 0 ? "https://covers.openlibrary.org/b/id/" + x.cover_i + "-M.jpg" : "",
       lang: langName((x.language || [])[0]) }));
   }
 
@@ -282,6 +282,12 @@
     if (out.publisher && /\./.test(out.publisher) && full.length) out.publisher = full[0];
     return out;
   }
+  // does a picture load? (8 s at most; a 1×1 placeholder counts as no picture)
+  function pictureLoads(u) {
+    if (typeof Image !== "function") return Promise.resolve(false);
+    return new Promise(res => { const im = new Image(); const t = setTimeout(() => { im.src = ""; res(false); }, 8000);
+      im.onload = () => { clearTimeout(t); res(im.naturalWidth > 1 && im.naturalHeight > 1); }; im.onerror = () => { clearTimeout(t); res(false); }; im.src = u; });
+  }
   async function lookupIsbn(raw, opts) {
     const isbn = normalize(raw);
     if (!isbn) return { error: "invalid" };
@@ -292,7 +298,8 @@
     if (!hits.length) return { isbn, sources: [], offline: res.every(x => x.err), data: null };
     const data = merge(hits.map(x => x.r));
     if (!data.genre && data.title && !(opts && opts.skipGenre)) data.genre = await genreFromOtherEditions(data, isbn);   // 3 more searches: skipped when the book already has a genre
-    if (!data.cover) data.cover = "https://covers.openlibrary.org/b/isbn/" + isbn + "-M.jpg?default=false";
+    // da-v264: Open Library's cover by ISBN is only a guess: keep it only when a picture really comes back (no more dead links)
+    if (!data.cover) { const guess = "https://covers.openlibrary.org/b/isbn/" + isbn + "-M.jpg?default=false"; if (await pictureLoads(guess)) data.cover = guess; }
     data.isbn = isbn;
     // no database names the language: the ISBN's country group usually does (978-0/1 English, 978-3 German, 978-91 Swedish ...)
     if (!data.lang) data.lang = langFromIsbn(isbn);

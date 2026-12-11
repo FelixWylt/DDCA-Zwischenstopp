@@ -150,6 +150,14 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Wrath of the Triple Goddess → audience Young Adult, the user's choice; sent in chat, not committed). Review: nothing serious.
 - **da-v263 published 2026-12-11 20:51 (check run visit: no errors):** tapping an empty square in Gaps (comic series) or a book series grid offers "Read, not owned…" (cpRead,
   between I own it and Add to wishlist): Add with status notowned, read, read date today. Several-copies square list says "read, not owned".
+- **da-v264 (go 2026-12-11 22:52; committed locally, NOT published):** books.js: the guessed Open Library cover by ISBN (?default=false) is kept only when
+  pictureLoads() gets a real picture (8 s max); Open Library search ignores cover_i ≤ 0 (was b/id/-1). Restore file cover-cleanup-2026-12-11.json
+  (from the 2026-12-11 22:41 backup; sent in chat, not committed): 128 entries, only coverUrl + updatedAt (= backup + 1 s): 89 dead links (86 guessed
+  Open Library 404s, Mark of Athena b/id/-1, 2 amazon.de product pages on A Cursed Child) → 80 replaced, 9 emptied; 39 entries without a cover got one.
+  Sources (probe on cors-test 2026-12-11): Amazon by ISBN-10 images-na.ssl-images-amazon.com/images/P/<isbn10>.01.LZZZZZZZ.jpg (82 of 89 ISBNs; 43-byte gif = none;
+  7 spot checks matched); Seriekatalogen covers pages /magazine/<slug>/covers?page=N, img alt "Framsida på <Name> #N (YYYY)", images.seriekatalogen.se
+  hotlink OK (37 comics). From GitHub NOT usable: Google Books (0 of 12, refused), Libris xinfo (no answer), DNB MVB cover (HTML). 92 entries still
+  without a cover (mostly web novels without ISBN, 91:an 1956/04–10, Spindelmannen 1987/88: no pictures at Seriekatalogen). Review: nothing serious.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
