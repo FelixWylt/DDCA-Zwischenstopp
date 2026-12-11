@@ -391,4 +391,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-09 | Publish da-v262 + check run (visit: no errors) | included above | about 2 min, mostly waiting (19:13:11 → 19:15:25) |
 | 2026-12-11 | Lookup + plan: Read, not owned in grid squares | 1–2 min | 0–1 min (20:48 → 20:48:50) |
 | 2026-12-11 | da-v263: Read, not owned… in Gaps and book grid squares | 1–2 min | 0–1 min (20:51 → 20:51:35) |
+| 2026-12-11 | Publish da-v263 + check run (visit: no errors) | about 1 min | 1–2 min, mostly waiting (20:51:35 → 20:53:16) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
