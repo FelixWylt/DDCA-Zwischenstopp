@@ -1,31 +1,151 @@
-SEARCH {}
-x-91-an-swedish 91-an 200 Omslag - 91:an (1956) | Seriekatalogen 25 [["91:an #1 (1956)","https://images.seriekatalogen.se/b1ba123f-4b86-41ce-a343-9bb3fef54fd3.jpg"],["91:an #2 (1956)","https://images.seriekatalogen.se/4bf66610-3178-4a39-9846-f4e04d945312.jpg"]]
-x-91-an-swedish 91an 200 Hittades inte | Seriekatalogen 0 []
-x-91-an-swedish 91-karlsson 200 Omslag - 91 Karlsson (1936) | Seriekatalogen 41 [["91 Karlsson Hela Sveriges lille beväringsman - 91 Karlssons senaste öden och äventyr (1936)","https://images.seriekatalogen.se/61adea96-0a88-4348-8c11-8bac0e9e44c7.jpg"],["91 Karlsson Nu kommer 91 Karlsson! - Hela Sveriges lille beväringsman på nya äventyr (1937)","https://images.seriekatalogen.se/1c10a8b2-a2a8-4199-a638-eded1cea64e1.jpg"]]
-x-spindelmannen-swedish spindelmannen 200 Omslag - Spindelmannen (1974) | Seriekatalogen 13 [["Spindelmannen #1 (1974)","https://images.seriekatalogen.se/fbb2a322-93a5-4260-819d-28209a80989f.jpg"],["Spindelmannen #2 (1974)","https://images.seriekatalogen.se/9b4b31cf-4b0c-4d62-a644-6bf6f0fda03a.jpg"]]
-x-herman-hedning-swedish herman-hedning 200 Omslag - Herman Hedning (1998) | Seriekatalogen 60 [["Herman Hedning #1 (1998)","https://images.seriekatalogen.se/52181910-bdd6-4fff-ab39-17dd5988edd2.jpg"],["Herman Hedning #2 (1998)","https://images.seriekatalogen.se/c6848283-647b-42c7-b636-85b3442d3e95.jpg"]]
-x-herman-hedning-co herman-hedning-co 200 Hittades inte | Seriekatalogen 0 []
-x-herman-hedning-co herman-hedning-and-co 200 Hittades inte | Seriekatalogen 0 []
-x-herman-hedning-co herman-hedning-och-co 200 Omslag - Herman Hedning &amp; CO (1998) | Seriekatalogen 2 [["Herman Hedning &amp; CO #1988-1998 - En fet, dryg med extra allt! - 10 år av sattyg, svordomar och sinnesslöhet! (1998)","https://images.seriekatalogen.se/3a2eba24-dc84-4d90-b1fa-e1187e1a93d3.jpg"],["Herman Hedning &amp; CO #1988-2004 - Kaos i dumskallefabriken - 16,66 år av konflikter, kakafoni och krångel (2004)","https://images.seriekatalogen.se/1cd21511-061d-49be-902a-8c7d6fdc38f5.jpg"]]
-x-herman-hedning-samlade-serier-swedish herman-hedning-samlade-serier 200 Hittades inte | Seriekatalogen 0 []
-x-lucky-lukes-aventyr lucky-lukes-aventyr 200 Omslag - Lucky Lukes äventyr (1971) | Seriekatalogen 59 [["Lucky Lukes äventyr #1 - Diligensen (1971)","https://images.seriekatalogen.se/88d282c6-71fe-4f97-968a-ce0f0880f692.jpg"],["Lucky Lukes äventyr #3 - Dalton City (1971)","https://images.seriekatalogen.se/2efdc93e-053a-4820-8862-c3e6e4182b9c.jpg"]]
-x-lucky-lukes-aventyr lucky-luke 200 Omslag - Lucky Luke (1986) | Seriekatalogen 4 [["Lucky Luke Cowboys i Vilda Västern (1986)","https://images.seriekatalogen.se/0bb8ed9d-5c92-481c-a1c3-0da6c1f8c4c1.jpg"],["Lucky Luke Indianer i Vilda Västern (1986)","https://images.seriekatalogen.se/0f655ad2-9229-4f22-a36c-77a5c2a48d56.jpg"]]
-x-spirous-aventyr spirous-aventyr 200 Omslag - Spirous äventyr (1974) | Seriekatalogen 76 [["Spirous äventyr #1 - Högt spel i Bretzelburg (1974)","https://images.seriekatalogen.se/908a768a-f5a1-4e57-8d49-532a71b80f58.jpg"],["Spirous äventyr #2 - Z som i Zafir (1974)","https://images.seriekatalogen.se/b275c0a0-6978-4c12-8f27-e3a32087e506.jpg"]]
-x-spirous-aventyr spirou 200 Omslag - Spirou (2008) | Seriekatalogen 9 [["Spirou 1938-1946 (2009)","https://images.seriekatalogen.se/e7acdd2a-7758-47ca-a443-24c200811678.jpg"],["Spirou 1946-1950 (2008)","https://images.seriekatalogen.se/d849b721-c612-4399-ab69-31114d6ad702.jpg"]]
-x-asterix-swedish asterix 200 Omslag - Asterix (1970) | Seriekatalogen 80 [["Asterix #1 - Asterix och hans tappra galler (1970)","https://images.seriekatalogen.se/e4ec67b7-6409-4030-9836-7c0e9b8332ac.jpg"],["Asterix #2 - Asterix och Kleopatra (1970)","https://images.seriekatalogen.se/d08e45be-b7b6-4921-8f92-16d407a56316.jpg"]]
-x-asterix-swedish asterix-aventyr 200 Hittades inte | Seriekatalogen 0 []
-x-marvel-mutanter-swedish marvel-mutanter 200 Omslag - Marvel mutanter (1989) | Seriekatalogen 19 [["Marvel mutanter #1 (1989)","https://images.seriekatalogen.se/e517c0ad-48e3-4c27-bde3-f88377abb854.jpg"],["Marvel mutanter #2 (1989)","https://images.seriekatalogen.se/cf9747d4-d23e-4024-8366-7bdc5b2224c2.jpg"]]
-x-x-en-swedish x-en 200 Hittades inte | Seriekatalogen 0 []
-x-x-men-swedish x-men 200 Omslag - X-Men (1990) | Seriekatalogen 36 [["X-Men #9 (1990)","https://images.seriekatalogen.se/d1272bb6-1155-4182-bfa4-976c9611f0a3.jpg"],["X-Men #10 (1990)","https://images.seriekatalogen.se/4b385b8c-7668-4066-90ce-1023271c7a6a.jpg"]]
-x-spider-man-swedish spider-man 200 Omslag - Spider-Man (1999) | Seriekatalogen 60 [["Spider-Man #1 (1999)","https://images.seriekatalogen.se/7ca3c44a-72c2-493e-a055-3346a2ae4532.jpg"],["Spider-Man #1 (1999) (variant)","https://images.seriekatalogen.se/16607118-722e-4181-88e9-1165a78cc40c.jpg"]]
-x-winnetou-swedish winnetou 200 Omslag - Äventyr med Old Shatterhand och Winnetou (1974) | Seriekatalogen 1 [["Äventyr med Old Shatterhand och Winnetou Winnetou -Mannen från prärien (1974)","https://images.seriekatalogen.se/1bfe932b-c432-4f05-b392-31863b012677.jpg"]]
-x-scooby-doo-swedish scooby-doo 200 Omslag - Scooby Doo (1973) | Seriekatalogen 58 [["Scooby Doo #1 (1973)","https://images.seriekatalogen.se/6ac0d433-7d9c-4c6f-9d95-5aaa15852f24.jpg"],["Scooby Doo #1 (1974)","https://images.seriekatalogen.se/9704d88f-3435-4dad-b3b3-f1eaaedbe78c.jpg"]]
-x-scooby-doo-stort-presentalbum scooby-doo-stort-presentalbum 200 Hittades inte | Seriekatalogen 0 []
-x-tintin-swedish tintin 200 Hittades inte | Seriekatalogen 0 []
-x-tintin-swedish tintins-aventyr 200 Omslag - Tintins äventyr (1960) | Seriekatalogen 4 [["Tintins äventyr Kung Ottokars spira (1960)","https://images.seriekatalogen.se/dd36b539-826a-42aa-812c-dc6d4c470edf.jpg"],["Tintins äventyr Den mystiska stjärnan (1960)","https://images.seriekatalogen.se/fc712e0e-d305-40b6-a8f6-b107f52e7dd2.jpg"]]
-x-blixt-gordon blixt-gordon 200 Omslag - Blixt Gordon (1941) | Seriekatalogen 1 [["Blixt Gordon (1943)","https://images.seriekatalogen.se/c53346ba-930e-41b3-8869-9515062a6d2f.jpg"]]
-x-bamse-varldens-starkaste-bjorn bamse-varldens-starkaste-bjorn 200 Omslag - Bamse (1973) | Seriekatalogen 44 [["Bamse #1 (1973)","https://images.seriekatalogen.se/8727e374-b72d-441f-a54d-22de57053c22.jpg"],["Bamse #2 (1973)","https://images.seriekatalogen.se/35f1623c-a7f1-4f55-885a-75a6ba974fe3.jpg"]]
-se-KA kalle-anka-co 200 Hittades inte | Seriekatalogen 0 []
-se-KA kalle-anka-c-o 200 Hittades inte | Seriekatalogen 0 []
-se-KA kalle-anka 200 Omslag - Kalle Anka (2023) | Seriekatalogen 1 [["Kalle Anka (2023)","https://images.seriekatalogen.se/84793d80-741b-4821-815e-6e6fbd641abb.jpg"]]
+HREFS https://www.seriekatalogen.se/magazine/spindelmannen/covers
+PARAMS dpl id namn 8
+YEARS IN PAGE 1974 2007 2026 1975
+spindelmannen ?page=2 200 new 0
+spindelmannen ?page=3 200 new 0
+spindelmannen ?page=4 200 new 0
+spindelmannen ?page=5 200 new 0
+spindelmannen ?page=6 200 new 0
+spindelmannen ?page=7 200 new 0
+spindelmannen ?page=8 200 new 0
+spindelmannen ?year=1987 200 new 0
+spindelmannen /1987 404 new 0
+spindelmannen ?ar=1987 200 new 0
+spindelmannen ?year=1988 200 new 0
+spindelmannen /1988 404 new 0
+spindelmannen ?ar=1988 200 new 0
+spindelmannen TOTAL 13
+herman-hedning ?page=2 200 new 60
+herman-hedning ?page=3 200 new 60
+herman-hedning ?page=4 200 new 22
+herman-hedning ?page=5 200 new 0
+herman-hedning ?page=6 200 new 0
+herman-hedning ?page=7 200 new 0
+herman-hedning ?page=8 200 new 0
+herman-hedning ?year=1998 200 new 0
+herman-hedning /1998 404 new 0
+herman-hedning ?ar=1998 200 new 0
+herman-hedning ?year=1999 200 new 0
+herman-hedning /1999 404 new 0
+herman-hedning ?ar=1999 200 new 0
+herman-hedning ?year=2000 200 new 0
+herman-hedning /2000 404 new 0
+herman-hedning ?ar=2000 200 new 0
+herman-hedning ?year=2009 200 new 0
+herman-hedning /2009 404 new 0
+herman-hedning ?ar=2009 200 new 0
+herman-hedning ?year=2010 200 new 0
+herman-hedning /2010 404 new 0
+herman-hedning ?ar=2010 200 new 0
+herman-hedning TOTAL 202
+91-an ?page=2 200 new 32
+91-an ?page=3 200 new 14
+91-an ?page=4 200 new 27
+91-an ?page=5 200 new 26
+91-an ?page=6 200 new 9
+91-an ?page=7 200 new 9
+91-an ?page=8 200 new 2
+91-an ?year=1956 200 new 0
+91-an /1956 404 new 0
+91-an ?ar=1956 200 new 0
+91-an ?year=1978 200 new 0
+91-an /1978 404 new 0
+91-an ?ar=1978 200 new 0
+91-an ?year=1979 200 new 0
+91-an /1979 404 new 0
+91-an ?ar=1979 200 new 0
+91-an ?year=1998 200 new 0
+91-an /1998 404 new 0
+91-an ?ar=1998 200 new 0
+91-an TOTAL 144
+lucky-lukes-aventyr ?page=2 200 new 36
+lucky-lukes-aventyr ?page=3 200 new 0
+lucky-lukes-aventyr ?page=4 200 new 0
+lucky-lukes-aventyr ?page=5 200 new 0
+lucky-lukes-aventyr ?page=6 200 new 0
+lucky-lukes-aventyr ?page=7 200 new 0
+lucky-lukes-aventyr ?page=8 200 new 0
+lucky-lukes-aventyr TOTAL 95
+spirous-aventyr ?page=2 200 new 0
+spirous-aventyr ?page=3 200 new 0
+spirous-aventyr ?page=4 200 new 0
+spirous-aventyr ?page=5 200 new 0
+spirous-aventyr ?page=6 200 new 0
+spirous-aventyr ?page=7 200 new 0
+spirous-aventyr ?page=8 200 new 0
+spirous-aventyr TOTAL 76
+asterix ?page=2 200 new 0
+asterix ?page=3 200 new 0
+asterix ?page=4 200 new 0
+asterix ?page=5 200 new 0
+asterix ?page=6 200 new 0
+asterix ?page=7 200 new 0
+asterix ?page=8 200 new 0
+asterix TOTAL 80
+marvel-mutanter ?page=2 200 new 0
+marvel-mutanter ?page=3 200 new 0
+marvel-mutanter ?page=4 200 new 0
+marvel-mutanter ?page=5 200 new 0
+marvel-mutanter ?page=6 200 new 0
+marvel-mutanter ?page=7 200 new 0
+marvel-mutanter ?page=8 200 new 0
+marvel-mutanter ?year=1989 200 new 0
+marvel-mutanter /1989 404 new 0
+marvel-mutanter ?ar=1989 200 new 0
+marvel-mutanter ?year=1990 200 new 0
+marvel-mutanter /1990 404 new 0
+marvel-mutanter ?ar=1990 200 new 0
+marvel-mutanter TOTAL 19
+x-men ?page=2 200 new 0
+x-men ?page=3 200 new 0
+x-men ?page=4 200 new 0
+x-men ?page=5 200 new 0
+x-men ?page=6 200 new 0
+x-men ?page=7 200 new 0
+x-men ?page=8 200 new 0
+x-men ?year=1990 200 new 0
+x-men /1990 404 new 0
+x-men ?ar=1990 200 new 0
+x-men TOTAL 36
+spider-man ?page=2 200 new 60
+spider-man ?page=3 200 new 23
+spider-man ?page=4 200 new 0
+spider-man ?page=5 200 new 0
+spider-man ?page=6 200 new 0
+spider-man ?page=7 200 new 0
+spider-man ?page=8 200 new 0
+spider-man ?year=2004 200 new 0
+spider-man /2004 404 new 0
+spider-man ?ar=2004 200 new 0
+spider-man TOTAL 143
+scooby-doo ?page=2 200 new 25
+scooby-doo ?page=3 200 new 0
+scooby-doo ?page=4 200 new 0
+scooby-doo ?page=5 200 new 0
+scooby-doo ?page=6 200 new 0
+scooby-doo ?page=7 200 new 0
+scooby-doo ?page=8 200 new 0
+scooby-doo ?year=1979 200 new 0
+scooby-doo /1979 404 new 0
+scooby-doo ?ar=1979 200 new 0
+scooby-doo TOTAL 83
+bamse-varldens-starkaste-bjorn ?page=2 200 new 3
+bamse-varldens-starkaste-bjorn ?page=3 200 new 7
+bamse-varldens-starkaste-bjorn ?page=4 200 new 5
+bamse-varldens-starkaste-bjorn ?page=5 200 new 7
+bamse-varldens-starkaste-bjorn ?page=6 200 new 27
+bamse-varldens-starkaste-bjorn ?page=7 200 new 53
+bamse-varldens-starkaste-bjorn ?page=8 200 new 19
+bamse-varldens-starkaste-bjorn ?year=1976 200 new 0
+bamse-varldens-starkaste-bjorn /1976 404 new 0
+bamse-varldens-starkaste-bjorn ?ar=1976 200 new 0
+bamse-varldens-starkaste-bjorn TOTAL 165
+herman-hedning-och-co ?page=2 200 new 0
+herman-hedning-och-co ?page=3 200 new 0
+herman-hedning-och-co ?page=4 200 new 0
+herman-hedning-och-co ?page=5 200 new 0
+herman-hedning-och-co ?page=6 200 new 0
+herman-hedning-och-co ?page=7 200 new 0
+herman-hedning-och-co ?page=8 200 new 0
+herman-hedning-och-co TOTAL 2
 done
