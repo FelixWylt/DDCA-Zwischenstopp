@@ -148,6 +148,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v262 published 2026-12-09 19:13 (check run visit: no errors):** genres Restore question names only the fields the file changes ("Change Audience of 2 of your books? Nothing else changes.");
   "The new genres (N books) count as your own" only where the file sets genres. Restore file senior-year-audience-2026-12-09.json (Chalice of the Gods,
   Wrath of the Triple Goddess → audience Young Adult, the user's choice; sent in chat, not committed). Review: nothing serious.
+- **da-v263 (go + publish 2026-12-11 20:51):** tapping an empty square in Gaps (comic series) or a book series grid offers "Read, not owned…" (cpRead,
+  between I own it and Add to wishlist): Add with status notowned, read, read date today. Several-copies square list says "read, not owned".
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

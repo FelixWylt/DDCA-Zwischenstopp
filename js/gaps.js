@@ -528,15 +528,16 @@ VIEWS.gaps = {
       const ids = (b.dataset.ids || "").split(",").filter(Boolean);
       if (ids.length) {   // several comics in one square: variants, or owned and wished
         const cs = ids.map(id => S.comics.find(c => c.id === id)).filter(Boolean);
-        sheetOpen(`<div class="confirm"><strong>${esc(se.short || se.name)} ${esc(label)}</strong>${cs.map(c => `<button data-pick="${esc(c.id)}">${esc(c.issueLabel || c.issue)} · ${c.status === "wanted" ? "wishlist" : "owned"}</button>`).join("")}<button id="cpAdd">Add another variant…</button><button class="ghost" id="cpX">Cancel</button></div>`);
+        sheetOpen(`<div class="confirm"><strong>${esc(se.short || se.name)} ${esc(label)}</strong>${cs.map(c => `<button data-pick="${esc(c.id)}">${esc(c.issueLabel || c.issue)} · ${c.status === "wanted" ? "wishlist" : notOwned(c) ? "read, not owned" : "owned"}</button>`).join("")}<button id="cpAdd">Add another variant…</button><button class="ghost" id="cpX">Cancel</button></div>`);
         box.querySelectorAll("[data-pick]").forEach(x => x.onclick = () => open(x.dataset.pick));
         $("#cpAdd").onclick = () => { S.editing = null; S.draft = blankDraft({ seriesId: se.id, issue: label }); nav("add"); };
         $("#cpX").onclick = sheetClose;
         return;
       }
-      sheetOpen(`<div class="confirm"><strong>${esc(se.short || se.name)} ${esc(label)}</strong><button class="primary" id="cpOwn">I own it…</button><button id="cpWant">Add to wishlist</button><button class="ghost" id="cpX">Cancel</button></div>`);
+      sheetOpen(`<div class="confirm"><strong>${esc(se.short || se.name)} ${esc(label)}</strong><button class="primary" id="cpOwn">I own it…</button><button id="cpRead">Read, not owned…</button><button id="cpWant">Add to wishlist</button><button class="ghost" id="cpX">Cancel</button></div>`);
       $("#cpX").onclick = sheetClose;
       $("#cpOwn").onclick = () => { S.editing = null; S.draft = blankDraft({ seriesId: se.id, issue: label }); nav("add"); };
+      $("#cpRead").onclick = () => { S.editing = null; S.draft = blankDraft({ seriesId: se.id, issue: label, status: "notowned", read: true, readDate: todayIso() }); nav("add"); };   // da-v263
       $("#cpWant").onclick = async () => {
         
         const p = parseIssue(se, label);

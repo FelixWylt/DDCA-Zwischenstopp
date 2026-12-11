@@ -589,9 +589,10 @@ function bindBookGaps() {
     if (b.dataset.id) { S.editing = b.dataset.id; S.draft = null; nav("add"); return; }
     const v = b.dataset.vol, base = { kind: "book", bookType: "book", seriesId: "_book", seriesName: name, issue: v, author: proto.author || "", publisher: proto.publisher || "", lang: proto.lang || "" };
     const box = $("#cellpick");
-    sheetOpen(`<div class="confirm"><strong>${esc(name)} ${esc(v)}</strong><button class="primary" id="cpOwn">I own it…</button><button id="cpWant">Add to wishlist…</button><button class="ghost" id="cpX">Cancel</button></div>`);
+    sheetOpen(`<div class="confirm"><strong>${esc(name)} ${esc(v)}</strong><button class="primary" id="cpOwn">I own it…</button><button id="cpRead">Read, not owned…</button><button id="cpWant">Add to wishlist…</button><button class="ghost" id="cpX">Cancel</button></div>`);
     $("#cpX").onclick = sheetClose;
     $("#cpOwn").onclick = () => { S.editing = null; S.draft = blankDraft(base); nav("add"); };
+    $("#cpRead").onclick = () => { S.editing = null; S.draft = blankDraft(Object.assign({}, base, { status: "notowned", read: true, readDate: todayIso() })); nav("add"); };   // da-v263
     $("#cpWant").onclick = () => { S.editing = null; S.draft = blankDraft(Object.assign(base, { status: "wanted" })); nav("add"); };
   });
 }
