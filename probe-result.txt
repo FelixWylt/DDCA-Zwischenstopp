@@ -1,151 +1,39 @@
-HREFS https://www.seriekatalogen.se/magazine/spindelmannen/covers
-PARAMS dpl id namn 8
-YEARS IN PAGE 1974 2007 2026 1975
-spindelmannen ?page=2 200 new 0
-spindelmannen ?page=3 200 new 0
-spindelmannen ?page=4 200 new 0
-spindelmannen ?page=5 200 new 0
-spindelmannen ?page=6 200 new 0
-spindelmannen ?page=7 200 new 0
-spindelmannen ?page=8 200 new 0
-spindelmannen ?year=1987 200 new 0
-spindelmannen /1987 404 new 0
-spindelmannen ?ar=1987 200 new 0
-spindelmannen ?year=1988 200 new 0
-spindelmannen /1988 404 new 0
-spindelmannen ?ar=1988 200 new 0
-spindelmannen TOTAL 13
-herman-hedning ?page=2 200 new 60
-herman-hedning ?page=3 200 new 60
-herman-hedning ?page=4 200 new 22
-herman-hedning ?page=5 200 new 0
-herman-hedning ?page=6 200 new 0
-herman-hedning ?page=7 200 new 0
-herman-hedning ?page=8 200 new 0
-herman-hedning ?year=1998 200 new 0
-herman-hedning /1998 404 new 0
-herman-hedning ?ar=1998 200 new 0
-herman-hedning ?year=1999 200 new 0
-herman-hedning /1999 404 new 0
-herman-hedning ?ar=1999 200 new 0
-herman-hedning ?year=2000 200 new 0
-herman-hedning /2000 404 new 0
-herman-hedning ?ar=2000 200 new 0
-herman-hedning ?year=2009 200 new 0
-herman-hedning /2009 404 new 0
-herman-hedning ?ar=2009 200 new 0
-herman-hedning ?year=2010 200 new 0
-herman-hedning /2010 404 new 0
-herman-hedning ?ar=2010 200 new 0
-herman-hedning TOTAL 202
-91-an ?page=2 200 new 32
-91-an ?page=3 200 new 14
-91-an ?page=4 200 new 27
-91-an ?page=5 200 new 26
-91-an ?page=6 200 new 9
-91-an ?page=7 200 new 9
-91-an ?page=8 200 new 2
-91-an ?year=1956 200 new 0
-91-an /1956 404 new 0
-91-an ?ar=1956 200 new 0
-91-an ?year=1978 200 new 0
-91-an /1978 404 new 0
-91-an ?ar=1978 200 new 0
-91-an ?year=1979 200 new 0
-91-an /1979 404 new 0
-91-an ?ar=1979 200 new 0
-91-an ?year=1998 200 new 0
-91-an /1998 404 new 0
-91-an ?ar=1998 200 new 0
-91-an TOTAL 144
-lucky-lukes-aventyr ?page=2 200 new 36
-lucky-lukes-aventyr ?page=3 200 new 0
-lucky-lukes-aventyr ?page=4 200 new 0
-lucky-lukes-aventyr ?page=5 200 new 0
-lucky-lukes-aventyr ?page=6 200 new 0
-lucky-lukes-aventyr ?page=7 200 new 0
-lucky-lukes-aventyr ?page=8 200 new 0
-lucky-lukes-aventyr TOTAL 95
-spirous-aventyr ?page=2 200 new 0
-spirous-aventyr ?page=3 200 new 0
-spirous-aventyr ?page=4 200 new 0
-spirous-aventyr ?page=5 200 new 0
-spirous-aventyr ?page=6 200 new 0
-spirous-aventyr ?page=7 200 new 0
-spirous-aventyr ?page=8 200 new 0
-spirous-aventyr TOTAL 76
-asterix ?page=2 200 new 0
-asterix ?page=3 200 new 0
-asterix ?page=4 200 new 0
-asterix ?page=5 200 new 0
-asterix ?page=6 200 new 0
-asterix ?page=7 200 new 0
-asterix ?page=8 200 new 0
-asterix TOTAL 80
-marvel-mutanter ?page=2 200 new 0
-marvel-mutanter ?page=3 200 new 0
-marvel-mutanter ?page=4 200 new 0
-marvel-mutanter ?page=5 200 new 0
-marvel-mutanter ?page=6 200 new 0
-marvel-mutanter ?page=7 200 new 0
-marvel-mutanter ?page=8 200 new 0
-marvel-mutanter ?year=1989 200 new 0
-marvel-mutanter /1989 404 new 0
-marvel-mutanter ?ar=1989 200 new 0
-marvel-mutanter ?year=1990 200 new 0
-marvel-mutanter /1990 404 new 0
-marvel-mutanter ?ar=1990 200 new 0
-marvel-mutanter TOTAL 19
-x-men ?page=2 200 new 0
-x-men ?page=3 200 new 0
-x-men ?page=4 200 new 0
-x-men ?page=5 200 new 0
-x-men ?page=6 200 new 0
-x-men ?page=7 200 new 0
-x-men ?page=8 200 new 0
-x-men ?year=1990 200 new 0
-x-men /1990 404 new 0
-x-men ?ar=1990 200 new 0
-x-men TOTAL 36
-spider-man ?page=2 200 new 60
-spider-man ?page=3 200 new 23
-spider-man ?page=4 200 new 0
-spider-man ?page=5 200 new 0
-spider-man ?page=6 200 new 0
-spider-man ?page=7 200 new 0
-spider-man ?page=8 200 new 0
-spider-man ?year=2004 200 new 0
-spider-man /2004 404 new 0
-spider-man ?ar=2004 200 new 0
-spider-man TOTAL 143
-scooby-doo ?page=2 200 new 25
-scooby-doo ?page=3 200 new 0
-scooby-doo ?page=4 200 new 0
-scooby-doo ?page=5 200 new 0
-scooby-doo ?page=6 200 new 0
-scooby-doo ?page=7 200 new 0
-scooby-doo ?page=8 200 new 0
-scooby-doo ?year=1979 200 new 0
-scooby-doo /1979 404 new 0
-scooby-doo ?ar=1979 200 new 0
-scooby-doo TOTAL 83
-bamse-varldens-starkaste-bjorn ?page=2 200 new 3
-bamse-varldens-starkaste-bjorn ?page=3 200 new 7
-bamse-varldens-starkaste-bjorn ?page=4 200 new 5
-bamse-varldens-starkaste-bjorn ?page=5 200 new 7
-bamse-varldens-starkaste-bjorn ?page=6 200 new 27
-bamse-varldens-starkaste-bjorn ?page=7 200 new 53
-bamse-varldens-starkaste-bjorn ?page=8 200 new 19
-bamse-varldens-starkaste-bjorn ?year=1976 200 new 0
-bamse-varldens-starkaste-bjorn /1976 404 new 0
-bamse-varldens-starkaste-bjorn ?ar=1976 200 new 0
-bamse-varldens-starkaste-bjorn TOTAL 165
-herman-hedning-och-co ?page=2 200 new 0
-herman-hedning-och-co ?page=3 200 new 0
-herman-hedning-och-co ?page=4 200 new 0
-herman-hedning-och-co ?page=5 200 new 0
-herman-hedning-och-co ?page=6 200 new 0
-herman-hedning-och-co ?page=7 200 new 0
-herman-hedning-och-co ?page=8 200 new 0
-herman-hedning-och-co TOTAL 2
+91-an page 9 200 0 false
+{"id":"0538a097f7f847cbab08be6a7470fcb6","s":200,"ty":"image/jpeg","n":153313}
+{"id":"1af1a0bdd5c44af6b5524f5a705e387f","s":200,"ty":"image/jpeg","n":56437}
+{"id":"2175c7f2744e4daabfeed83d58c868df","s":200,"ty":"image/jpeg","n":135863}
+{"id":"223154ea466842b68c77be1be3056ba3","s":200,"ty":"image/jpeg","n":66948}
+{"id":"27c5f9e7a5b84938a62fd10132cec7a7","s":200,"ty":"image/jpeg","n":163383}
+{"id":"2e007884a3664415806e090baf65379a","s":200,"ty":"image/jpeg","n":84443}
+{"id":"2e79c88e867a4ab7bdb78c1055bb1875","s":200,"ty":"image/jpeg","n":137190}
+{"id":"2f139fe58ad74ed6b4834d8ed52375d3","s":200,"ty":"image/jpeg","n":357529}
+{"id":"30cf54ad7d2f44de99e3d4dfba581516","s":200,"ty":"image/jpeg","n":158945}
+{"id":"36fd6f8beaee4a5fad8c89f982bf312e","s":200,"ty":"image/jpeg","n":199752}
+{"id":"3bec0b04db634e7aa0240c17fac6d2d4","s":200,"ty":"image/jpeg","n":91872}
+{"id":"46a201e933044f7c8d2be14331c60ee1","s":200,"ty":"image/jpeg","n":217854}
+{"id":"51b507e244054dcda5f7bdd0b6ca2c53","s":200,"ty":"image/jpeg","n":162293}
+{"id":"60ca3ccc4d8b463f832c4b4461dbf247","s":200,"ty":"image/jpeg","n":208271}
+{"id":"679ea2df586a4249b2a450ab3f671790","s":200,"ty":"image/jpeg","n":119001}
+{"id":"7409bb2abd264beca82ae6c98353dca7","s":200,"ty":"image/jpeg","n":167458}
+{"id":"76a63e6b4952469bbf9f1b3b108b6b2d","s":200,"ty":"image/jpeg","n":92234}
+{"id":"819069c995884f3e8ef9950b02129e8a","s":200,"ty":"image/jpeg","n":176918}
+{"id":"87de41ede3b54b7f84453206f6f4c258","s":200,"ty":"image/jpeg","n":379795}
+{"id":"8980e5f8f03744a3a576029d95250904","s":200,"ty":"image/jpeg","n":179918}
+{"id":"9dae95a55f5948779444991c3b7ff915","s":200,"ty":"image/jpeg","n":74871}
+{"id":"a14d7d3f62fc4704a67cb38ac8a473ed","s":200,"ty":"image/jpeg","n":157026}
+{"id":"afbd1b4c0f4c403d994d09bc7a84fc23","s":200,"ty":"image/jpeg","n":336166}
+{"id":"ba0550c6cac3499fb10ef94ac998ea33","s":200,"ty":"image/jpeg","n":198158}
+{"id":"ba06fed66a0046a8853c27bba08ba447","s":200,"ty":"image/jpeg","n":72429}
+{"id":"d11d524aa3d343e793f36420f1eecdc3","s":200,"ty":"image/jpeg","n":62964}
+{"id":"d1cfc112d3104573952e20a2c5a4d89e","s":200,"ty":"image/jpeg","n":156472}
+{"id":"d893338b7c86445191d9d40682bd4693","s":200,"ty":"image/jpeg","n":314315}
+{"id":"d90b073a0ff54b6ebf2d0c41e78080bf","s":200,"ty":"image/jpeg","n":143653}
+{"id":"db30ea52085542ea98ee954ed35ec8ff","s":200,"ty":"image/jpeg","n":70589}
+{"id":"ddd122f4c6d7490e98a92f1b5f1f5d8c","s":200,"ty":"image/jpeg","n":161817}
+{"id":"deb8091011f64472a8c3f63703470af0","s":200,"ty":"image/jpeg","n":99535}
+{"id":"e1bfad7bcdb644cba35180addc464186","s":200,"ty":"image/jpeg","n":337116}
+{"id":"e8d48ae29c8e4d16b03130e5872c051f","s":200,"ty":"image/jpeg","n":81581}
+{"id":"efc17096a7df4cf8bc8f05b32aa3ea4e","s":200,"ty":"image/jpeg","n":67301}
+{"id":"f6b74897d1194db8bf7a2884eef150a1","s":200,"ty":"image/jpeg","n":143945}
+{"id":"f7b3e7fd36b14898a0ad0d9ee4747549","s":200,"ty":"image/jpeg","n":73184}
 done
