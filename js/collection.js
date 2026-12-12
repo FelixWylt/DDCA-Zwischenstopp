@@ -167,6 +167,7 @@ VIEWS.collection = {
       <div class="filters two-col">
         <label class="q"><span class="l">Search</span><input id="fq" type="search" placeholder="${S.colTab === "books" ? "Title, author, ISBN" : "e.g. Don Rosa, Scarpa, Phantomias, ISBN"}" value="${esc(f.q)}"></label>
         <label><span class="l">Show</span><select id="fst">
+          <option value="all"${f.status === "all" ? " selected" : ""}>Everything</option>
           <option value="owned"${f.status === "owned" ? " selected" : ""}>Owned</option>
           <option value="wanted"${f.status === "wanted" ? " selected" : ""}>Wishlist</option>
           <option value="trade"${f.status === "trade" ? " selected" : ""}>Duplicates for trade</option>
@@ -174,8 +175,7 @@ VIEWS.collection = {
           <option value="fav"${f.status === "fav" ? " selected" : ""}>Favourites</option>
           <option value="rated"${f.status === "rated" ? " selected" : ""}>Rated</option>
           <option value="notowned"${f.status === "notowned" ? " selected" : ""}>Read, not owned</option>
-          <option value="special"${f.status === "special" ? " selected" : ""}>Special copies</option>
-          <option value="all"${f.status === "all" ? " selected" : ""}>Everything</option></select></label>
+          <option value="special"${f.status === "special" ? " selected" : ""}>Special copies</option></select></label>
       </div>
       <div class="row sortrow">
         <label class="inline"><span class="l">Sort</span><select id="fsort">${[["series", "Series order"], ["value", "Value (highest first)"], ["rating", "My rating"], ["bought", "Purchase date (newest)"], ["added", "Date added (newest)"]].map(([k, l]) => `<option value="${k}"${(S.colSort || "series") === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
