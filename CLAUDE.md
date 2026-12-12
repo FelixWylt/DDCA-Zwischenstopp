@@ -150,7 +150,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Wrath of the Triple Goddess → audience Young Adult, the user's choice; sent in chat, not committed). Review: nothing serious.
 - **da-v263 published 2026-12-11 20:51 (check run visit: no errors):** tapping an empty square in Gaps (comic series) or a book series grid offers "Read, not owned…" (cpRead,
   between I own it and Add to wishlist): Add with status notowned, read, read date today. Several-copies square list says "read, not owned".
-- **da-v264 (go 2026-12-11 22:52; committed locally, NOT published):** books.js: the guessed Open Library cover by ISBN (?default=false) is kept only when
+- **da-v264 published 2026-12-12 11:09 (check run visit: no errors):** books.js: the guessed Open Library cover by ISBN (?default=false) is kept only when
   pictureLoads() gets a real picture (8 s max); Open Library search ignores cover_i ≤ 0 (was b/id/-1). Restore file cover-cleanup-2026-12-11.json
   (from the 2026-12-11 22:41 backup; sent in chat, not committed): 128 entries, only coverUrl + updatedAt (= backup + 1 s): 89 dead links (86 guessed
   Open Library 404s, Mark of Athena b/id/-1, 2 amazon.de product pages on A Cursed Child) → 80 replaced, 9 emptied; 39 entries without a cover got one.
