@@ -397,4 +397,6 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-11 | Count entries without cover + test Google Books | 2–3 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (22:48 → 22:50:20) |
 | 2026-12-11 | Cover search (Amazon, Seriekatalogen; 4 probe runs) + cover-cleanup Restore file + review + da-v264 | 8–12 min (including about 5 min of waiting) | 12–13 min, including about 6 min of waiting (22:52 → 23:04:45) |
 | 2026-12-12 | Publish da-v264 + check run (visit: no errors) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (11:08 → 11:10:10) |
+| 2026-12-12 | Lookup: Collection default filter (plan only) | about 1 min | under 1 min (11:16 → 11:17) |
+| 2026-12-12 | Check: book series that aren't real series (backup + code) | 1–2 min | 0–1 min (11:20 → 11:20:57) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
