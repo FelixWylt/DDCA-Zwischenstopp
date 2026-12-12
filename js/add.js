@@ -572,6 +572,8 @@ ${d.kind === "book" ? `<br>Sold prices: ${soldLinks(d)}` : collectorLinks(d.seri
       try {
         const before = d.id ? S.comics.find(x => x.id === d.id) : null;
         if (!prepareLot(d, c, before)) { btns.forEach(b => b.disabled = false); return; }
+        // da-v266: emptying a book's series remembers "no series", so Refresh all books doesn't put the library's series back
+        if (String(c.seriesName || "").trim()) delete c.noSeries; else if (before && (String(before.seriesName || "").trim() || before.noSeries)) c.noSeries = true;
         const saved = await saveComic(c);
         if (rd && rd.id !== saved.id) await deleteComic(rd.id);
         const lotNote = await afterLotSave(saved, before);

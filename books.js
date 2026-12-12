@@ -81,6 +81,8 @@
     return "";
   }
   const NOT_SERIES = /\b(werk|werke|werkausgabe|ausgabe|gesammelte|sämtliche|classics|klassiker|bibliothek|bibliothèque|library|taschenbuch|taschenbücher|erläuterungen|lektüre|lektürehilfe|edition|reihe|collection|meisterwerke|bücherei|samlade|verk)\b|^(dtv|rororo|detebe|fischer|btb|suhrkamp|insel|reclam|goldmann|heyne|diogenes)\b/i;
+  // da-v266: publisher lines and brands the libraries give as a series (the user removed them)
+  const NOT_SERIES_NAME = /^(lättläst|penguin clothbound classics|penguin clothband classics|puffin books?|sammlung tusculum|dark horse books|gothic fantasy|fakta för nyfikna|n\/l|dungeons (&|and) dragons)$/i;
   // numbered publisher series that collectors gather by number
   const COLLECTED = /^insel[- ]bücherei\b|^insel[- ]taschenbuch\b/i;
   function storySeries(fields, sub) {
@@ -92,7 +94,7 @@
     for (const f of books) {
       const name = tidy(sub(f, "a")[0]).replace(/(\S)[\s-]+(serie|serien|series)$/i, "$1"), vol = tidy(sub(f, "v")[0]), n = +String(vol).replace(/[^\d.]/g, "");
       if (name && COLLECTED.test(name.normalize("NFC"))) return { series: name.replace(/\s*;.*$/, ""), volume: vol.replace(/^\D+/, "") };
-      if (!name || authorWorks.has(name.toLowerCase()) || NOT_SERIES.test(name.normalize("NFC")) || n > 200) continue;
+      if (!name || authorWorks.has(name.toLowerCase()) || NOT_SERIES.test(name.normalize("NFC")) || NOT_SERIES_NAME.test(name.normalize("NFC").trim()) || n > 200) continue;
       return { series: name, volume: vol };
     }
     return null;

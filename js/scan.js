@@ -10,7 +10,8 @@ function applyBookData(d, r) {
   if (d.kind === "book") { if (!String(d.form || "").trim()) set("form", sp.forms[0]); if (!String(d.audience || "").trim()) set("audience", sp.aud.join(", ")); }
   set("pages", r.pages); set("lang", r.lang); set("translator", r.translator); set("originalTitle", r.originalTitle); set("origLang", r.origLang);
   set("coverUrl", r.cover); set("isbn", r.isbn); set("format", r.format);
-  if (r.series && !d.seriesName) { d.seriesName = r.series; if (r.volume && !d.issue) d.issue = String(r.volume).replace(/^\D+/, ""); }
+  if (r.series && !d.seriesName && !d.noSeries) {   // da-v266: a series you removed stays removed
+  d.seriesName = r.series; if (r.volume && !d.issue) d.issue = String(r.volume).replace(/^\D+/, ""); }
 }
 // da-v255: a comic found by ISBN gets the book databases' details only where its fields are still empty (your own entries stay)
 function fillEmptyFromBook(d, r) {

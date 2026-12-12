@@ -158,6 +158,13 @@ except typing the reply itself. Say in the report that the reply writing and Git
   7 spot checks matched); Seriekatalogen covers pages /magazine/<slug>/covers?page=N, img alt "Framsida på <Name> #N (YYYY)", images.seriekatalogen.se
   hotlink OK (37 comics). From GitHub NOT usable: Google Books (0 of 12, refused), Libris xinfo (no answer), DNB MVB cover (HTML). 92 entries still
   without a cover (mostly web novels without ISBN, 91:an 1956/04–10, Spindelmannen 1987/88: no pictures at Seriekatalogen). Review: nothing serious.
+- **da-v265 (committed, not published):** Collection › Show starts on "Everything" (S.filters default "all", first in the menu); Stats links and the jump after saving still pick Owned/Wishlist.
+- **da-v266 (committed, not published):** emptying a book's series in Edit sets noSeries (applyBookData skips series/volume then, so Refresh all books and lookups don't refill it);
+  books.js NOT_SERIES_NAME skips Lättläst, Penguin clothbound/clothband classics, Puffin books, Sammlung Tusculum, Dark horse books, Gothic fantasy, Fakta för nyfikna, N/L, Dungeons & dragons.
+  bookPatch Restore files also take seriesName/issue (empty seriesName = noSeries) and top-level bookSeriesDrop (deletes stored details of series no book uses).
+  Restore file book-series-cleanup-2026-12-12.json (from the 2026-12-12 10:14 backup; sent in chat, not committed): 12 books lose their series (the 9 above, both Sagen spellings,
+  Deutsche Kurzgeschichten), 19 series details dropped (those + 7 leftovers). Kept by the user: Insel-Bücherei, Guinness; Earthsea quartet not moved. Review: nothing serious;
+  Deutsche Kurzgeschichten loses its 3 € value from the book-series range (told: type it into Value).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

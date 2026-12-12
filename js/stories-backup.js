@@ -793,8 +793,11 @@ VIEWS.backup = {
           genreHit = genreAll.filter(c => !(b.basedOn && String(c.updatedAt || c.createdAt || "") > String(b.basedOn))), genreKept = genreAll.length - genreHit.length;
         // da-v262: the question names only what the file changes; "count as your own" only where it sets genres
         const gHas = k => genreHit.filter(c => typeof b.bookPatch[c.id][k] === "string").length,
-          gGenre = gHas("genre"), gWhat = [["Genres", gGenre], ["Form", gHas("form")], ["Audience", gHas("audience")]].filter(x => x[1]).map(x => x[0]),
+          gGenre = gHas("genre"), gWhat = [["Series", gHas("seriesName")], ["Genres", gGenre], ["Form", gHas("form")], ["Audience", gHas("audience")]].filter(x => x[1]).map(x => x[0]),
           gWhatTxt = gWhat.length ? gWhat.length === 1 ? gWhat[0] : gWhat.slice(0, -1).join(", ") + " and " + gWhat[gWhat.length - 1] : "details",
+          // da-v266: series details (description, volume count) the file names go too, once no book of yours is in that series any more
+          gDrop = Array.isArray(b.bookSeriesDrop) ? b.bookSeriesDrop.filter(n => typeof n === "string" && n && (bookInfo(n) && Object.keys(bookInfo(n)).length || (S.bookSizes || {})[n] || (S.bookSeriesExtra || []).some(x => x.name === n))) : [],
+          gDropTxt = gDrop.length ? " The stored details of " + gDrop.length + (gDrop.length === 1 ? " series" : " series") + " without books are deleted." : "",
           gOwnTxt = gGenre ? " The new genres" + (gGenre < genreHit.length ? " (" + gGenre + (gGenre === 1 ? " book" : " books") + ")" : "") + " count as your own (Refresh all books keeps them)." : "";
         const have = new Set(S.comics.map(c => c.id));
         // an entry changed on this phone after the backup was made stays as it is
@@ -804,7 +807,7 @@ VIEWS.backup = {
         const known = b.comics.length - fresh.length;
         // only entries from the old in-app CLZ importer qualify; comics from converted files carry clzBatch/seriesGroup
         const oldClz = b.source === "clz-import" ? S.comics.filter(c => c.importedFrom === "CLZ" && !ids.has(c.id) && !c.clzBatch && !c.seriesGroup) : [];
-        box.innerHTML = `<div class="confirm" style="display:grid;gap:10px"><span>${genreOnly ? (genreHit.length ? "Change " + gWhatTxt + " of " + genreHit.length + " of your books? Nothing else changes." + gOwnTxt : "None of the books in this file can be changed.") + (genreKept ? " " + genreKept + (genreKept === 1 ? " book was" : " books were") + " changed on this phone after the backup: " + (genreKept === 1 ? "it stays" : "they stay") + " as on the phone." : "") : patchOnly ? "Change details of " + patchN + " of your series" + (Object.values(b.seriesPatch).every(pa => pa && Object.keys(pa).join() === "origin") ? " (only Origin)" : "") + "? Your comics and everything else stay as they are." : priceOnly ? "Add " + b.valueRules.length + " price ranges for " + new Set(b.valueRules.map(r => r.s)).size + " series" + (replaceFor.size ? " (the current ranges of " + replaceFor.size + " of them are replaced)" : "") + "? Your comics stay as they are." : isClz ? (fresh.length ? "Add " + fresh.length + " comics from your CLZ collection?" : "All comics in this file are already in your archive.") + (known && fresh.length ? " " + known + " already in your archive stay as they are." : "") : "Restore " + b.comics.length + (b.comics.length === 1 ? " entry" : " entries") + " from " + esc(stampDate(b.exported)) + "?" + (kept ? " " + kept + (kept === 1 ? " entry was" : " entries were") + " changed on this phone after the backup: " + (kept === 1 ? "it stays" : "they stay") + " as on the phone." : "")}</span>${isClz || genreOnly ? "" : patchOnly ? "" : backupCompare(b)}
+        box.innerHTML = `<div class="confirm" style="display:grid;gap:10px"><span>${genreOnly ? (genreHit.length ? "Change " + gWhatTxt + " of " + genreHit.length + " of your books? Nothing else changes." + gOwnTxt + gDropTxt + (gHas("seriesName") ? " A series removed here stays removed (Refresh all books won't put it back)." : "") : "None of the books in this file can be changed.") + (genreKept ? " " + genreKept + (genreKept === 1 ? " book was" : " books were") + " changed on this phone after the backup: " + (genreKept === 1 ? "it stays" : "they stay") + " as on the phone." : "") : patchOnly ? "Change details of " + patchN + " of your series" + (Object.values(b.seriesPatch).every(pa => pa && Object.keys(pa).join() === "origin") ? " (only Origin)" : "") + "? Your comics and everything else stay as they are." : priceOnly ? "Add " + b.valueRules.length + " price ranges for " + new Set(b.valueRules.map(r => r.s)).size + " series" + (replaceFor.size ? " (the current ranges of " + replaceFor.size + " of them are replaced)" : "") + "? Your comics stay as they are." : isClz ? (fresh.length ? "Add " + fresh.length + " comics from your CLZ collection?" : "All comics in this file are already in your archive.") + (known && fresh.length ? " " + known + " already in your archive stay as they are." : "") : "Restore " + b.comics.length + (b.comics.length === 1 ? " entry" : " entries") + " from " + esc(stampDate(b.exported)) + "?" + (kept ? " " + kept + (kept === 1 ? " entry was" : " entries were") + " changed on this phone after the backup: " + (kept === 1 ? "it stays" : "they stay") + " as on the phone." : "")}</span>${isClz || genreOnly ? "" : patchOnly ? "" : backupCompare(b)}
           ${oldClz.length ? `<label class="check" style="min-height:0"><input id="rmold" type="checkbox" checked> Remove the ${oldClz.length} entries from the earlier CLZ import first</label>` : ""}
           <div class="row"><button class="primary" id="yesrest"${(isClz && !fresh.length && !oldClz.length) || (genreOnly && !genreHit.length) ? " disabled" : ""}>${isClz ? "Add" : genreOnly ? "Change" : "Restore"}</button><button id="norest">Cancel</button></div></div>`;
         $("#norest").onclick = () => { box.innerHTML = ""; clear(); };
@@ -812,9 +815,16 @@ VIEWS.backup = {
           try {
             if (genreOnly) {
               const now = new Date().toISOString(), fix = genreHit.map(c => { const pa = b.bookPatch[c.id], o = Object.assign({}, c);
-                ["genre", "form", "audience"].forEach(k => { if (typeof pa[k] === "string") o[k] = pa[k]; });
+                ["genre", "form", "audience", "seriesName", "issue"].forEach(k => { if (typeof pa[k] === "string") o[k] = pa[k]; });
+                if (typeof pa.seriesName === "string") { if (pa.seriesName) delete o.noSeries; else o.noSeries = true; }   // da-v266
                 if (pa.ownGenre) o.ownGenre = true; o.updatedAt = now; return o; });
               if (fix.length) await saveMany(fix, null, true);
+              const used = new Set(S.comics.filter(c => c.kind === "book" && c.seriesName).map(c => c.seriesName)), drop = gDrop.filter(n => !used.has(n));
+              if (drop.length) {
+                const meta = Object.assign({}, S.bookMeta || {}), sizes = Object.assign({}, S.bookSizes || {}); drop.forEach(n => { delete meta[n]; delete sizes[n]; });
+                S.bookMeta = meta; S.bookSizes = sizes; S.bookSeriesExtra = (S.bookSeriesExtra || []).filter(x => !drop.includes(x.name));
+                await setConfig("bookSeriesInfo", meta); await setConfig("bookSizes", sizes); await setConfig("bookSeriesExtra", S.bookSeriesExtra);
+              }
               box.innerHTML = ""; clear(); await refreshStorageInfo(); toast(fix.length + (fix.length === 1 ? " book" : " books") + " updated"); render(); return;
             }
             if (oldClz.length && $("#rmold") && $("#rmold").checked) {
