@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03T08:48",
+ "built": "2026-12-14T16:47",
  "source": "I.N.D.U.C.K.S. (https://inducks.org)",
  "licence": "Data from the Inducks database, used under the Inducks licence (see inducks.org).",
  "series": {
@@ -9,7 +9,7 @@
    "code": "de/LTB",
    "title": "Lustiges Taschenbuch",
    "file": "inducks-de-LTB.json",
-   "issues": 667
+   "issues": 669
   },
   "ltb spezial": {
    "series": "LTB Spezial",
@@ -25,7 +25,7 @@
    "code": "de/MM",
    "title": "Micky Maus",
    "file": "inducks-de-MM.json",
-   "issues": 3440
+   "issues": 3441
   },
   "die tollsten geschichten von donald duck sonderheft": {
    "series": "Die tollsten Geschichten von Donald Duck Sonderheft",
@@ -73,7 +73,7 @@
    "code": "de/MMC",
    "title": "Micky Maus Comics",
    "file": "inducks-de-MMC.json",
-   "issues": 106
+   "issues": 108
   },
   "micky maus prasentiert": {
    "series": "Micky Maus präsentiert",
@@ -99,7 +99,7 @@
    "code": "it/TL",
    "title": "Topolino (libretto)",
    "file": "inducks-it-TL.json",
-   "issues": 3800
+   "issues": 3801
   },
   "topolino giornale": {
    "series": "Topolino Giornale",
@@ -115,7 +115,7 @@
    "code": "se/KA",
    "title": "Kalle Anka & C:o",
    "file": "inducks-se-KA.json",
-   "issues": 3635
+   "issues": 3637
   },
   "kalle ankas pocket": {
    "series": "Kalle Ankas Pocket",
@@ -123,7 +123,7 @@
    "code": "se/KAP",
    "title": "Kalle Ankas Pocket",
    "file": "inducks-se-KAP.json",
-   "issues": 590
+   "issues": 591
   },
   "kalle anka extra": {
    "series": "Kalle Anka Extra",
@@ -197,7 +197,7 @@
    "code": "no/DD",
    "title": "Donald Duck & Co",
    "file": "inducks-no-DD.json",
-   "issues": 4073
+   "issues": 4075
   },
   "micky maus zeitung": {
    "series": "Micky Maus Zeitung",
@@ -502,7 +502,7 @@
    "code": "it/TLDLE",
    "title": "De Luxe Edition",
    "file": "inducks-it-TLDLE.json",
-   "issues": 86
+   "issues": 87
   },
   "disney definitive collection": {
    "series": "Disney Definitive Collection",
@@ -632,6 +632,14 @@
    "title": "Der Stammbaum der Ducks",
    "file": "inducks-de-SDD.json",
    "issues": 1
+  },
+  "der donaldist": {
+   "series": "Der Donaldist",
+   "aliases": [],
+   "code": "de/HD",
+   "title": "Der Donaldist",
+   "file": "inducks-de-HD.json",
+   "issues": 171
   }
  }
 }
