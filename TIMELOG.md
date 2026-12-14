@@ -400,4 +400,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-12 | Lookup: Collection default filter (plan only) | about 1 min | under 1 min (11:16 → 11:17) |
 | 2026-12-12 | Check: book series that aren't real series (backup + code) | 1–2 min | 0–1 min (11:20 → 11:20:57) |
 | 2026-12-12 | da-v265 (Collection default Everything) + da-v266 (book series stay removed, not-a-series names) + cleanup Restore file + review | 6–7 min | 3–4 min (11:29 → 11:32:28) |
+| 2026-12-14 | Publish da-v265 + da-v266 + check run (collection + visit: no app errors) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (17:23 → 17:25:41) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
