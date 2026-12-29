@@ -198,6 +198,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   your own denominations of that currency first, coinDenomList/coinDenomHtml, .chipbtn.on); coin page "+1" (#coinplus, qty + 1) with "Undo +1" (#coinundo, S.coinUndo). Tested in Chrome.
   Review 2026-12-29 (independent): nothing serious; fixed: denomination tap swallowed by a rebuild on blur (now only the highlight moves, denomOn);
   +1 counts from the saved coin (quick taps add up); denKey() compares denominations (ø/ö = o, ½ = 0.5; also used by coinCatSuggest); Undo +1 hidden at 1.
+- **da-v274 (published 2026-12-29, check run visit):** more coin currencies: ISK, RON, RSD, BAM (EUR/1.95583), MKD, ALL, UAH, RUB, CNY, HKD, INR, THB, SGD, KRW, IDR, MYR, PHP, NZD, ZAR,
+  MXN, BRL, ILS, EGP, MAD, TND, AED (USD/3.6725); old: BGN (euro rate), XEU (ECU = 1 €), DDM, YUD, SUR, CSK (no rate). RATE_MORE has all ECB ones (refresh now checks r.ISK, so phones fetch again);
+  SUBUNIT + aurar, eyrir, kopek, fils, satang, paise, fen, bani, para, qindarka, agorot, piastres, sen; COIN_DENOMS + ISK, DDM, CZK, HUF, PLN, TRY.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

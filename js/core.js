@@ -555,13 +555,13 @@ function valueChf(list) {
 }
 function valueTag(list) { const t = valueChf(list); return t == null ? "" : "≈ CHF " + Math.round(t).toLocaleString("de-CH"); }
 // ---- exchange rates to CHF: the ECB's daily rates through frankfurter.dev (free, no account), refreshed weekly; editable in Stats ----
-const RATE_DEFAULT = { EUR: 0.94, SEK: 0.084, NOK: 0.079, GBP: 1.07, USD: 0.80, DKK: 0.126, CAD: 0.58, AUD: 0.52, JPY: 0.0053, CZK: 0.038, PLN: 0.22, HUF: 0.0024, TRY: 0.019 };   // CHF per unit, only until the first refresh
-const RATE_MORE = ["NOK", "GBP", "USD", "DKK", "CAD", "AUD", "JPY", "CZK", "PLN", "HUF", "TRY"];   // for coins (da-v268)
+const RATE_DEFAULT = { EUR: 0.94, SEK: 0.084, NOK: 0.079, GBP: 1.07, USD: 0.80, DKK: 0.126, CAD: 0.58, AUD: 0.52, JPY: 0.0053, CZK: 0.038, PLN: 0.22, HUF: 0.0024, TRY: 0.019, ISK: 0.0064 };   // CHF per unit, only until the first refresh
+const RATE_MORE = ["NOK", "GBP", "USD", "DKK", "CAD", "AUD", "JPY", "CZK", "PLN", "HUF", "TRY", "ISK", "RON", "CNY", "HKD", "INR", "THB", "SGD", "KRW", "IDR", "MYR", "PHP", "NZD", "ZAR", "MXN", "BRL", "ILS"];   // for coins (da-v268; more in da-v274): all have ECB rates
 const rateOf = cur => cur === "CHF" || !cur ? 1 : +((S.rates || {})[cur]) || RATE_DEFAULT[cur] || 0;
 const toCHF = (amount, cur) => (+amount || 0) * rateOf(cur || "CHF");
 async function refreshRates(force) {
   const r = S.rates || {};
-  if (!force && (S.ratesTried || (r.manual && r.NOK) || (r.date && r.NOK && Date.now() - new Date(r.date) < 7 * 864e5) || !navigator.onLine)) return;
+  if (!force && (S.ratesTried || (r.manual && r.ISK) || (r.date && r.ISK && Date.now() - new Date(r.date) < 7 * 864e5) || !navigator.onLine)) return;
   S.ratesTried = true;
   try {
     const j = await (await fetch("https://api.frankfurter.dev/v1/latest?base=CHF&symbols=EUR,SEK," + RATE_MORE.join(","))).json();
@@ -1369,7 +1369,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 273;
+const APP_BUILD = 274;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;

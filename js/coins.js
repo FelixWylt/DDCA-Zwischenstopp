@@ -8,6 +8,14 @@ const COIN_CURRENCIES = [
   ["NOK", "Norwegian krone", "Norway"], ["SEK", "Swedish krona", "Sweden"], ["DKK", "Danish krone", "Denmark"], ["KYD", "Cayman Islands dollar", "Cayman Islands"],
   ["CAD", "Canadian dollar", "Canada"], ["AUD", "Australian dollar", "Australia"], ["JPY", "Japanese yen", "Japan"], ["CZK", "Czech koruna", "Czechia"],
   ["PLN", "Polish złoty", "Poland"], ["HUF", "Hungarian forint", "Hungary"], ["TRY", "Turkish lira", "Turkey"],
+  // more (da-v274): today's rate from the ECB where it has one; BAM and AED are tied to the euro / US dollar; the others show no CHF amount
+  ["ISK", "Icelandic króna", "Iceland"], ["RON", "Romanian leu", "Romania"], ["RSD", "Serbian dinar", "Serbia"], ["BAM", "Bosnian convertible mark", "Bosnia and Herzegovina"],
+  ["MKD", "Macedonian denar", "North Macedonia"], ["ALL", "Albanian lek", "Albania"], ["UAH", "Ukrainian hryvnia", "Ukraine"], ["RUB", "Russian rouble", "Russia"],
+  ["CNY", "Chinese yuan", "China"], ["HKD", "Hong Kong dollar", "Hong Kong"], ["INR", "Indian rupee", "India"], ["THB", "Thai baht", "Thailand"],
+  ["SGD", "Singapore dollar", "Singapore"], ["KRW", "South Korean won", "South Korea"], ["IDR", "Indonesian rupiah", "Indonesia"], ["MYR", "Malaysian ringgit", "Malaysia"],
+  ["PHP", "Philippine peso", "Philippines"], ["NZD", "New Zealand dollar", "New Zealand"], ["ZAR", "South African rand", "South Africa"], ["MXN", "Mexican peso", "Mexico"],
+  ["BRL", "Brazilian real", "Brazil"], ["ILS", "Israeli shekel", "Israel"], ["EGP", "Egyptian pound", "Egypt"], ["MAD", "Moroccan dirham", "Morocco"],
+  ["TND", "Tunisian dinar", "Tunisia"], ["AED", "UAE dirham", "United Arab Emirates"],
   // replaced by the euro: the fixed rates at which they were changed
   ["DEM", "Deutsche Mark (DM)", "Germany", 1.95583], ["FRF", "French franc", "France", 6.55957], ["ATS", "Austrian schilling", "Austria", 13.7603],
   ["ITL", "Italian lira", "Italy", 1936.27], ["ESP", "Spanish peseta", "Spain", 166.386], ["NLG", "Dutch guilder", "Netherlands", 2.20371],
@@ -15,7 +23,10 @@ const COIN_CURRENCIES = [
   ["IEP", "Irish pound", "Ireland", 0.787564], ["PTE", "Portuguese escudo", "Portugal", 200.482], ["GRD", "Greek drachma", "Greece", 340.75],
   ["SIT", "Slovenian tolar", "Slovenia", 239.64], ["CYP", "Cypriot pound", "Cyprus", 0.585274], ["MTL", "Maltese lira", "Malta", 0.4293],
   ["SKK", "Slovak koruna", "Slovakia", 30.126], ["EEK", "Estonian kroon", "Estonia", 15.6466], ["LVL", "Latvian lats", "Latvia", 0.702804],
-  ["LTL", "Lithuanian litas", "Lithuania", 3.4528], ["HRK", "Croatian kuna", "Croatia", 7.5345]
+  ["LTL", "Lithuanian litas", "Lithuania", 3.4528], ["HRK", "Croatian kuna", "Croatia", 7.5345], ["BGN", "Bulgarian lev", "Bulgaria", 1.95583],
+  ["XEU", "ECU (European Currency Unit)", "", 1],
+  // gone without a fixed rate: no CHF amount
+  ["DDM", "East German Mark (DDR)", "East Germany"], ["YUD", "Yugoslav dinar", "Yugoslavia"], ["SUR", "Soviet rouble", "Soviet Union"], ["CSK", "Czechoslovak koruna", "Czechoslovakia"]
 ];
 const COIN_GRADES = [["s", "s · Fine"], ["s+", "s+ · Fine+"], ["ss", "ss · Very Fine"], ["ss+", "ss+ · Very Fine+"], ["vz", "vz · Extremely Fine"], ["vz+", "vz+ · Extremely Fine+"], ["unz", "unz/stgl · Uncirculated"]];
 const COIN_FINISH = [["", "Normal"], ["PP", "PP · Proof (Polierte Platte)"], ["BU", "BU · Brilliant uncirculated (Stempelglanz)"]];
@@ -41,6 +52,12 @@ const COIN_DENOMS = {
   KYD: ["1 cent", "5 cents", "10 cents", "25 cents"],
   USD: ["1 cent", "5 cents", "10 cents", "25 cents", "½ dollar", "1 dollar"],
   CHF: ["5 Rappen", "10 Rappen", "20 Rappen", "½ Franken", "1 Franken", "2 Franken", "5 Franken"],
+  ISK: ["1 króna", "5 krónur", "10 krónur", "50 krónur", "100 krónur"],
+  DDM: ["1 Pfennig", "5 Pfennig", "10 Pfennig", "20 Pfennig", "50 Pfennig", "1 Mark", "2 Mark", "5 Mark"],
+  CZK: ["1 koruna", "2 koruny", "5 korun", "10 korun", "20 korun", "50 korun"],
+  HUF: ["5 forint", "10 forint", "20 forint", "50 forint", "100 forint", "200 forint"],
+  PLN: ["1 grosz", "2 grosze", "5 groszy", "10 groszy", "20 groszy", "50 groszy", "1 złoty", "2 złote", "5 złotych"],
+  TRY: ["1 kuruş", "5 kuruş", "10 kuruş", "25 kuruş", "50 kuruş", "1 lira"],
   EUR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 euro", "2 euro"]
 };
 // key for comparing denominations: norm() drops ø/ö and ½, so "10 øre" ≠ "10 ore" and "½ franc" = "franc" (review 2026-12-29)
@@ -59,7 +76,7 @@ const coinLastCur = () => { let best = null; (S.coins || []).forEach(c => { if (
 const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
 // small units: 50 Pfennig = 0.50 DM
 // (letters around the word checked with \p{L}: \b only knows a–z, so "50 øre" was missed; review 2026-12-29)
-const SUBUNIT = /(?:^|[^\p{L}])(pfennig|pfennige|pf|cent|cents|ct|c|centime|centimes|centesimi|centesimo|rappen|rp|öre|øre|ore|pence|penny|pennies|p|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\p{L}*|sent|senti|santims?|centas|centai|lipa|lipe|halier\p{L}*|haléř\p{L}*|grosz\p{L}*|kuru[sş]|mils?)(?![\p{L}])/iu;
+const SUBUNIT = /(?:^|[^\p{L}])(pfennig|pfennige|pf|cent|cents|ct|c|centime|centimes|centesimi|centesimo|rappen|rp|öre|øre|ore|pence|penny|pennies|p|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\p{L}*|sent|senti|santims?|centas|centai|lipa|lipe|halier\p{L}*|haléř\p{L}*|grosz\p{L}*|kuru[sş]|mils?|aurar|eyrir|kop[eé]?[ck]\p{L}*|kopiy\p{L}*|fils|satang|paise|paisa|fen|bani|ban|para|qindar\p{L}*|agorot|agora|piastres?|qirsh|sen)(?![\p{L}])/iu;
 
 const coinCur = code => COIN_CURRENCIES.find(x => x[0] === code);
 const coinCurName = code => { const k = coinCur(code); return k ? k[1] : code || "No currency"; };
@@ -77,6 +94,9 @@ function coinRate(code) {
   if (code === "CHF") return 1;
   if (k && k[3]) return rateOf("EUR") / k[3];
   if (code === "KYD") return 1.2 * rateOf("USD");
+  if (code === "BAM") return rateOf("EUR") / 1.95583;
+  if (code === "AED") return rateOf("USD") / 3.6725;
+  if (!RATE_MORE.includes(code) && !RATE_DEFAULT[code]) return 0;
   return rateOf(code);
 }
 // face value of one coin in its currency's main unit, from the denomination text ("2 Mark" = 2, "50 Pfennig" = 0.5, "½ Penny" = 0.005)
