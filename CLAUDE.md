@@ -193,7 +193,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v272 published 2026-12-29 18:22 (check run coin-form + visit: no errors; shot shows the suggestion):** coin form: catalogue number suggestions (coinCatSuggest: other coins with the same cur + norm(denom) and a catNo;
   #k-catsugg buttons "Use Numista 1234?" with their years; only when Catalogue number is empty; More details opens when there is one; never filled by itself
   because one denomination can be several coin types). Updates on currency/denomination change and typing in Catalogue number.
-- **da-v273 (committed locally, not published):** smoother Add coin: "Save and add another" (#k-saveadd; new draft keeps cur, source, seller, paidDate, paidCur);
+- **da-v273 published 2026-12-29 18:56 (check run coin-form,coin-page + visit: no errors; shots show +1 and the denomination buttons):** smoother Add coin: "Save and add another" (#k-saveadd; new draft keeps cur, source, seller, paidDate, paidCur);
   Add coin starts with the currency of the coin saved last (coinLastCur, newest updatedAt); denomination buttons under Denomination (COIN_DENOMS per currency,
   your own denominations of that currency first, coinDenomList/coinDenomHtml, .chipbtn.on); coin page "+1" (#coinplus, qty + 1) with "Undo +1" (#coinundo, S.coinUndo). Tested in Chrome.
   Review 2026-12-29 (independent): nothing serious; fixed: denomination tap swallowed by a rebuild on blur (now only the highlight moves, denomOn);
