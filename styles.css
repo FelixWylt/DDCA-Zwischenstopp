@@ -250,6 +250,7 @@ details.offgrid > summary { cursor: pointer; padding: 6px 0; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .chipbtn { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; font-family: var(--f-mono); font-weight: 500; }
 .chipbtn.wanted { border-color: var(--wanted); color: var(--wanted); }
+.chipbtn.on { background: var(--ink, #222); color: var(--paper, #fff); border-color: var(--ink, #222); }
 .barbtn { width: 100%; background: none; border: 0; padding: 2px 0; font-weight: 400; border-radius: 6px; }
 .barbtn:hover { background: var(--accent-soft); }
 

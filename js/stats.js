@@ -570,7 +570,7 @@ VIEWS.stats = {
     document.querySelectorAll("[data-sscope]").forEach(b => b.onclick = () => { S.statScope = b.dataset.sscope; renderKeep(); });
     // coins (da-v271): a seller with only coins opens Collection › Coins searched for it; a coin opens its page
     document.querySelectorAll("[data-coinsrc]").forEach(b => b.onclick = () => { S.coinQ = b.dataset.coinsrc; S.colTab = "coins"; S.col = {}; nav("collection"); });
-    document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; nav("coin"); });
+    document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; S.coinUndo = null; nav("coin"); });
     document.querySelectorAll("[data-money]").forEach(b => b.onclick = () => { S.statMoney = b.dataset.money; renderKeep(); });
     document.querySelectorAll("[data-compl]").forEach(b => b.onclick = () => { S.statCompl = b.dataset.compl; renderKeep(); });
     document.querySelectorAll("[data-cfrom]").forEach(b => b.onclick = () => { S.statFrom = b.dataset.cfrom; renderKeep(); });
