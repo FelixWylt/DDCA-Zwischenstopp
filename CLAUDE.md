@@ -168,7 +168,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v267 published 2026-12-29 14:23 (check run series + visit: no errors):** Edit series › "Show every number" (data-k allNums, checkbox; shown when sparseCandidate(s) or already ticked):
   sparseRun() returns null for allNums, so Gaps and How complete show/count every number First–Latest. For se/FIB (FIB:s gyllene böcker: INDUCKS lists only
   the 68 Disney books, from Libris; the user doesn't collect the others but wants them shown, all squares alike). grab() in series.js saves checkboxes as true/deleted.
-- **da-v268 (go 2026-12-29 16:20; committed locally, NOT published):** Coins (js/coins.js, the user's wish: a small mixed collection that came their way: DM, MTL, NOK, FRF, ATS, GBP, KYD;
+- **da-v268 published 2026-12-29 16:46 (check run coins,coin-page,coin-form,stats-collection,stats-spend + visit: no errors; shots OK):** Coins (js/coins.js, the user's wish: a small mixed collection that came their way: DM, MTL, NOK, FRF, ATS, GBP, KYD;
   not collected actively). Collection › third tab Coins (subtabs three; VIEWS.collection html split into _rest/_head), list grouped by currency, search, Add coin;
   VIEWS.coin = coin page or form (S.coinId, S.coinEdit, S.coinDraft). Fields: cur (COIN_CURRENCIES code; old euro currencies carry the fixed euro rate), denom (text,
   face value parsed: "50 Pfennig" = 0.5), year, qty, photo (photoToCover, in the entry), source, paid/paidCur/paidDate (each; empty or 0 = free), value (CHF each), notes;
