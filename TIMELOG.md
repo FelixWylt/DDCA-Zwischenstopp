@@ -422,4 +422,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | da-v272 with publishing + check run (coin-form + visit: no errors, shot shows the suggestion) | 2–3 min (including about 1 min of waiting) | 2–3 min, including about 1 min of waiting (18:20 → 18:22:49) |
 | 2026-12-29 | da-v273: smoother Add coin (Save and add another, last currency, denomination buttons, +1) + browser test | 3–5 min | 1–2 min (18:31 → 18:32:34, before publishing) |
 | 2026-12-29 | review of da-v273 (independent helper): nothing serious, 6 small points | 2–4 min (including 2–3 min of waiting) | 1–2 min (18:33 → 18:34:48) |
+| 2026-12-29 | da-v273 review fixes (4 small points) + browser test | 2–3 min | 1–2 min (18:39 → 18:40:48, before publishing) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

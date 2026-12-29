@@ -43,15 +43,17 @@ const COIN_DENOMS = {
   CHF: ["5 Rappen", "10 Rappen", "20 Rappen", "½ Franken", "1 Franken", "2 Franken", "5 Franken"],
   EUR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 euro", "2 euro"]
 };
+// key for comparing denominations: norm() drops ø/ö and ½, so "10 øre" ≠ "10 ore" and "½ franc" = "franc" (review 2026-12-29)
+const denKey = s => norm(String(s || "").toLowerCase().replace(/½/g, " 0.5 ").replace(/¼/g, " 0.25 ").replace(/¾/g, " 0.75 ").replace(/[øöó]/g, "o").replace(/[æä]/g, "a").replace(/(\d)[.,](\d)/g, "$1p$2"));
 function coinDenomList(cur) {
   if (!cur) return [];
   const own = (S.coins || []).filter(c => c.cur === cur && String(c.denom || "").trim()).sort((a, b) => (coinFace(a) || 0) - (coinFace(b) || 0)).map(c => c.denom.trim());
   const seen = new Set(), out = [];
-  own.concat(COIN_DENOMS[cur] || []).forEach(x => { const k = norm(x); if (!seen.has(k)) { seen.add(k); out.push(x); } });
+  own.concat(COIN_DENOMS[cur] || []).forEach(x => { const k = denKey(x); if (!seen.has(k)) { seen.add(k); out.push(x); } });
   return out;
 }
 const coinDenomHtml = d => { const l = coinDenomList(d.cur); if (!l.length) return "";
-  return `<div class="row" style="gap:6px;flex-wrap:wrap">${l.map(x => `<button type="button" class="chipbtn${norm(x) === norm(d.denom || "") ? " on" : ""}" data-denom="${esc(x)}">${esc(x)}</button>`).join("")}</div>`; };
+  return `<div class="row" style="gap:6px;flex-wrap:wrap">${l.map(x => `<button type="button" class="chipbtn${denKey(x) === denKey(d.denom) ? " on" : ""}" data-denom="${esc(x)}">${esc(x)}</button>`).join("")}</div>`; };
 // the currency of the coin saved last (da-v273): a new coin starts with it
 const coinLastCur = () => { let best = null; (S.coins || []).forEach(c => { if (c.cur && (!best || String(c.updatedAt || "") > String(best.updatedAt || ""))) best = c; }); return best ? best.cur : ""; };
 const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
@@ -100,9 +102,9 @@ function numistaUrl(c) {
 }
 // catalogue numbers already used on your coins of the same currency and denomination (da-v272): suggestions, never filled in by themselves
 function coinCatSuggest(d) {
-  const den = norm(d.denom || ""); if (!d.cur || !den) return [];
+  const den = denKey(d.denom); if (!d.cur || !den) return [];
   const by = {};
-  (S.coins || []).forEach(c => { if (c.id === d.id || c.cur !== d.cur || norm(c.denom || "") !== den || !String(c.catNo || "").trim()) return; const k = c.catNo.trim(); (by[k] = by[k] || []).push(c.year || "?"); });
+  (S.coins || []).forEach(c => { if (c.id === d.id || c.cur !== d.cur || denKey(c.denom) !== den || !String(c.catNo || "").trim()) return; const k = c.catNo.trim(); (by[k] = by[k] || []).push(c.year || "?"); });
   return Object.entries(by).map(([cat, years]) => ({ cat, years: [...new Set(years)].sort() }));
 }
 const coinCatSuggHtml = d => { if (String(d.catNo || "").trim()) return ""; const l = coinCatSuggest(d); if (!l.length) return "";
@@ -196,8 +198,9 @@ VIEWS.coin = {
     $("#coinback") && ($("#coinback").onclick = back);
     if (!S.coinEdit) {
       $("#coinnumista") && ($("#coinnumista").onclick = () => window.open(numistaUrl(c), "_blank", "noopener"));
-      const plus = async n => { const q = Math.max(1, coinQty(c) + n); if (q === coinQty(c)) return;
-        const out = Object.assign({}, c, { qty: q, updatedAt: new Date().toISOString() });
+      const plus = async n => { const cur = (S.coins || []).find(x => x.id === c.id) || c;   // the saved coin, so quick taps add up
+        const q = Math.max(1, coinQty(cur) + n); if (q === coinQty(cur)) { S.coinUndo = null; render(); return; }
+        const out = Object.assign({}, cur, { qty: q, updatedAt: new Date().toISOString() });
         S.coins = S.coins.map(x => x.id === c.id ? out : x);
         try { await saveCoins(); } catch (x) { toast(errText(x)); return; }
         S.coinUndo = n > 0 ? c.id : null; toast(n > 0 ? "Now " + q + " of this coin" : "Back to " + q); render(); };
@@ -225,9 +228,11 @@ VIEWS.coin = {
       box.querySelectorAll("[data-catsugg]").forEach(b => b.onclick = () => { $("#k-cat").value = b.dataset.catsugg; grab(); catSugg(); }); };
     catSugg();
     const denoms = () => { const box = $("#k-denoms"); if (!box) return; box.innerHTML = coinDenomHtml(d);
-      box.querySelectorAll("[data-denom]").forEach(b => b.onclick = () => { $("#k-denom").value = b.dataset.denom; grab(); denoms(); catSugg(); }); };
+      box.querySelectorAll("[data-denom]").forEach(b => b.onclick = () => { $("#k-denom").value = b.dataset.denom; grab(); denomOn(); catSugg(); }); };
     denoms();
-    $("#k-denom").addEventListener("change", () => { grab(); catSugg(); denoms(); });
+    // only move the highlight here: rebuilding the buttons while a button is being tapped would swallow that tap (review 2026-12-29)
+    const denomOn = () => document.querySelectorAll("#k-denoms [data-denom]").forEach(b => b.classList.toggle("on", denKey(b.dataset.denom) === denKey(d.denom)));
+    $("#k-denom").addEventListener("change", () => { grab(); catSugg(); denomOn(); });
     $("#k-cat").addEventListener("input", () => { grab(); catSugg(); });
     $("#k-cur").onchange = () => { grab(); catSugg(); denoms(); const i = $("#k-country"); if (i) i.placeholder = (coinCur(d.cur) || [])[2] || "from the currency"; };
     const save = async another => {
@@ -262,7 +267,7 @@ function coinPageHtml(c) {
   const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (r ? ` <span class="muted">≈ CHF ${fmt2(f * r)}${old ? ", at the fixed euro rate" : ""}</span>` : "") : "";
   const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
   return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
-      <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button id="coinplus" type="button" title="One more of this coin">+1</button>${S.coinUndo === c.id ? '<button id="coinundo" type="button" class="ghost">Undo +1</button>' : ""}<button class="primary" id="coinedit">Edit</button></div></div>
+      <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button id="coinplus" type="button" title="One more of this coin">+1</button>${S.coinUndo === c.id && coinQty(c) > 1 ? '<button id="coinundo" type="button" class="ghost">Undo +1</button>' : ""}<button class="primary" id="coinedit">Edit</button></div></div>
     <div class="card stack">
       ${c.photo ? `<img src="${esc(c.photo)}" alt="Photo of the coin" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;justify-self:start">` : ""}
       <dl class="facts">${[row("Currency", esc(coinCurLabel(c.cur))), row("Denomination", esc(c.denom)), row("Year", esc(c.year)), row("How many", coinQty(c) > 1 ? coinQty(c) : ""),

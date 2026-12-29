@@ -196,6 +196,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v273 (committed locally, not published):** smoother Add coin: "Save and add another" (#k-saveadd; new draft keeps cur, source, seller, paidDate, paidCur);
   Add coin starts with the currency of the coin saved last (coinLastCur, newest updatedAt); denomination buttons under Denomination (COIN_DENOMS per currency,
   your own denominations of that currency first, coinDenomList/coinDenomHtml, .chipbtn.on); coin page "+1" (#coinplus, qty + 1) with "Undo +1" (#coinundo, S.coinUndo). Tested in Chrome.
+  Review 2026-12-29 (independent): nothing serious; fixed: denomination tap swallowed by a rebuild on blur (now only the highlight moves, denomOn);
+  +1 counts from the saved coin (quick taps add up); denKey() compares denominations (ø/ö = o, ½ = 0.5; also used by coinCatSuggest); Undo +1 hidden at 1.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
