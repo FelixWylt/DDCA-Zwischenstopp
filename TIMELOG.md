@@ -433,4 +433,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | da-v276: Coins tab rebuilt (same coins together, sort, filters, values, dots, folding) + browser test | 3–5 min | 2–3 min (20:26 → 20:29:03, before publishing) |
 | 2026-12-29 | review of da-v275/276 (independent helper): nothing serious, 4 small + 3 cosmetic points | 2–4 min (including 2–3 min of waiting) | 1–2 min, including about 1.5 min of waiting (20:54 → 20:56:38) |
 | 2026-12-29 | da-v276 review fixes (4 small + 2 cosmetic points) + browser test | 1–2 min | 0–1 min (23:27 → 23:28:08, before publishing) |
+| 2026-12-29 | da-v275 + da-v276 publish + check run (coins + visit: no errors) | 1–2 min (including about 1 min of waiting) | 1–2 min, including about 1.5 min of waiting (23:52 → 23:54:28) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
