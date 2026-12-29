@@ -61,7 +61,8 @@ const COIN_DENOMS = {
   EUR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 euro", "2 euro"]
 };
 // key for comparing denominations: norm() drops ø/ö and ½, so "10 øre" ≠ "10 ore" and "½ franc" = "franc" (review 2026-12-29)
-const denKey = s => norm(String(s || "").toLowerCase().replace(/½/g, " 0.5 ").replace(/¼/g, " 0.25 ").replace(/¾/g, " 0.75 ").replace(/[øöó]/g, "o").replace(/[æä]/g, "a").replace(/(\d)[.,](\d)/g, "$1p$2"));
+const denKey = s => norm(String(s || "").toLowerCase().replace(/½/g, " 0.5 ").replace(/¼/g, " 0.25 ").replace(/¾/g, " 0.75 ").replace(/[øöó]/g, "o").replace(/[æä]/g, "a").replace(/(\d)[.,](\d)/g, "$1p$2"))
+  + (String(s || "").toLowerCase().match(/[^\p{Script=Latin}\P{L}]+/gu) || []).map(x => " " + x).join("");   // Cyrillic, Greek …: "1 рубль" ≠ "1 копейка" (da-v276)
 function coinDenomList(cur) {
   if (!cur) return [];
   const own = (S.coins || []).filter(c => c.cur === cur && String(c.denom || "").trim()).sort((a, b) => (coinFace(a) || 0) - (coinFace(b) || 0)).map(c => c.denom.trim());
@@ -115,7 +116,7 @@ const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coin
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
 // Numista (da-v269; German pages since da-v270): the coin's own page when a Numista number (plain, or with "Numista"/"N#") is typed into Catalogue number, else a search for denomination, year and country
 function numistaUrl(c) {
-  const cat = String(c.catNo || "").trim(), m = /^#?\s*(\d{1,7})$/.exec(cat) || /(?:numista|(?<!\p{L})n)\s*#?\s*:?\s*(\d{1,7})\b/iu.exec(cat); // a plain number = Numista (da-v275)
+  const cat = String(c.catNo || "").trim(), m = /numista\.com\/(?:\w+\/pieces)?(\d{1,7})\b/i.exec(cat) || /^#?\s*(\d{1,7})(?:\s*\(.*\))?$/.exec(cat) || /(?:numista(?:\s*(?:nr|no)\b\.?)?|(?<!\p{L})n)\s*#?\s*:?\s*(\d{1,7})\b/iu.exec(cat); // a plain number or a pasted link = Numista (da-v275/276)
   if (m) return "https://de.numista.com/catalogue/pieces" + m[1] + ".html";
   const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
   return "https://de.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
@@ -140,7 +141,7 @@ const coinView = () => S.coinView = S.coinView || { sort: "cur", fold: {} };
 const saveCoinView = () => setConfig("coinView", S.coinView).catch(() => {});   // only how the tab looks, not in the backup
 const coinSrcKey = c => String(c.source || "").trim().toLowerCase();
 const coinCount = n => n + (n === 1 ? " coin" : " coins");
-const coinWorth = list => { const v = list.map(coinValueChf).filter(x => x != null); return v.length ? "CHF " + fmt2(v.reduce((a, b) => a + b, 0)) : ""; };
+const coinWorth = list => { const v = list.map(coinValueChf).filter(x => x != null); return v.length ? "CHF\u00a0" + fmt2(v.reduce((a, b) => a + b, 0)) : ""; };
 // the round picture: the photo, else the denomination ("50" over "øre")
 function coinDot(c) {
   if (c.photo) return `<img src="${esc(c.photo)}" alt="">`;
@@ -165,11 +166,20 @@ function coinFilterHtml(all) {
   return line("Country", group("land", coinCountry, coinCountry)) + line("From", group("src", coinSrcKey, c => String(c.source).trim()))
     + line("To fill in", Object.entries(COIN_FILL).map(([k, [l, test]]) => chip("fill", k, l, all.filter(test))).join(""));
 }
+// does the coin pass the search and the filter buttons?
+function coinHit(c) {
+  const q = norm(S.coinQ || ""), f = S.coinF || {};
+  return (!q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.seller, c.notes, c.mint, c.catNo].join(" ")).includes(q))
+    && (!f.land || coinCountry(c) === f.land) && (!f.src || coinSrcKey(c) === f.src) && (!f.fill || COIN_FILL[f.fill][1](c));
+}
+// a coin just added must be visible in the list: drop a filter or search that hides it, open its currency
+function coinShowNew(c) {
+  if (!coinHit(c)) { S.coinQ = ""; S.coinF = {}; }
+  const v = coinView(); if (v.fold[c.cur || ""]) { delete v.fold[c.cur || ""]; saveCoinView(); }
+}
 function coinsTabHtml(tabs) {
   const q = norm(S.coinQ || ""), all = S.coins || [], f = S.coinF = S.coinF || {}, view = coinView();
-  const hit = c => (!q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.seller, c.notes, c.mint, c.catNo].join(" ")).includes(q))
-    && (!f.land || coinCountry(c) === f.land) && (!f.src || coinSrcKey(c) === f.src) && (!f.fill || COIN_FILL[f.fill][1](c));
-  const list = all.filter(hit), narrowed = !!(q || f.land || f.src || f.fill);
+  const list = all.filter(coinHit), narrowed = !!(q || f.land || f.src || f.fill);
   const curs = new Set(all.map(c => c.cur || "")), lands = new Set(all.map(coinCountry).filter(Boolean));
   const row = (c, withCur) => {
     const v = coinValueChf(c), extra = [withCur ? coinCurName(c.cur) : "", c.grade === "unz" ? "unz/stgl" : c.grade, c.finish, c.source].filter(Boolean).join(" · ");
@@ -179,8 +189,12 @@ function coinsTabHtml(tabs) {
   };
   // several entries of one denomination: one block, a button per year
   const block = l => {
-    const years = {}; l.forEach(c => years[c.year || ""] = (years[c.year || ""] || 0) + 1);
-    const btn = c => { const t = (c.year || "no year") + (years[c.year || ""] > 1 && c.grade ? " " + c.grade : "") + (coinQty(c) > 1 ? " ×" + coinQty(c) : "");
+    // a year that is there twice gets what differs: mint mark, finish, country, condition (else a number)
+    const same = c => l.filter(x => String(x.year || "") === String(c.year || "")), used = {};
+    const btn = c => {
+      const diff = same(c).length < 2 ? [] : [x => x.mint, x => x.finish, coinCountry, x => x.grade].filter(g => new Set(same(c).map(x => g(x) || "")).size > 1).map(g => g(c)).filter(Boolean);
+      let t = [c.year || "no year"].concat(diff).join(" "); used[t] = (used[t] || 0) + 1; if (used[t] > 1) t += " (" + used[t] + ")";
+      t += coinQty(c) > 1 ? " ×" + coinQty(c) : "";
       return `<button type="button" class="chipbtn" data-coin="${esc(c.id)}" aria-label="${esc((c.denom || "Coin") + " " + t)}">${esc(t)}</button>`; };
     return `<div class="coinrow">${coinDot(l.find(c => c.photo) || l[0])}
       <span class="ct"><strong>${esc(String(l[0].denom || "").trim() || "No denomination")}</strong> <span class="small muted">${coinCount(coinSum(l))}</span><span class="coinyears">${l.map(btn).join("")}</span></span>
@@ -216,13 +230,14 @@ function bindCoinsTab() {
   const add = () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, cur: coinLastCur() }; nav("coin"); };
   $("#newcoin") && ($("#newcoin").onclick = add); $("#newcoin2") && ($("#newcoin2").onclick = add);
   document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; S.coinUndo = null; nav("coin"); });
-  document.querySelectorAll("[data-coinf]").forEach(b => b.onclick = () => { const k = b.dataset.coinf; S.coinF[k] = S.coinF[k] === b.dataset.key ? "" : b.dataset.key; renderKeep(); });
+  document.querySelectorAll("[data-coinf]").forEach(b => b.onclick = () => { const k = b.dataset.coinf; const key = b.dataset.key; S.coinF[k] = S.coinF[k] === key ? "" : key; renderKeep();
+    const n = [...document.querySelectorAll("[data-coinf]")].find(x => x.dataset.coinf === k && x.dataset.key === key); if (n) n.focus({ preventScroll: true }); });
   document.querySelectorAll("[data-coinfold]").forEach(b => b.onclick = () => {
     const k = b.dataset.coinfold, v = coinView(); if (v.fold[k]) delete v.fold[k]; else v.fold[k] = true;
     saveCoinView(); renderKeep(); const n = [...document.querySelectorAll("[data-coinfold]")].find(x => x.dataset.coinfold === k); if (n) n.focus({ preventScroll: true });
   });
   const more = document.querySelector("[data-coinallf]"); if (more) more.onclick = () => { S.coinAllF = true; renderKeep(); };
-  $("#coinsort") && ($("#coinsort").onchange = e => { coinView().sort = e.target.value; saveCoinView(); renderKeep(); });
+  $("#coinsort") && ($("#coinsort").onchange = e => { coinView().sort = e.target.value; saveCoinView(); renderKeep(); $("#coinsort").focus({ preventScroll: true }); });
   $("#coinclear") && ($("#coinclear").onclick = () => { S.coinQ = ""; S.coinF = {}; render(); });
   $("#coinq") && ($("#coinq").oninput = e => {
     S.coinQ = e.target.value; const pos = e.target.selectionStart;
@@ -328,6 +343,7 @@ VIEWS.coin = {
       Object.keys(out).forEach(k => { if (out[k] === "" || out[k] == null) delete out[k]; });
       S.coins = (S.coins || []).filter(x => x.id !== out.id).concat([out]);
       try { await saveCoins(); } catch (x) { btn.disabled = false; btn2.disabled = false; toast(errText(x)); return; }
+      if (!c) coinShowNew(out);
       if (another) {   // da-v273: a fresh form that keeps currency, where it came from, seller and date
         toast((c ? "Saved" : "Coin added") + ": next one");
         S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, cur: d.cur, source: d.source, seller: d.seller, paidDate: d.paidDate, paidCur: d.paidCur };

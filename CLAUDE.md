@@ -208,6 +208,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
   shown when they'd shorten the list, so "no photo" and "From" stay hidden while they fit every coin); values at the top and per currency; coinDot() = photo, else denomination in the circle;
   currency headings fold (data-coinfold; ignored while searching/filtering). Sort + folds in config "coinView" (not in the backup). data-coinsrc jumps clear S.coinF. Tested in Chrome with the
   user's 17 entries + odd coins (no currency/denomination/year, ½, same year twice): no errors, coin data unchanged.
+  Review 2026-12-29 (independent): nothing serious; fixed (go 23:27): year buttons add mint/finish/country/grade where the same year differs, else "(2)"; denKey() keeps Cyrillic/Greek letters;
+  coinShowNew(): a coin just added drops a filter/search that hides it and opens its currency; numistaUrl also reads pasted links, "Numista Nr. 99", "1530 (ss)"; focus kept after sort/filter. Retested in Chrome.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
