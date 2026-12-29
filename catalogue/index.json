@@ -1,5 +1,5 @@
 {
- "built": "2026-12-14T16:47",
+ "built": "2026-12-29T14:35",
  "source": "I.N.D.U.C.K.S. (https://inducks.org)",
  "licence": "Data from the Inducks database, used under the Inducks licence (see inducks.org).",
  "series": {
@@ -17,7 +17,7 @@
    "code": "de/LTBSP",
    "title": "Lustiges Taschenbuch Spezial",
    "file": "inducks-de-LTBSP.json",
-   "issues": 133
+   "issues": 134
   },
   "micky maus magazin": {
    "series": "Micky Maus Magazin",
@@ -25,7 +25,7 @@
    "code": "de/MM",
    "title": "Micky Maus",
    "file": "inducks-de-MM.json",
-   "issues": 3441
+   "issues": 3442
   },
   "die tollsten geschichten von donald duck sonderheft": {
    "series": "Die tollsten Geschichten von Donald Duck Sonderheft",
@@ -99,7 +99,7 @@
    "code": "it/TL",
    "title": "Topolino (libretto)",
    "file": "inducks-it-TL.json",
-   "issues": 3801
+   "issues": 3805
   },
   "topolino giornale": {
    "series": "Topolino Giornale",
@@ -115,7 +115,7 @@
    "code": "se/KA",
    "title": "Kalle Anka & C:o",
    "file": "inducks-se-KA.json",
-   "issues": 3637
+   "issues": 3638
   },
   "kalle ankas pocket": {
    "series": "Kalle Ankas Pocket",
@@ -197,7 +197,7 @@
    "code": "no/DD",
    "title": "Donald Duck & Co",
    "file": "inducks-no-DD.json",
-   "issues": 4075
+   "issues": 4076
   },
   "micky maus zeitung": {
    "series": "Micky Maus Zeitung",
@@ -213,7 +213,7 @@
    "code": "de/DDCO",
    "title": "Donald Duck & Co",
    "file": "inducks-de-DDCO.json",
-   "issues": 104
+   "issues": 105
   },
   "paperino mese": {
    "series": "Paperino Mese",
@@ -359,7 +359,7 @@
    "code": "de/LTBPR",
    "title": "Lustiges Taschenbuch Premium",
    "file": "inducks-de-LTBPR.json",
-   "issues": 51
+   "issues": 52
   },
   "lustiges taschenbuch halloween sonderband": {
    "series": "Lustiges Taschenbuch Halloween (Sonderband)",
@@ -442,7 +442,7 @@
    "code": "it/DSBP",
    "title": "Disney Special Books Panini",
    "file": "inducks-it-DSBP.json",
-   "issues": 104
+   "issues": 105
   },
   "panzerknacker co": {
    "series": "Panzerknacker & Co",
@@ -583,7 +583,7 @@
    "code": "it/TXTR",
    "title": "Topolino Extra",
    "file": "inducks-it-TXTR.json",
-   "issues": 37
+   "issues": 38
   },
   "topolibri": {
    "series": "Topolibri",
@@ -640,6 +640,14 @@
    "title": "Der Donaldist",
    "file": "inducks-de-HD.json",
    "issues": 171
+  },
+  "fib s gyllene bocker": {
+   "series": "FIB:s gyllene böcker",
+   "aliases": [],
+   "code": "se/FIB",
+   "title": "FIB:s gyllene böcker",
+   "file": "inducks-se-FIB.json",
+   "issues": 68
   }
  }
 }
