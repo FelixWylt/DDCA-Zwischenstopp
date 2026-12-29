@@ -19,6 +19,15 @@ const COIN_CURRENCIES = [
 ];
 const COIN_GRADES = [["s", "s · Fine"], ["s+", "s+ · Fine+"], ["ss", "ss · Very Fine"], ["ss+", "ss+ · Very Fine+"], ["vz", "vz · Extremely Fine"], ["vz+", "vz+ · Extremely Fine+"], ["unz", "unz/stgl · Uncirculated"]];
 const COIN_FINISH = [["", "Normal"], ["PP", "PP · Proof (Polierte Platte)"], ["BU", "BU · Brilliant uncirculated (Stempelglanz)"]];
+// short guide to the condition (da-v270): opened with "? How to judge" next to Condition
+const COIN_GRADE_GUIDE = `<p style="margin:0"><strong>Look at the highest points</strong> of the design first (hair, cheek, beard, feathers, the rim and letters): wear shows there. Use daylight and tilt the coin.</p>
+  <dl class="facts"><dt>unz/stgl</dt><dd>Uncirculated: no wear at all, the mint shine still runs round the coin like a ring of light when you tilt it. Tiny knocks from the mint bag are allowed.</dd>
+  <dt>vz</dt><dd>Extremely Fine: only the very highest points slightly flat or dull; almost every fine line (single hairs, feathers) still there, some shine left in protected corners.</dd>
+  <dt>ss</dt><dd>Very Fine: clearly used; high points flat and smooth, but the main details still separate (outline of the hair, the eagle's wings). Sharp letters, no shine.</dd>
+  <dt>s</dt><dd>Fine: heavily worn; the design is clear but fine details have run together into flat areas. Lettering and date readable, rim complete.</dd>
+  <dt>+</dt><dd>Between two grades, e.g. ss+ = a little better than ss, not quite vz.</dd></dl>
+  <p style="margin:0"><strong>Not wear:</strong> scratches, dents, cleaning (dull or scratched, unnatural shine), dark toning, spots and rust. Note them in Notes instead of lowering the grade. <strong>Never clean a coin:</strong> it lowers the value far more than dirt does.</p>
+  <p class="muted" style="margin:0">Coins from change are mostly s or ss. Compare with photos on Numista (button on the coin page).</p>`;
 const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
 // small units: 50 Pfennig = 0.50 DM
 // (letters around the word checked with \p{L}: \b only knows a–z, so "50 øre" was missed; review 2026-12-29)
@@ -56,12 +65,12 @@ const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
 const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
 const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coinRate(c.paidCur || "CHF") : null;
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
-// Numista (da-v269): the coin's own page when a Numista number is typed into Catalogue number, else a search for denomination, year and country
+// Numista (da-v269; German pages since da-v270): the coin's own page when a Numista number is typed into Catalogue number, else a search for denomination, year and country
 function numistaUrl(c) {
   const m = /(?:numista|\bn\s*#?)\s*:?\s*(\d{2,7})\b/i.exec(String(c.catNo || ""));
-  if (m) return "https://en.numista.com/catalogue/pieces" + m[1] + ".html";
+  if (m) return "https://de.numista.com/catalogue/pieces" + m[1] + ".html";
   const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
-  return "https://en.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
+  return "https://de.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
 }
 const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
 async function saveCoins() { await setConfig("coins", S.coins); }
@@ -132,8 +141,9 @@ VIEWS.coin = {
         </div>
         <details${more ? " open" : ""}><summary><strong>More details</strong> <span class="small muted">condition, finish, country, mint mark, catalogue number</span></summary>
           <div class="grid-form" style="margin-top:10px">
-            <label><span class="l">Condition</span><select id="k-grade"><option value="">–</option>${opt(COIN_GRADES, d.grade)}</select></label>
+            <label><span class="l">Condition <a href="#" id="k-gradehelp" class="small" style="text-transform:none;letter-spacing:0" aria-expanded="false">? How to judge</a></span><select id="k-grade"><option value="">–</option>${opt(COIN_GRADES, d.grade)}</select></label>
             <label><span class="l">Finish</span><select id="k-finish">${opt(COIN_FINISH, d.finish)}</select></label>
+            <div class="wide small card stack" id="k-gradeguide" hidden style="gap:6px;padding:12px">${COIN_GRADE_GUIDE}</div>
             <label><span class="l">Country</span><input id="k-country" value="${esc(d.country || "")}" placeholder="${esc((coinCur(d.cur) || [])[2] || "from the currency")}"></label>
             <label><span class="l">Mint mark</span><input id="k-mint" value="${esc(d.mint || "")}" placeholder="e.g. D, F, G, J"></label>
             <label><span class="l">Catalogue number</span><input id="k-cat" value="${esc(d.catNo || "")}" placeholder="e.g. Numista 1234, KM# 116"></label>
@@ -159,6 +169,7 @@ VIEWS.coin = {
       d.value = num($("#k-value").value); d.notes = $("#k-notes").value.trim();
       d.grade = $("#k-grade").value; d.finish = $("#k-finish").value; d.country = $("#k-country").value.trim(); d.mint = $("#k-mint").value.trim(); d.catNo = $("#k-cat").value.trim();
     };
+    $("#k-gradehelp").onclick = e => { e.preventDefault(); const g = $("#k-gradeguide"); g.hidden = !g.hidden; e.target.setAttribute("aria-expanded", String(!g.hidden)); };
     $("#k-numista").onclick = e => { e.preventDefault(); grab(); window.open(numistaUrl(d), "_blank", "noopener"); };
     $("#k-photo").onclick = () => $("#k-photofile").click();
     $("#k-photofile").onchange = async e => { const f = e.target.files[0]; if (!f) return; grab(); try { d.photo = await photoToCover(f); toast("Photo added: tap Save to keep it"); render(); } catch (x) { toast("That photo couldn't be read"); } };

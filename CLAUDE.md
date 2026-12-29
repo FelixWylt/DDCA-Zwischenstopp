@@ -183,6 +183,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v269 published 2026-12-29 16:55 (check run coin-page + visit: no errors; shot shows the button):** Numista: coin page button "Look up on Numista" (#coinnumista) and form link "Search on Numista" next to Value now (#k-numista);
   numistaUrl(c): Catalogue number "Numista 1234"/"N# 1234" → en.numista.com/catalogue/pieces1234.html, else search index.php?r=denomination+year+country. Numista blocks fetches
   from here (robots), so the link formats are untested against the site: the user tests on the phone.
+- **da-v270 (go 2026-12-29 17:18; committed locally, NOT published):** coin form › More details › Condition: "? How to judge" (#k-gradehelp) opens #k-gradeguide (COIN_GRADE_GUIDE: highest points,
+  unz/stgl … s and "+", not wear: scratches, cleaning, toning, spots and rust → Notes; never clean). Numista links now de.numista.com (the user's wish).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
