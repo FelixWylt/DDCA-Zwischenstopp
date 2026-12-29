@@ -180,6 +180,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Review 2026-12-29 (independent): first try failed, 3 bugs + 3 small points, all fixed (go 16:40): SUBUNIT used \b (ASCII only) so "50 øre" = NOK 50 → \p{L} with u flag,
   + short forms p/pf/ct/c/rp; paid in KYD counted 0 (toCHF) → coinRate; double tap on Save made 2 coins → id first + button off; backup reminder counts coins
   (changedSinceBackup); Stats month list names coins bought then (coinPickNote); INDUCKS banner hidden on Coins; jumps with S.col.pick/s/g leave the Coins tab. Retested in Chrome.
+- **da-v269 (go + publish 2026-12-29 16:52):** Numista: coin page button "Look up on Numista" (#coinnumista) and form link "Search on Numista" next to Value now (#k-numista);
+  numistaUrl(c): Catalogue number "Numista 1234"/"N# 1234" → en.numista.com/catalogue/pieces1234.html, else search index.php?r=denomination+year+country. Numista blocks fetches
+  from here (robots), so the link formats are untested against the site: the user tests on the phone.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

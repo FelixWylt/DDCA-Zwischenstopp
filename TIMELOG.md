@@ -410,4 +410,6 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | Independent review of da-v268 (coins) | 3–5 min (including about 2–3 min of waiting) | 3–4 min, including about 3 min of waiting (16:29 → 16:33) |
 | 2026-12-29 | da-v268 fixes after the review (øre, KYD, double save, backup reminder, month list, banner) + browser retest | 2–3 min | 2–3 min (16:40 → 16:42:10) |
 | 2026-12-29 | Publish da-v268 + check run (coins, coin-page, coin-form, stats-collection, stats-spend + visit: no errors, shots OK) | 1–2 min (including about 1 min of waiting) | 2–3 min, including about 1.5 min of waiting (16:45 → 16:47:25) |
+| 2026-12-29 | Check + plan: Numista link | 0–1 min | 0–1 min (16:51 → 16:51:23) |
+| 2026-12-29 | da-v269: Numista button and link + browser test | 2–3 min (including about 1 min of waiting) | 1–2 min (16:52 → 16:53:13, before publishing) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

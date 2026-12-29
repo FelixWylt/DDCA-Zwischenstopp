@@ -56,6 +56,13 @@ const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
 const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
 const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coinRate(c.paidCur || "CHF") : null;
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
+// Numista (da-v269): the coin's own page when a Numista number is typed into Catalogue number, else a search for denomination, year and country
+function numistaUrl(c) {
+  const m = /(?:numista|\bn\s*#?)\s*:?\s*(\d{2,7})\b/i.exec(String(c.catNo || ""));
+  if (m) return "https://en.numista.com/catalogue/pieces" + m[1] + ".html";
+  const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
+  return "https://en.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
+}
 const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
 async function saveCoins() { await setConfig("coins", S.coins); }
 async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDel = await getConfig("coinsDeleted") || {}; }
@@ -120,7 +127,7 @@ VIEWS.coin = {
           <label><span class="l">Price paid (each)</span><input id="k-paid" inputmode="decimal" value="${esc(typeof d.paid === "number" ? d.paid : "")}" placeholder="empty = free"></label>
           <label><span class="l">Paid in</span><select id="k-paidcur">${opt(payCurs.map(k => [k, k]), d.paidCur || "CHF")}</select></label>
           <label><span class="l">When</span><input id="k-paiddate" type="date" value="${esc(d.paidDate || "")}"></label>
-          <label><span class="l">Value now (CHF, each)</span><input id="k-value" inputmode="decimal" value="${esc(typeof d.value === "number" ? d.value : "")}" placeholder="e.g. 2"></label>
+          <label><span class="l">Value now (CHF, each) <a href="#" id="k-numista" class="small" style="text-transform:none;letter-spacing:0">Search on Numista</a></span><input id="k-value" inputmode="decimal" value="${esc(typeof d.value === "number" ? d.value : "")}" placeholder="e.g. 2"></label>
           <label class="wide"><span class="l">Notes</span><textarea id="k-notes" rows="2">${esc(d.notes || "")}</textarea></label>
         </div>
         <details${more ? " open" : ""}><summary><strong>More details</strong> <span class="small muted">condition, finish, country, mint mark, catalogue number</span></summary>
@@ -139,6 +146,7 @@ VIEWS.coin = {
     const back = () => { if (c && S.coinEdit) { S.coinEdit = false; S.coinDraft = null; render(); window.scrollTo(0, 0); return; } S.coinDraft = null; S.colTab = "coins"; nav("collection"); };
     $("#coinback") && ($("#coinback").onclick = back);
     if (!S.coinEdit) {
+      $("#coinnumista") && ($("#coinnumista").onclick = () => window.open(numistaUrl(c), "_blank", "noopener"));
       $("#coinedit") && ($("#coinedit").onclick = () => { S.coinEdit = true; S.coinDraft = Object.assign({}, c); render(); window.scrollTo(0, 0); });
       return;
     }
@@ -151,6 +159,7 @@ VIEWS.coin = {
       d.value = num($("#k-value").value); d.notes = $("#k-notes").value.trim();
       d.grade = $("#k-grade").value; d.finish = $("#k-finish").value; d.country = $("#k-country").value.trim(); d.mint = $("#k-mint").value.trim(); d.catNo = $("#k-cat").value.trim();
     };
+    $("#k-numista").onclick = e => { e.preventDefault(); grab(); window.open(numistaUrl(d), "_blank", "noopener"); };
     $("#k-photo").onclick = () => $("#k-photofile").click();
     $("#k-photofile").onchange = async e => { const f = e.target.files[0]; if (!f) return; grab(); try { d.photo = await photoToCover(f); toast("Photo added: tap Save to keep it"); render(); } catch (x) { toast("That photo couldn't be read"); } };
     $("#k-photodel") && ($("#k-photodel").onclick = () => { grab(); d.photo = ""; render(); });
@@ -180,7 +189,7 @@ function coinPageHtml(c) {
   const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (r ? ` <span class="muted">≈ CHF ${fmt2(f * r)}${old ? ", at the fixed euro rate" : ""}</span>` : "") : "";
   const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
   return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
-      <div class="row"><button id="coinback">Back</button><button class="primary" id="coinedit">Edit</button></div></div>
+      <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button class="primary" id="coinedit">Edit</button></div></div>
     <div class="card stack">
       ${c.photo ? `<img src="${esc(c.photo)}" alt="Photo of the coin" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;justify-self:start">` : ""}
       <dl class="facts">${[row("Currency", esc(coinCurLabel(c.cur))), row("Denomination", esc(c.denom)), row("Year", esc(c.year)), row("How many", coinQty(c) > 1 ? coinQty(c) : ""),
