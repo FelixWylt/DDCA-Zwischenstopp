@@ -427,4 +427,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | da-v274: more coin currencies + browser test | 2–3 min | 1–2 min (19:06 → 19:07:16, before publishing) |
 | 2026-12-29 | da-v274 with publishing + check run (visit: no errors) | 2–3 min | 2–3 min, including about 1 min of waiting (19:06 → 19:08:58) |
 | 2026-12-29 | handover prompt for the next chat | under 1 min | 0–1 min (20:18 → 20:18:19) |
+| 2026-12-29 | backup of 20:17 looked through; found: plain catalogue numbers don't open the Numista page | under 1 min | 0–1 min (20:19 → 20:19:53) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
