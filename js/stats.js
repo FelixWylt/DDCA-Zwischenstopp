@@ -173,11 +173,11 @@ VIEWS.stats = {
     let tab = S.statTab || "overview";
     if (tab === "comics") tab = "collection"; if (tab === "value") tab = "money"; if (tab === "books") { tab = "collection"; S.statScope = "b"; }
     S.statTab = tab;
-    // Comics | Books | Both: filters every tab ("c" comics incl. comic books, "b" books, "a" both)
+    // Comics | Books | Coins | All: filters every tab ("c" comics incl. comic books, "b" books, "k" coins (own views in coins.js), "a" all)
     const scope = S.statScope || "a", inS = c => scope === "a" ? true : scope === "b" ? isNovel(c) : !isNovel(c);
     const sel = owned().filter(inS), selW = S.comics.filter(c => c.status === "wanted" && inS(c)), selN = S.comics.filter(c => notOwned(c) && inS(c));
     const own = sel.filter(c => !isNovel(c)), novels = sel.filter(isNovel), novelsWanted = selW.filter(isNovel);
-    const word = scope === "b" ? "books" : scope === "c" ? "comics" : "entries";
+    const word = scope === "b" ? "books" : scope === "c" ? "comics" : "comics and books";   // under All, these counts leave coins out (they have their own card)
     const nf = n => Number(n).toLocaleString("de-CH"), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
     const now = new Date(), yNow = String(now.getFullYear()), ymNow = yNow + "-" + String(now.getMonth() + 1).padStart(2, "0");
     const M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -186,8 +186,9 @@ VIEWS.stats = {
     const T = [["overview", "Overview"], ["collection", "Collection"], ["money", "Money"], ["stories", "Stories"], ["reading", "Reading"]];
     const head = `<h2 style="margin:0">Stats</h2>
       <div class="subtabs five" role="tablist" aria-label="Show">${T.map(([k, l]) => `<button role="tab" type="button" data-sttab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
-      <div class="seg small scopesw" role="group" aria-label="Count">${[["c", "Comics"], ["b", "Books"], ["a", "Both"]].map(([k, l]) => `<button type="button" data-sscope="${k}" aria-pressed="${scope === k}">${l}</button>`).join("")}</div>`;
-    if (!sel.length && !(tab === "reading" && selN.length) && tab !== "stories") return head + `<div class="empty"><h3>No ${word} yet</h3><p>Switch to ${scope === "b" ? "Comics" : "Books"} or Both above.</p></div>`;
+      <div class="seg small scopesw" role="group" aria-label="Count">${[["c", "Comics"], ["b", "Books"], ["k", "Coins"], ["a", "All"]].map(([k, l]) => `<button type="button" data-sscope="${k}" aria-pressed="${scope === k}">${l}</button>`).join("")}</div>`;
+    if (scope === "k") return head + (typeof coinStatsTab === "function" ? coinStatsTab(tab, card, note) : "");   // Coins (da-v271)
+    if (!sel.length && !(tab === "reading" && selN.length) && tab !== "stories") return head + `<div class="empty"><h3>No ${word} yet</h3><p>Switch to ${scope === "b" ? "Comics" : "Books"} or All above.</p></div>`;
 
     // money of a list, in CHF
     const moneyOf = list => { const r = { paid: 0, value: 0, paidValued: 0, priced: 0, valued: 0, n: list.length, sums: {}, vals: {} };
@@ -450,11 +451,12 @@ VIEWS.stats = {
       const lots = lotC.length ? card("Lots and single buys", "CHF per item, median", `<div class="row" style="gap:24px"><div><div class="v2">${fmt2(median(unitPrices(lotC, paidOf)))}</div><div class="k small muted">in lots · ${nf(lotC.length)} from ${nf(new Set(lotC.map(c => c.lotId)).size)} lots · average ${fmt2(avgOf(lotC))}</div></div>${single.length ? `<div><div class="v2">${fmt2(median(unitPrices(single, paidOf)))}</div><div class="k small muted">bought singly · ${nf(single.length)} · average ${fmt2(avgOf(single))}</div></div>` : ""}${freeAll ? `<div><div class="v2"><button type="button" class="link" data-pick="free||${sc}">${nf(freeAll)}</button></div><div class="k small muted">free · gifts, price 0</div></div>` : ""}</div>`) : "";
       // bought from
       const srcT = {}; let noSrc = 0;
-      sel.forEach(c => { const v = String(c.source || "").trim(); if (!v) { noSrc++; return; } const k = v.toLowerCase(), t = srcT[k] = srcT[k] || { name: v, n: 0, chf: 0 }; t.n++; t.chf += paidOf(c) || 0; });
+      sel.forEach(c => { const v = String(c.source || "").trim(); if (!v) { noSrc++; return; } const k = v.toLowerCase(), t = srcT[k] = srcT[k] || { name: v, n: 0, chf: 0, e: 0 }; t.n++; t.e++; t.chf += paidOf(c) || 0; });
+      if (sc === "a") (S.coins || []).forEach(c => { const v = String(c.seller || "").trim(); if (!v) return; const k = v.toLowerCase(), t = srcT[k] = srcT[k] || { name: v, n: 0, chf: 0, e: 0 }; t.n += coinQty(c); t.chf += coinPaidChf(c) || 0; });   // coins too (da-v271)
       const bySpent = S.statSrcBy === "chf", srcRows0 = Object.values(srcT).sort((a, b) => bySpent ? b.chf - a.chf || b.n - a.n : b.n - a.n || b.chf - a.chf);
       const srcRows = ordered("src", srcRows0), srcMax = Math.max(1, ...srcRows.map(x => bySpent ? x.chf : x.n));
       const source = srcRows.length ? card("Bought from " + sortBtn("src"), `<span class="seg" role="group"><button type="button" data-srcby="" aria-pressed="${!bySpent}">Most entries</button><button type="button" data-srcby="chf" aria-pressed="${bySpent}">Most spent</button></span>`,
-        `<div class="hbars">${(S.statAllSrc ? srcRows : srcRows.slice(0, 10)).map(x => `<button class="hbar" data-pick="${esc("src|" + x.name + "|" + sc)}" title="${esc(x.name)}: ${x.n} · CHF ${fmt2(x.chf)}"><span class="lab">${esc(x.name)}</span><span class="track"><span class="fill" style="width:${((bySpent ? x.chf : x.n) / srcMax * 100).toFixed(1)}%"></span></span><span class="n">${bySpent ? fmt2(x.chf) + `<small>${nf(x.n)}</small>` : nf(x.n) + `<small>CHF ${fmt2(x.chf)}</small>`}</span></button>`).join("")}</div>
+        `<div class="hbars">${(S.statAllSrc ? srcRows : srcRows.slice(0, 10)).map(x => `<button class="hbar" ${x.e ? `data-pick="${esc("src|" + x.name + "|" + sc)}"` : `data-coinsrc="${esc(x.name)}"`} title="${esc(x.name)}: ${x.n} · CHF ${fmt2(x.chf)}"><span class="lab">${esc(x.name)}</span><span class="track"><span class="fill" style="width:${((bySpent ? x.chf : x.n) / srcMax * 100).toFixed(1)}%"></span></span><span class="n">${bySpent ? fmt2(x.chf) + `<small>${nf(x.n)}</small>` : nf(x.n) + `<small>CHF ${fmt2(x.chf)}</small>`}</span></button>`).join("")}</div>
         ${srcRows.length > 10 ? `<button class="ghost" id="stAllSrc" type="button">${S.statAllSrc ? "Show fewer" : "Show all " + srcRows.length}</button>` : ""}
         ${noSrc ? note(`<button type="button" class="link" data-pick="miss|source|${sc}">${nf(noSrc)} without “Bought from”</button>.`) : ""}`) : "";
       // wishlist budget
@@ -467,7 +469,7 @@ VIEWS.stats = {
 
     // ================= Stories =================
     if (tab === "stories") {
-      if (scope === "b") return head + `<div class="empty"><h3>Stories are counted for comics</h3><p>Switch to Comics or Both above.</p></div>`;
+      if (scope === "b") return head + `<div class="empty"><h3>Stories are counted for comics</h3><p>Switch to Comics or All above.</p></div>`;
       if (!idxGet().length) return head + `<div class="empty"><h3>No stories yet</h3><p>Stories come with "Fill from INDUCKS" on a comic.</p></div>`;
       // the year of first publication; without one, the year of your oldest copy with the story (shown lighter: a reprint can be later)
       const copyYear = c => +c.issueYear || yearOf(c.date) || +((/^(\d{4})/.exec(c.issueLabel || "") || [])[1]) || 0;
@@ -566,6 +568,9 @@ VIEWS.stats = {
   bind() {
     document.querySelectorAll("[data-sttab]").forEach(b => b.onclick = () => { S.statTab = b.dataset.sttab; render(); window.scrollTo(0, 0); });
     document.querySelectorAll("[data-sscope]").forEach(b => b.onclick = () => { S.statScope = b.dataset.sscope; renderKeep(); });
+    // coins (da-v271): a seller with only coins opens Collection › Coins searched for it; a coin opens its page
+    document.querySelectorAll("[data-coinsrc]").forEach(b => b.onclick = () => { S.coinQ = b.dataset.coinsrc; S.colTab = "coins"; S.col = {}; nav("collection"); });
+    document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; nav("coin"); });
     document.querySelectorAll("[data-money]").forEach(b => b.onclick = () => { S.statMoney = b.dataset.money; renderKeep(); });
     document.querySelectorAll("[data-compl]").forEach(b => b.onclick = () => { S.statCompl = b.dataset.compl; renderKeep(); });
     document.querySelectorAll("[data-cfrom]").forEach(b => b.onclick = () => { S.statFrom = b.dataset.cfrom; renderKeep(); });

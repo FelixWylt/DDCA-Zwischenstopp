@@ -79,7 +79,7 @@ async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDe
 // ---- Collection › Coins ----
 function coinsTabHtml(tabs) {
   const q = norm(S.coinQ || ""), all = S.coins || [];
-  const hit = c => !q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.notes, c.mint, c.catNo].join(" ")).includes(q);
+  const hit = c => !q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.seller, c.notes, c.mint, c.catNo].join(" ")).includes(q);
   const list = all.filter(hit);
   const groups = {}; list.forEach(c => (groups[c.cur || ""] = groups[c.cur || ""] || []).push(c));
   const keys = Object.keys(groups).sort((a, b) => coinCurName(a).localeCompare(coinCurName(b), "de"));
@@ -93,7 +93,7 @@ function coinsTabHtml(tabs) {
   const sort = (a, b) => (+a.year || 0) - (+b.year || 0) || (coinFace(a) || 0) - (coinFace(b) || 0) || String(a.denom || "").localeCompare(String(b.denom || ""));
   return `<div class="row between"><div><h2>Collection</h2><p class="lede hide-phone">Coins that came your way: from trips, gifts and change.</p></div>
       <button class="primary" id="newcoin">Add coin</button></div>${tabs}
-    ${all.length ? `<p class="small" style="margin:0"><strong>${coinSum(all)}</strong> ${coinSum(all) === 1 ? "coin" : "coins"} · ${curs.size} ${curs.size === 1 ? "currency" : "currencies"} · ${lands.size} ${lands.size === 1 ? "country" : "countries"} <span class="muted">· more in Stats › Collection</span></p>
+    ${all.length ? `<p class="small" style="margin:0"><strong>${coinSum(all)}</strong> ${coinSum(all) === 1 ? "coin" : "coins"} · ${curs.size} ${curs.size === 1 ? "currency" : "currencies"} · ${lands.size} ${lands.size === 1 ? "country" : "countries"} <span class="muted">· more in Stats (pick Coins)</span></p>
       <div class="filters"><label class="q"><span class="l">Search</span><input id="coinq" type="search" placeholder="e.g. Mark, 1971, Malta, gift" value="${esc(S.coinQ || "")}"></label></div>
       <div id="coinlist" class="stack" style="gap:12px">${keys.map(k => `<div class="card stack coingroup" style="gap:4px"><div class="cardhead"><h3>${esc(coinCurName(k))}</h3><span class="muted small">${coinSum(groups[k])}</span></div>${groups[k].slice().sort(sort).map(row).join("")}</div>`).join("") || '<p class="muted">No coin matches.</p>'}</div>`
     : `<div class="empty"><h3>No coins yet</h3><p>Add the coins you have: currency, denomination and year are enough.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="primary" id="newcoin2">Add coin</button></div></div>`}`;
@@ -136,6 +136,8 @@ VIEWS.coin = {
           <label><span class="l">Price paid (each)</span><input id="k-paid" inputmode="decimal" value="${esc(typeof d.paid === "number" ? d.paid : "")}" placeholder="empty = free"></label>
           <label><span class="l">Paid in</span><select id="k-paidcur">${opt(payCurs.map(k => [k, k]), d.paidCur || "CHF")}</select></label>
           <label><span class="l">When</span><input id="k-paiddate" type="date" value="${esc(d.paidDate || "")}"></label>
+          <label><span class="l">Bought from</span><input id="k-seller" list="coinsellers" value="${esc(d.seller || "")}" placeholder="shop, seller or website"></label>
+          <datalist id="coinsellers">${[...new Set((S.coins || []).map(c => c.seller).concat(S.comics.map(c => c.source)).map(x => String(x || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de")).slice(0, 200).map(x => `<option value="${esc(x)}"></option>`).join("")}</datalist>
           <label><span class="l">Value now (CHF, each) <a href="#" id="k-numista" class="small" style="text-transform:none;letter-spacing:0">Search on Numista</a></span><input id="k-value" inputmode="decimal" value="${esc(typeof d.value === "number" ? d.value : "")}" placeholder="e.g. 2"></label>
           <label class="wide"><span class="l">Notes</span><textarea id="k-notes" rows="2">${esc(d.notes || "")}</textarea></label>
         </div>
@@ -165,7 +167,7 @@ VIEWS.coin = {
     const grab = () => {
       d.cur = coinCurFrom($("#k-cur").value); d.denom = $("#k-denom").value.trim(); d.year = $("#k-year").value.trim();
       d.qty = Math.max(1, parseInt($("#k-qty").value, 10) || 1); d.source = $("#k-source").value.trim();
-      d.paid = num($("#k-paid").value); d.paidCur = $("#k-paidcur").value; d.paidDate = $("#k-paiddate").value;
+      d.paid = num($("#k-paid").value); d.paidCur = $("#k-paidcur").value; d.paidDate = $("#k-paiddate").value; d.seller = $("#k-seller").value.trim();
       d.value = num($("#k-value").value); d.notes = $("#k-notes").value.trim();
       d.grade = $("#k-grade").value; d.finish = $("#k-finish").value; d.country = $("#k-country").value.trim(); d.mint = $("#k-mint").value.trim(); d.catNo = $("#k-cat").value.trim();
     };
@@ -204,7 +206,7 @@ function coinPageHtml(c) {
     <div class="card stack">
       ${c.photo ? `<img src="${esc(c.photo)}" alt="Photo of the coin" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;justify-self:start">` : ""}
       <dl class="facts">${[row("Currency", esc(coinCurLabel(c.cur))), row("Denomination", esc(c.denom)), row("Year", esc(c.year)), row("How many", coinQty(c) > 1 ? coinQty(c) : ""),
-        row("Face value", face), row("Country", esc(coinCountry(c))), row("Where it came from", esc(c.source)), row("Paid", paid),
+        row("Face value", face), row("Country", esc(coinCountry(c))), row("Where it came from", esc(c.source)), row("Paid", paid), row("Bought from", esc(c.seller)),
         row("Value now", typeof c.value === "number" ? "CHF " + fmt2(c.value) + (coinQty(c) > 1 ? " each, CHF " + fmt2(c.value * coinQty(c)) + " together" : "") : ""),
         row("Condition", esc((COIN_GRADES.find(g => g[0] === c.grade) || [])[1] || "")), row("Finish", esc(c.finish ? (COIN_FINISH.find(g => g[0] === c.finish) || [])[1] : "")),
         row("Mint mark", esc(c.mint)), row("Catalogue number", esc(c.catNo)), row("Notes", esc(c.notes))].join("")}</dl>
@@ -214,6 +216,10 @@ function coinPageHtml(c) {
 // ---- Stats › Collection: the Coins card ----
 function coinStatsCard(card) {
   const all = S.coins || []; if (!all.length) return "";
+  const n = coinSum(all);
+  return card("Coins", n + (n === 1 ? " coin" : " coins"), coinStatsBody(all) + "");
+}
+function coinStatsBody(all) {
   const n = coinSum(all), curs = {}, decades = {}, faces = {};
   all.forEach(c => {
     const q = coinQty(c), k = c.cur || ""; curs[k] = (curs[k] || 0) + q;
@@ -230,18 +236,46 @@ function coinStatsCard(card) {
     const r = coinRate(k), old = (coinCur(k) || [])[3]; if (r) faceChf += v * r; else faceAll = false;
     return `<tr><td>${esc(coinCurName(k))}</td><td>${esc(k)} ${fmt2(v)}</td><td>${r ? "CHF " + fmt2(v * r) : "–"}${old ? " *" : ""}</td></tr>`; });
   const tile = (big, small) => `<div class="stat"><div class="v">${big}</div><div class="k">${small}</div></div>`;
-  return card("Coins", n + (n === 1 ? " coin" : " coins"), `
+  return `
     <div class="row" style="gap:18px">${tile(n, n === 1 ? "coin" : "coins")}${tile(Object.keys(curs).length, "currencies")}${tile(new Set(all.map(coinCountry).filter(Boolean)).size, "countries")}
       ${tile("CHF " + fmt2(val.reduce((a, b) => a + b, 0)), "value now" + (noVal ? ` (${noVal} without a value)` : ""))}${tile("CHF " + fmt2(paid.reduce((a, b) => a + b, 0)), "paid · " + free + " free")}</div>
     <div class="two"><div><div class="small"><strong>By currency</strong></div>${bars(curRows)}</div>${decRows.length ? `<div><div class="small"><strong>By decade</strong></div>${bars(decRows)}</div>` : ""}</div>
     ${faceRows.length ? `<details class="small"><summary><strong>Face value</strong> ≈ CHF ${fmt2(faceChf)}${faceAll ? "" : " (some currencies without a rate)"}</summary><div class="tablewrap"><table class="moneytab"><thead><tr><th>Currency</th><th>Face value</th><th>≈ CHF</th></tr></thead><tbody>${faceRows.join("")}</tbody></table></div>
-      <p class="muted" style="margin:4px 0 0">What the coins say on them, added up: a curiosity, not what they're worth. * Replaced by the euro: worked out at the fixed rate at which the currency was changed into euros. Face value comes from the denomination ("50 Pfennig" = DM 0.50).</p></details>` : ""}`);
+      <p class="muted" style="margin:4px 0 0">What the coins say on them, added up: a curiosity, not what they're worth. * Replaced by the euro: worked out at the fixed rate at which the currency was changed into euros. Face value comes from the denomination ("50 Pfennig" = DM 0.50).</p></details>` : ""}`;
+}
+// ---- Stats with "Coins" picked (da-v271): every tab gets its own coin view ----
+function coinStatsTab(tab, card, note) {
+  const all = S.coins || [];
+  const go = `<p class="small" style="margin:0"><button type="button" class="link" data-coinsrc="">Open Collection › Coins</button></p>`;
+  if (tab === "reading" || tab === "stories") return `<div class="empty"><h3>Not for coins</h3><p>${tab === "reading" ? "Reading" : "Stories"} is about comics and books. Pick Comics, Books or All above.</p></div>`;
+  if (!all.length) return `<div class="empty"><h3>No coins yet</h3><p>Add them in Collection › Coins.</p></div>`;
+  const row = c => `<li><button type="button" class="link" data-coin="${esc(c.id)}">${esc(coinTitle(c))}</button> <span class="muted">${esc(coinCurName(c.cur))}${coinQty(c) > 1 ? " · ×" + coinQty(c) : ""}</span>${coinValueChf(c) != null ? ` <span class="muted">· CHF ${fmt2(coinValueChf(c))}</span>` : ""}</li>`;
+  if (tab === "overview") {
+    const latest = all.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 5);
+    return card("Coins", coinSum(all) + (coinSum(all) === 1 ? " coin" : " coins"), coinStatsBody(all) + go) + card("Added last", "", `<ol class="toplist">${latest.map(row).join("")}</ol>`);
+  }
+  if (tab === "collection") {
+    const top = all.filter(c => coinValueChf(c) != null).sort((a, b) => coinValueChf(b) - coinValueChf(a)).slice(0, 10);
+    return coinStatsCard(card) + (top.length ? card("Most valuable", "CHF, value now", `<ol class="toplist">${top.map(row).join("")}</ol>`) : "");
+  }
+  // money: spending by month or year, and who you bought from
+  const per = coinSpentByMonth(), yNow = String(new Date().getFullYear()), allT = (S.statRange || "year") === "all";
+  const inRange = Object.keys(per).filter(k => allT || k.startsWith(yNow)).reduce((a, k) => a + per[k], 0);
+  const paidAll = all.map(coinPaidChf).filter(v => v != null).reduce((a, b) => a + b, 0), noDate = all.filter(c => coinPaidChf(c) && !String(c.paidDate || "").trim()).length;
+  const spent = card("Spent on coins", rangeSwitch(), `<div class="small"><strong>CHF ${fmt2(inRange)}</strong> <span class="muted">${allT ? "in all" : "in " + yNow} · CHF ${fmt2(paidAll)} paid altogether</span></div>${timeBars(per, "CHF spent on coins", "", "k", n => "CHF " + fmt2(n))}${note("By the date paid." + (noDate ? " " + noDate + (noDate === 1 ? " coin has" : " coins have") + " a price but no date, so " + (noDate === 1 ? "it isn't" : "they aren't") + " in the bars." : ""))}`);
+  const by = {}; all.forEach(c => { const v = String(c.seller || "").trim(); if (!v) return; const k = v.toLowerCase(), t = by[k] = by[k] || { name: v, n: 0, chf: 0 }; t.n += coinQty(c); t.chf += coinPaidChf(c) || 0; });
+  const rows = Object.values(by).sort((a, b) => b.chf - a.chf || b.n - a.n), max = Math.max(1, ...rows.map(x => x.n));
+  const sellers = card("Bought from", rows.length + (rows.length === 1 ? " seller" : " sellers"), rows.length ? `<div class="hbars">${rows.map(x => `<button class="hbar" data-coinsrc="${esc(x.name)}" title="${esc(x.name)}: ${x.n} · CHF ${fmt2(x.chf)}"><span class="lab">${esc(x.name)}</span><span class="track"><span class="fill" style="width:${(x.n / max * 100).toFixed(1)}%"></span></span><span class="n">${x.n}<small class="muted"> · ${fmt2(x.chf)}</small></span></button>`).join("")}</div>${note("Tap a seller to see its coins.")}` : note("Type a seller into “Bought from” on a coin to see it here."));
+  const free = coinSum(all.filter(coinFree));
+  return spent + `<div class="two">${sellers}${card("Free coins", "", `<div class="small"><strong>${free}</strong> of ${coinSum(all)} cost you nothing (gifts, change, found).</div>`)}</div>`;
 }
 // Stats › Money › Spending: what was paid for coins, by month of the date paid (CHF)
 function coinSpentByMonth() { const per = {}; (S.coins || []).forEach(c => { const p = coinPaidChf(c), d = String(c.paidDate || "").slice(0, 7); if (p && d.length === 7) per[d] = (per[d] || 0) + p; }); return per; }
 
 // a Stats list of what you bought in one month: the coins paid for then are named under it (they aren't comics or books)
 function coinPickNote(pick) {
+  const sm = /^src\|(.*)\|a$/.exec(String(pick || ""));
+  if (sm) { const k = sm[1].trim().toLowerCase(), list = (S.coins || []).filter(c => String(c.seller || "").trim().toLowerCase() === k); return list.length ? `<p class="small" style="margin:0 0 8px">Also from there: ${list.map(c => esc(coinTitle(c) + " (" + coinCurName(c.cur) + ")")).join(", ")}, in Collection › Coins.</p>` : ""; }
   const m = /^added\|(\d{4}(?:-\d{2})?)\|a$/.exec(String(pick || "")); if (!m) return "";
   const list = (S.coins || []).filter(c => coinPaidChf(c) && String(c.paidDate || "").startsWith(m[1])); if (!list.length) return "";
   return `<p class="small" style="margin:0 0 8px">Also bought then: ${list.map(c => esc(coinTitle(c) + " (" + coinCurName(c.cur) + ")")).join(", ")}, CHF ${fmt2(list.reduce((a, c) => a + coinPaidChf(c), 0))}, in Collection › Coins.</p>`;

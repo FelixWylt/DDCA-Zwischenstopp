@@ -185,6 +185,11 @@ except typing the reply itself. Say in the report that the reply writing and Git
   from here (robots), so the link formats are untested against the site: the user tests on the phone.
 - **da-v270 published 2026-12-29 17:30 (check run coin-form + visit: no errors; shot shows the guide):** coin form › More details › Condition: "? How to judge" (#k-gradehelp) opens #k-gradeguide (COIN_GRADE_GUIDE: highest points,
   unz/stgl … s and "+", not wear: scratches, cleaning, toning, spots and rust → Notes; never clean). Numista links now de.numista.com (the user's wish).
+- **da-v271 (go 2026-12-29 18:01, publish said 17:44):** Stats switch Comics · Books · Coins · All (scope "k"; "Both" → "All"; word under All = "comics and books").
+  scope k → coinStatsTab(tab, card, note) in coins.js: Overview = coin card + Added last; Collection = coin card + Most valuable; Money = Spent on coins
+  (timeBars, no pick) + Bought from (data-coinsrc → Collection › Coins searched) + Free coins; Reading/Stories = "Not for coins". Coins get "Bought from" (seller,
+  datalist from coin sellers + comic sources), on the coin page and in the Coins search. Stats › Money › Spending › Bought from under All counts coins (t.e = comic/book
+  entries; coin-only sellers open Coins via data-coinsrc; mixed sellers open the list + coinPickNote "Also from there"). coinStatsCard split into coinStatsBody.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
@@ -326,7 +331,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   `gh api -X POST repos/FelixWylt/DDCA-Zwischenstopp/actions/workflows/screens.yml/dispatches -f ref=main -f 'inputs[screens]=wishlist,copy-picker'`
   (`gh workflow run` is blocked here). Add `-f 'inputs[visit]=1'` to open every screen without pictures, only to catch errors (names: collection, group-ltb,
   series-ltb-copies, group-singles, series-tools (also taps Add all), stories (same story twice in one comic = once), stats-singles, wishlist, wishlist-books, edit-comic, new-comic, stats, series, copy-picker,
-  price-suggestion, trade, person, value, fair, coins, coin-page, coin-form, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
+  price-suggestion, trade, person, value, fair, coins, coin-page, coin-form, stats-coins, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
   errors. Results on the `screens` branch: `*.png` and `errors.txt`. No run for invisible changes.
   **Timing (measured 2026-11-29): a run takes about 35 s** (browser install ~15 s, shots ~7 s). Start it RIGHT after the push (it serves the app
   from the code, so don't wait for GitHub Pages), then check every 15 s (`gh run list --workflow screens.yml -L 1 --json status,conclusion`)
