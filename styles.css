@@ -719,3 +719,9 @@ rect.hit.on { fill: var(--accent); opacity: 0.12; }
 .chip.complete { background: #e7c35a; color: #3d2e00; border-color: #c9a227; font-weight: 600; }
 .cell.msel { outline: 3px solid var(--accent, #3a6ff7); outline-offset: -3px; }
 .whyitem.msel { outline: 2px solid var(--accent, #3a6ff7); }
+
+/* Coins (da-v268) */
+.coinrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 2px; color: inherit; }
+.coingroup .coinrow:first-of-type { border-top: 0; }
+.coinrow img, .coinrow .coinph { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--cell); display: grid; place-content: center; color: var(--muted); }
+.coinrow .ct { min-width: 0; overflow-wrap: anywhere; }

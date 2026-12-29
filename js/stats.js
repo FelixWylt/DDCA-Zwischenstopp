@@ -374,7 +374,7 @@ VIEWS.stats = {
       const fgCard = card(`<span class="seg small" role="group"><button type="button" data-fg="fmt" aria-pressed="${fg === "fmt"}">Formats</button>${scope !== "c" ? `<button type="button" data-fg="form" aria-pressed="${fg === "form"}">Forms</button><button type="button" data-fg="aud" aria-pressed="${fg === "aud"}">Audience</button>` : ""}<button type="button" data-fg="genre" aria-pressed="${fg === "genre"}">Genres</button></span> ${sortBtn("fg")}`, "", fgList.length ? pickBars(fgList) + (fg === "form" || fg === "aud" ? note((fg === "form" ? "Form" : "Audience") + " is a book's own field (Edit book); comics don't have it.") : "") : note(fg === "form" || fg === "aud" ? "No books here yet." : "No genres yet. Comics get them from their stories (Duckipedia), books from the book databases."));
       const cond = conditionCard(sel, sc === "a" ? "c" : sc);
       const bkS = bk(), books = bkS ? `<div class="two">${bkS.serCard}${bkS.closeCard}</div><div class="two">${bkS.authorsCard}${bkS.collectCard}</div>` : "";
-      return head + growth + `<div class="two">${comp}${geo}</div><div class="two">${completion}${years}</div>` + books + `<div class="two">${dups}${wishCard}</div><div class="two">${fgCard}${cond}</div>`;
+      return head + growth + `<div class="two">${comp}${geo}</div><div class="two">${completion}${years}</div>` + books + `<div class="two">${dups}${wishCard}</div><div class="two">${fgCard}${cond}</div>` + (scope === "a" && typeof coinStatsCard === "function" ? coinStatsCard(card) : "");
     }
 
     // ================= Money =================
@@ -409,13 +409,17 @@ VIEWS.stats = {
       // spending
       const sc = scope === "b" ? "b" : scope === "c" ? "c" : "a";
       const perSpent = {}; sel.forEach(c => { const d = boughtOn(c).slice(0, 7), p = paidOf(c); if (d && p != null) perSpent[d] = (perSpent[d] || 0) + p; });
+      // coins count too when comics and books are shown together (da-v268)
+      const coinPer = sc === "a" && typeof coinSpentByMonth === "function" ? coinSpentByMonth() : {};
+      Object.entries(coinPer).forEach(([k, v]) => { perSpent[k] = (perSpent[k] || 0) + v; });
+      const coinIn = Object.keys(coinPer).filter(k => (S.statRange || "year") === "all" || k.startsWith(yNow)).reduce((a, k) => a + coinPer[k], 0);
       const inRange = Object.keys(perSpent).filter(k => (S.statRange || "year") === "all" || k.startsWith(yNow)).reduce((a, k) => a + perSpent[k], 0);
       // of which shipping, customs and fees: only entries with a split price (da-v247)
       const ex = { ship: 0, tax: 0, fees: 0, disc: 0 }; let exN = 0;
       sel.forEach(c => { const d = boughtOn(c); if (!d || ((S.statRange || "year") !== "all" && !d.startsWith(yNow))) return; const e = extrasOf(c); if (!e) return; exN++; Object.keys(ex).forEach(k => ex[k] += e[k]); });
       const exAll = ex.ship + ex.tax + ex.fees;
       const perEx = {}; sel.forEach(c => { const d = boughtOn(c).slice(0, 7), e = d && extrasOf(c); if (e) perEx[d] = (perEx[d] || 0) + e.ship + e.tax + e.fees; });
-      const spent = card("Spent", rangeSwitch(), `<div class="small"><strong>CHF ${fmt2(inRange)}</strong> <span class="muted">${(S.statRange || "year") === "year" ? "in " + yNow : "in all"}</span></div>${timeBars(perSpent, "CHF spent", "added", sc, n => "CHF " + fmt2(n), Object.keys(perEx).length ? { per: perEx, label: "shipping, customs and fees" } : null)}${note("By purchase date. Tap a bar to see what you bought then." + (Object.keys(perEx).length ? " Lighter top: shipping, customs and fees." : ""))}`);
+      const spent = card("Spent", rangeSwitch(), `<div class="small"><strong>CHF ${fmt2(inRange)}</strong> <span class="muted">${(S.statRange || "year") === "year" ? "in " + yNow : "in all"}</span>${coinIn ? ` <span class="muted">(of which CHF ${fmt2(coinIn)} for coins)</span>` : ""}</div>${timeBars(perSpent, "CHF spent", "added", sc, n => "CHF " + fmt2(n), Object.keys(perEx).length ? { per: perEx, label: "shipping, customs and fees" } : null)}${note("By purchase date. Tap a bar to see what you bought then." + (Object.keys(perEx).length ? " Lighter top: shipping, customs and fees." : ""))}`);
       // shipping, customs and fees: headline, running total with a dot per buying month, breakdown by kind; all time (da-v251)
       const exKs = Object.keys(perEx).filter(k => k.length === 7).sort(); let exCard = "";
       if (exKs.length) { const ks = []; let [yy, mm] = exKs[0].split("-").map(Number); const end = todayIso().slice(0, 7);

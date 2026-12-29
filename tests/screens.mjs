@@ -61,7 +61,14 @@ catch (e) {
   await page.screenshot({ path: `${OUT}/00-not-ready.png`, fullPage: true });
   console.log("app not ready: " + state + "\n" + errors.join("\n")); await browser.close(); process.exit(0);
 }
-await page.evaluate(async ({ series, comics }) => { const { S, saveSeries, saveMany } = window.__dda; S.series = series; await saveSeries(); await saveMany(comics); }, { series, comics });
+// a few coins (Collection › Coins, Stats › Collection Coins card, da-v268)
+const coins = [
+  { id: "k1", cur: "DEM", denom: "2 Mark", year: "1971", qty: 2, source: "Gift", grade: "ss", value: 1.5, updatedAt: "2026-12-01T10:00:00Z" },
+  { id: "k2", cur: "DEM", denom: "50 Pfennig", year: "1990", source: "Change", updatedAt: "2026-12-01T10:00:00Z" },
+  { id: "k3", cur: "MTL", denom: "1 Lira", year: "1986", paid: 3, paidCur: "EUR", paidDate: new Date().toISOString().slice(0, 7) + "-03", value: 4, updatedAt: "2026-12-01T10:00:00Z" },
+  { id: "k4", cur: "KYD", denom: "25 cents", year: "2008", source: "Trip", updatedAt: "2026-12-01T10:00:00Z" },
+  { id: "k5", cur: "GBP", denom: "50 pence", year: "1998", finish: "PP", updatedAt: "2026-12-01T10:00:00Z" }];
+await page.evaluate(async ({ series, comics, coins }) => { const { S, saveSeries, saveMany } = window.__dda; S.series = series; await saveSeries(); await saveMany(comics); S.coins = coins; if (window.saveCoins) await window.saveCoins(); }, { series, comics, coins });
 await page.reload({ waitUntil: "load" });
 await page.waitForFunction(() => window.__dda && window.__dda.S.dbState === "ready" && window.__dda.S.comics.length > 5);
 
@@ -115,6 +122,9 @@ if (want("slim-gaps") || process.env.VISIT) try {
 } catch (e) { errors.push("slim gaps: " + e.message); }
 await shot("14-value", () => { insuranceRows(); insuranceCsv(); S.statNoVal = true; S.valueHistory = { "2026-08": { v: 120, p: 100, n: 8 }, "2026-09": { v: 150, p: 110, n: 9 }, "2026-10": { v: 165, p: 115, n: 10 } }; S.statTab = "value"; nav("stats"); });
 await shot("15-fair", () => { S.fair = true; S.gapTab = "wishlist"; S.wishKind = "comics"; nav("gaps"); document.querySelector("#fairres [data-got]").click(); });
+await shot("40-coins", () => { S.colTab = "coins"; S.col = {}; nav("collection"); });
+await shot("41-coin-page", () => { S.coinId = "k3"; S.coinEdit = false; nav("coin"); });
+await shot("42-coin-form", () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1 }; nav("coin"); });
 await shot("16-stats-collection", () => { S.statTab = "collection"; S.statScope = "a"; S.statRange = "all"; nav("stats"); });
 await shot("17-stats-spend", () => { S.statTab = "money"; S.statMoney = "spend"; nav("stats"); });
 await shot("18-stats-stories", () => { S.statTab = "stories"; nav("stats"); });

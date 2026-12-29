@@ -555,17 +555,20 @@ function valueChf(list) {
 }
 function valueTag(list) { const t = valueChf(list); return t == null ? "" : "≈ CHF " + Math.round(t).toLocaleString("de-CH"); }
 // ---- exchange rates to CHF: the ECB's daily rates through frankfurter.dev (free, no account), refreshed weekly; editable in Stats ----
-const RATE_DEFAULT = { EUR: 0.94, SEK: 0.084 };   // CHF per unit, only until the first refresh
+const RATE_DEFAULT = { EUR: 0.94, SEK: 0.084, NOK: 0.079, GBP: 1.07, USD: 0.80, DKK: 0.126, CAD: 0.58, AUD: 0.52, JPY: 0.0053, CZK: 0.038, PLN: 0.22, HUF: 0.0024, TRY: 0.019 };   // CHF per unit, only until the first refresh
+const RATE_MORE = ["NOK", "GBP", "USD", "DKK", "CAD", "AUD", "JPY", "CZK", "PLN", "HUF", "TRY"];   // for coins (da-v268)
 const rateOf = cur => cur === "CHF" || !cur ? 1 : +((S.rates || {})[cur]) || RATE_DEFAULT[cur] || 0;
 const toCHF = (amount, cur) => (+amount || 0) * rateOf(cur || "CHF");
 async function refreshRates(force) {
   const r = S.rates || {};
-  if (!force && (S.ratesTried || r.manual || (r.date && Date.now() - new Date(r.date) < 7 * 864e5) || !navigator.onLine)) return;
+  if (!force && (S.ratesTried || (r.manual && r.NOK) || (r.date && r.NOK && Date.now() - new Date(r.date) < 7 * 864e5) || !navigator.onLine)) return;
   S.ratesTried = true;
   try {
-    const j = await (await fetch("https://api.frankfurter.dev/v1/latest?base=CHF&symbols=EUR,SEK")).json();
+    const j = await (await fetch("https://api.frankfurter.dev/v1/latest?base=CHF&symbols=EUR,SEK," + RATE_MORE.join(","))).json();
     if (j && j.rates && j.rates.EUR) {
-      S.rates = { EUR: Math.round(1 / j.rates.EUR * 10000) / 10000, SEK: Math.round(1 / j.rates.SEK * 100000) / 100000, date: j.date, source: "ECB via frankfurter.dev" };
+      const more = {}; RATE_MORE.forEach(k => { if (j.rates[k]) more[k] = Math.round(1 / j.rates[k] * 1e6) / 1e6; });
+      // your own EUR/SEK rates stay; the coin currencies are filled in (da-v268)
+      S.rates = r.manual ? Object.assign({}, r, more) : Object.assign({ EUR: Math.round(1 / j.rates.EUR * 10000) / 10000, SEK: Math.round(1 / j.rates.SEK * 100000) / 100000, date: j.date, source: "ECB via frankfurter.dev" }, more);
       await setConfig("rates", S.rates); if (S.view === "stats") renderKeep();
     }
   } catch (e) {}
@@ -820,6 +823,7 @@ async function boot() {
     S.comics = await tx("comics", "readonly", st => st.getAll()) || [];
     S.comics.forEach(c => { if (c.barcode && c.seriesId && !S.barcodes[c.barcode]) S.barcodes[c.barcode] = c.seriesId; });   // also after a restore
     S.storyRatings = await getConfig("storyRatings") || {};
+    if (typeof loadCoins === "function") await loadCoins();   // da-v268
     S.bookMeta = await getConfig("bookSeriesInfo") || {};
     S.authorCountry = await getConfig("authorCountry") || {};
     if (!(await getConfig("ddTestFix"))) {
@@ -1365,7 +1369,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 267;
+const APP_BUILD = 268;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;

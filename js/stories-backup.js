@@ -606,7 +606,7 @@ function showBackupNote(msg) { const n = $("#bnote"); if (n) { n.textContent = m
 // everything a backup holds: comics, series and every setting (cover pictures and exchange-rate downloads come back by themselves)
 function backupData() {
   return { app: "dagobert-archiv", format: 1, exported: new Date().toISOString(), series: S.series, comics: S.comics, storyRatings: S.storyRatings, bookSizes: S.bookSizes, bookSeriesInfo: S.bookMeta, valueRules: S.valueRules, gradeFactors: S.gradeFactors, valueHistory: S.valueHistory, bookSeriesExtra: S.bookSeriesExtra,
-    groupKeep: S.groupKeep, priceBatchDone: S.priceBatchDone || [], storyKinds: S.storyKinds || {}, todoHidden: S.todoHidden || [], barcodes: S.barcodes, barcodeYears: S.barcodeYears, recentSeries: S.recentSeries, lastSeries: S.lastSeries, rates: S.rates };
+    groupKeep: S.groupKeep, priceBatchDone: S.priceBatchDone || [], storyKinds: S.storyKinds || {}, todoHidden: S.todoHidden || [], barcodes: S.barcodes, barcodeYears: S.barcodeYears, recentSeries: S.recentSeries, lastSeries: S.lastSeries, rates: S.rates, coins: S.coins || [], coinsDeleted: S.coinsDel || {} };
 }
 // entries changed or added since the last backup
 function changedSinceBackup() { const t = S.lastBackup || ""; return S.comics.filter(c => !t || String(c.updatedAt || c.createdAt || "") > t).length; }
@@ -619,7 +619,7 @@ function backupCompare(b) {
     ["… read, not owned", (b.comics || []).filter(c => c && notOwned(c)), S.comics.filter(c => notOwned(c))],
     ["Series", b.series, S.series], ["Price ranges", b.valueRules, S.valueRules], ["Own condition factors", b.gradeFactors, S.gradeFactors],
     ["Story ratings", b.storyRatings, S.storyRatings], ["Book series info", b.bookSeriesInfo, S.bookMeta], ["Empty book series", b.bookSeriesExtra, S.bookSeriesExtra],
-    ["Volumes per book series", b.bookSizes, S.bookSizes], ["Group choices", b.groupKeep, S.groupKeep], ["Learned barcodes", b.barcodes, S.barcodes], ["Months of value history", b.valueHistory, S.valueHistory]
+    ["Volumes per book series", b.bookSizes, S.bookSizes], ["Group choices", b.groupKeep, S.groupKeep], ["Learned barcodes", b.barcodes, S.barcodes], ["Months of value history", b.valueHistory, S.valueHistory], ["Coins", b.coins, S.coins || []]
   ];
   const ratesTxt = b.rates ? (b.rates.manual ? "yes, your own" : "yes") : "no";
   return `<table class="cmp small"><thead><tr><th></th><th>In backup</th><th>On this phone</th></tr></thead><tbody>${rows.map(([k, x, y]) => { const a = n(x), p = n(y); return `<tr${a < p ? ' class="less"' : ""}><td>${k}</td><td>${a.toLocaleString("de-CH")}</td><td>${p.toLocaleString("de-CH")}</td></tr>`; }).join("")}
@@ -852,6 +852,7 @@ VIEWS.backup = {
             if (b.storyKinds && typeof b.storyKinds === "object") { S.storyKinds = Object.assign({}, b.storyKinds, S.storyKinds); await setConfig("storyKinds", S.storyKinds); }
             if (Array.isArray(b.todoHidden) && !(S.todoHidden || []).length) { S.todoHidden = b.todoHidden; await setConfig("todoHidden", S.todoHidden); }
             if (b.storyRatings && typeof b.storyRatings === "object") { S.storyRatings = Object.assign({}, S.storyRatings, b.storyRatings); await setConfig("storyRatings", S.storyRatings); }
+            if (typeof restoreCoins === "function") await restoreCoins(b);   // da-v268
             const n = await saveMany(fresh, d => { box.innerHTML = `<div class="banner">${isClz ? "Adding" : "Restoring"}… ${d} of ${fresh.length}</div>`; }, true);
             await adoptLooseSeries();
             if (typeof mergeComicBooks === "function") await mergeComicBooks().catch(e => console.error("mergeComicBooks", e));   // an older backup brings "Comic book" entries back

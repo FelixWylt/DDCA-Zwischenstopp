@@ -168,6 +168,15 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v267 published 2026-12-29 14:23 (check run series + visit: no errors):** Edit series › "Show every number" (data-k allNums, checkbox; shown when sparseCandidate(s) or already ticked):
   sparseRun() returns null for allNums, so Gaps and How complete show/count every number First–Latest. For se/FIB (FIB:s gyllene böcker: INDUCKS lists only
   the 68 Disney books, from Libris; the user doesn't collect the others but wants them shown, all squares alike). grab() in series.js saves checkboxes as true/deleted.
+- **da-v268 (go 2026-12-29 16:20; committed locally, NOT published):** Coins (js/coins.js, the user's wish: a small mixed collection that came their way: DM, MTL, NOK, FRF, ATS, GBP, KYD;
+  not collected actively). Collection › third tab Coins (subtabs three; VIEWS.collection html split into _rest/_head), list grouped by currency, search, Add coin;
+  VIEWS.coin = coin page or form (S.coinId, S.coinEdit, S.coinDraft). Fields: cur (COIN_CURRENCIES code; old euro currencies carry the fixed euro rate), denom (text,
+  face value parsed: "50 Pfennig" = 0.5), year, qty, photo (photoToCover, in the entry), source, paid/paidCur/paidDate (each; empty or 0 = free), value (CHF each), notes;
+  More details: grade (s … vz+, unz = unz/stgl; the user chose the German scale), finish (PP/BU separate), country, mint, catNo. Stored in config "coins" + "coinsDeleted"
+  (deleted ids with time), in the backup (coins, coinsDeleted; restoreCoins: newer wins, deleted stays deleted; compare row "Coins"). Stats › Collection (scope Both):
+  Coins card (counts, value, paid, free, by currency, by decade, face value ≈ CHF with fixed euro rates, * marked). Stats › Money › Spending (Both): coin payments
+  by paidDate added to Spent ("of which CHF … for coins"). Rates: refreshRates also fetches NOK GBP USD DKK CAD AUD JPY CZK PLN HUF TRY (RATE_MORE, kept with manual
+  EUR/SEK); KYD = 1.2 USD. Check run screens: coins, coin-page, coin-form (+ stats-collection shows the card). Tested here in Chrome: list, page, edit, add, card, spending, backup round trip.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
@@ -308,7 +317,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   `gh api -X POST repos/FelixWylt/DDCA-Zwischenstopp/actions/workflows/screens.yml/dispatches -f ref=main -f 'inputs[screens]=wishlist,copy-picker'`
   (`gh workflow run` is blocked here). Add `-f 'inputs[visit]=1'` to open every screen without pictures, only to catch errors (names: collection, group-ltb,
   series-ltb-copies, group-singles, series-tools (also taps Add all), stories (same story twice in one comic = once), stats-singles, wishlist, wishlist-books, edit-comic, new-comic, stats, series, copy-picker,
-  price-suggestion, trade, person, value, fair, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
+  price-suggestion, trade, person, value, fair, coins, coin-page, coin-form, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
   errors. Results on the `screens` branch: `*.png` and `errors.txt`. No run for invisible changes.
   **Timing (measured 2026-11-29): a run takes about 35 s** (browser install ~15 s, shots ~7 s). Start it RIGHT after the push (it serves the app
   from the code, so don't wait for GitHub Pages), then check every 15 s (`gh run list --workflow screens.yml -L 1 --json status,conclusion`)

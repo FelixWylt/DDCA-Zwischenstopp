@@ -1,0 +1,233 @@
+// ---- Coins (da-v268): a small collection of coins that came your way, kept apart from comics and books ----
+// Stored in config "coins" (a list) and in the backup ("coins", "coinsDeleted"). Collection › Coins lists them, the "coin" view
+// shows one coin or its form, Stats › Collection has a Coins card and Stats › Money › Spending counts what was paid for them.
+
+// currencies: code, name, country, fixed rate to the euro (old currencies), word for the face value's main unit
+const COIN_CURRENCIES = [
+  ["CHF", "Swiss franc", "Switzerland"], ["EUR", "Euro", ""], ["GBP", "British pound", "United Kingdom"], ["USD", "US dollar", "United States"],
+  ["NOK", "Norwegian krone", "Norway"], ["SEK", "Swedish krona", "Sweden"], ["DKK", "Danish krone", "Denmark"], ["KYD", "Cayman Islands dollar", "Cayman Islands"],
+  ["CAD", "Canadian dollar", "Canada"], ["AUD", "Australian dollar", "Australia"], ["JPY", "Japanese yen", "Japan"], ["CZK", "Czech koruna", "Czechia"],
+  ["PLN", "Polish złoty", "Poland"], ["HUF", "Hungarian forint", "Hungary"], ["TRY", "Turkish lira", "Turkey"],
+  // replaced by the euro: the fixed rates at which they were changed
+  ["DEM", "Deutsche Mark (DM)", "Germany", 1.95583], ["FRF", "French franc", "France", 6.55957], ["ATS", "Austrian schilling", "Austria", 13.7603],
+  ["ITL", "Italian lira", "Italy", 1936.27], ["ESP", "Spanish peseta", "Spain", 166.386], ["NLG", "Dutch guilder", "Netherlands", 2.20371],
+  ["BEF", "Belgian franc", "Belgium", 40.3399], ["LUF", "Luxembourg franc", "Luxembourg", 40.3399], ["FIM", "Finnish markka", "Finland", 5.94573],
+  ["IEP", "Irish pound", "Ireland", 0.787564], ["PTE", "Portuguese escudo", "Portugal", 200.482], ["GRD", "Greek drachma", "Greece", 340.75],
+  ["SIT", "Slovenian tolar", "Slovenia", 239.64], ["CYP", "Cypriot pound", "Cyprus", 0.585274], ["MTL", "Maltese lira", "Malta", 0.4293],
+  ["SKK", "Slovak koruna", "Slovakia", 30.126], ["EEK", "Estonian kroon", "Estonia", 15.6466], ["LVL", "Latvian lats", "Latvia", 0.702804],
+  ["LTL", "Lithuanian litas", "Lithuania", 3.4528], ["HRK", "Croatian kuna", "Croatia", 7.5345]
+];
+const COIN_GRADES = [["s", "s · Fine"], ["s+", "s+ · Fine+"], ["ss", "ss · Very Fine"], ["ss+", "ss+ · Very Fine+"], ["vz", "vz · Extremely Fine"], ["vz+", "vz+ · Extremely Fine+"], ["unz", "unz/stgl · Uncirculated"]];
+const COIN_FINISH = [["", "Normal"], ["PP", "PP · Proof (Polierte Platte)"], ["BU", "BU · Brilliant uncirculated (Stempelglanz)"]];
+const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
+// small units: 50 Pfennig = 0.50 DM
+const SUBUNIT = /\b(pfennig|pfennige|cent|cents|centime|centimes|centesimi|centesimo|rappen|öre|øre|ore|pence|penny|pennies|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\w*|sent|senti|santims?|centas|centai|lipa|lipe|halier\w*|haléř\w*|grosz\w*|kuru[sş]|mils?)\b/i;
+
+const coinCur = code => COIN_CURRENCIES.find(x => x[0] === code);
+const coinCurName = code => { const k = coinCur(code); return k ? k[1] : code || "No currency"; };
+function coinCurFrom(text) {
+  const t = String(text || "").trim(); if (!t) return "";
+  const m = /\(([A-Z]{3})\)\s*$/.exec(t); if (m) return m[1];
+  const up = t.toUpperCase(), n = norm(t);
+  const k = COIN_CURRENCIES.find(x => x[0] === up || norm(x[1]) === n || norm(x[1].replace(/\s*\(.*\)/, "")) === n) || (/^dm$|^d-?mark$|^mark$/i.test(t) ? coinCur("DEM") : null);
+  return k ? k[0] : t;
+}
+const coinCurLabel = code => { const k = coinCur(code); return k ? k[1] + " (" + k[0] + ")" : code || ""; };
+// CHF for one unit of the currency: today's rates, the euro rate fixed for old currencies, KYD tied to the US dollar
+function coinRate(code) {
+  const k = coinCur(code); if (!code) return 0;
+  if (k && k[3]) return rateOf("EUR") / k[3];
+  if (code === "KYD") return 1.2 * rateOf("USD");
+  return rateOf(code);
+}
+// face value of one coin in its currency's main unit, from the denomination text ("2 Mark" = 2, "50 Pfennig" = 0.5, "½ Penny" = 0.005)
+function coinFace(c) {
+  const t = String(c.denom || "").replace(/½/g, "0.5").replace(/¼/g, "0.25").replace(/¾/g, "0.75");
+  const m = /(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(t); if (!m) return null;
+  let n = parseFloat(m[1].replace(",", ".")); if (m[2]) n = n / +m[2];
+  if (!isFinite(n)) return null;
+  return SUBUNIT.test(t) ? n / 100 : n;
+}
+const coinQty = c => Math.max(1, parseInt(c.qty, 10) || 1);
+const coinCountry = c => c.country || (coinCur(c.cur) || [])[2] || "";
+const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
+const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
+const coinPaidChf = c => typeof c.paid === "number" ? toCHF(c.paid * coinQty(c), c.paidCur || "CHF") : null;
+const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
+const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
+async function saveCoins() { await setConfig("coins", S.coins); }
+async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDel = await getConfig("coinsDeleted") || {}; }
+
+// ---- Collection › Coins ----
+function coinsTabHtml(tabs) {
+  const q = norm(S.coinQ || ""), all = S.coins || [];
+  const hit = c => !q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.notes, c.mint, c.catNo].join(" ")).includes(q);
+  const list = all.filter(hit);
+  const groups = {}; list.forEach(c => (groups[c.cur || ""] = groups[c.cur || ""] || []).push(c));
+  const keys = Object.keys(groups).sort((a, b) => coinCurName(a).localeCompare(coinCurName(b), "de"));
+  const curs = new Set(all.map(c => c.cur || "")), lands = new Set(all.map(coinCountry).filter(Boolean));
+  const row = c => {
+    const v = coinValueChf(c), extra = [(COIN_GRADES.find(g => g[0] === c.grade) || [])[0] === "unz" ? "unz/stgl" : c.grade, c.finish, c.source].filter(Boolean).join(" · ");
+    return `<button type="button" class="coinrow" data-coin="${esc(c.id)}">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : '<span class="coinph" aria-hidden="true">●</span>'}
+      <span class="ct"><strong>${esc(coinTitle(c))}</strong>${coinQty(c) > 1 ? ` <span class="chip">×${coinQty(c)}</span>` : ""}${extra ? `<span class="small muted"> ${esc(extra)}</span>` : ""}</span>
+      <span class="small muted">${v != null ? "CHF " + fmt2(v) : ""}</span></button>`;
+  };
+  const sort = (a, b) => (+a.year || 0) - (+b.year || 0) || (coinFace(a) || 0) - (coinFace(b) || 0) || String(a.denom || "").localeCompare(String(b.denom || ""));
+  return `<div class="row between"><div><h2>Collection</h2><p class="lede hide-phone">Coins that came your way: from trips, gifts and change.</p></div>
+      <button class="primary" id="newcoin">Add coin</button></div>${tabs}
+    ${all.length ? `<p class="small" style="margin:0"><strong>${coinSum(all)}</strong> ${coinSum(all) === 1 ? "coin" : "coins"} · ${curs.size} ${curs.size === 1 ? "currency" : "currencies"} · ${lands.size} ${lands.size === 1 ? "country" : "countries"} <span class="muted">· more in Stats › Collection</span></p>
+      <div class="filters"><label class="q"><span class="l">Search</span><input id="coinq" type="search" placeholder="e.g. Mark, 1971, Malta, gift" value="${esc(S.coinQ || "")}"></label></div>
+      <div id="coinlist" class="stack" style="gap:12px">${keys.map(k => `<div class="card stack coingroup" style="gap:4px"><div class="cardhead"><h3>${esc(coinCurName(k))}</h3><span class="muted small">${coinSum(groups[k])}</span></div>${groups[k].slice().sort(sort).map(row).join("")}</div>`).join("") || '<p class="muted">No coin matches.</p>'}</div>`
+    : `<div class="empty"><h3>No coins yet</h3><p>Add the coins you have: currency, denomination and year are enough.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="primary" id="newcoin2">Add coin</button></div></div>`}`;
+}
+function bindCoinsTab() {
+  const add = () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1 }; nav("coin"); };
+  $("#newcoin") && ($("#newcoin").onclick = add); $("#newcoin2") && ($("#newcoin2").onclick = add);
+  const bindRows = () => document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; nav("coin"); });
+  bindRows();
+  $("#coinq") && ($("#coinq").oninput = e => {
+    S.coinQ = e.target.value; const pos = e.target.selectionStart;
+    render(); const i = $("#coinq"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} }
+  });
+}
+
+// ---- one coin: its page, or the form to add or change it ----
+VIEWS.coin = {
+  html() {
+    const c = S.coinId ? (S.coins || []).find(x => x.id === S.coinId) : null;
+    if (!S.coinEdit && c) return coinPageHtml(c);
+    if (!S.coinEdit && !c) return `<div class="empty"><h3>Coin not found</h3><p><button id="coinback">Back to Coins</button></p></div>`;
+    const d = S.coinDraft || Object.assign({}, c || { qty: 1 });
+    S.coinDraft = d;
+    const opt = (list, cur) => list.map(([k, l]) => `<option value="${esc(k)}"${(cur || "") === k ? " selected" : ""}>${esc(l)}</option>`).join("");
+    const payCurs = [...new Set(["CHF", "EUR", "SEK", "NOK", "GBP", "USD", "DKK"].concat(d.cur && coinCur(d.cur) && !coinCur(d.cur)[3] ? [d.cur] : []).concat(d.paidCur ? [d.paidCur] : []))];
+    const more = d.grade || d.finish || d.country || d.mint || d.catNo;
+    return `<div class="row between"><div><h2>${c ? "Edit coin" : "Add coin"}</h2><p class="lede">Currency, denomination and year are enough; everything else is up to you.</p></div><button id="coinback">Back</button></div>
+      <div class="card stack">
+        <div class="grid-form">
+          <label class="wide"><span class="l">Currency</span><input id="k-cur" list="coincurs" autocomplete="off" value="${esc(coinCurLabel(d.cur))}" placeholder="e.g. Deutsche Mark (DM), Norwegian krone"></label>
+          <datalist id="coincurs">${COIN_CURRENCIES.map(x => `<option value="${esc(x[1] + " (" + x[0] + ")")}"></option>`).join("")}</datalist>
+          <label><span class="l">Denomination</span><input id="k-denom" value="${esc(d.denom || "")}" placeholder="e.g. 2 Mark, 50 pence"></label>
+          <label><span class="l">Year</span><input id="k-year" inputmode="numeric" maxlength="4" value="${esc(d.year || "")}" placeholder="e.g. 1971"></label>
+          <label><span class="l">How many</span><input id="k-qty" type="number" min="1" inputmode="numeric" value="${esc(d.qty || 1)}"></label>
+          <label><span class="l">Where it came from</span><input id="k-source" list="coinsrc" value="${esc(d.source || "")}" placeholder="Trip, gift, change …"></label>
+          <datalist id="coinsrc">${COIN_SOURCES.map(s => `<option value="${esc(s)}"></option>`).join("")}</datalist>
+          <div class="wide row" style="gap:8px;align-items:center;flex-wrap:wrap"><input type="file" accept="image/*" id="k-photofile" hidden>
+            <button type="button" class="ghost" id="k-photo">${d.photo ? "Change photo" : "Add photo"}</button>
+            ${d.photo ? `<img src="${esc(d.photo)}" alt="" style="height:56px;border-radius:6px"><button type="button" class="ghost" id="k-photodel">Remove photo</button>` : '<span class="small muted">Front and back side by side fits in one photo.</span>'}</div>
+          <label><span class="l">Price paid (each)</span><input id="k-paid" inputmode="decimal" value="${esc(typeof d.paid === "number" ? d.paid : "")}" placeholder="empty = free"></label>
+          <label><span class="l">Paid in</span><select id="k-paidcur">${opt(payCurs.map(k => [k, k]), d.paidCur || "CHF")}</select></label>
+          <label><span class="l">When</span><input id="k-paiddate" type="date" value="${esc(d.paidDate || "")}"></label>
+          <label><span class="l">Value now (CHF, each)</span><input id="k-value" inputmode="decimal" value="${esc(typeof d.value === "number" ? d.value : "")}" placeholder="e.g. 2"></label>
+          <label class="wide"><span class="l">Notes</span><textarea id="k-notes" rows="2">${esc(d.notes || "")}</textarea></label>
+        </div>
+        <details${more ? " open" : ""}><summary><strong>More details</strong> <span class="small muted">condition, finish, country, mint mark, catalogue number</span></summary>
+          <div class="grid-form" style="margin-top:10px">
+            <label><span class="l">Condition</span><select id="k-grade"><option value="">–</option>${opt(COIN_GRADES, d.grade)}</select></label>
+            <label><span class="l">Finish</span><select id="k-finish">${opt(COIN_FINISH, d.finish)}</select></label>
+            <label><span class="l">Country</span><input id="k-country" value="${esc(d.country || "")}" placeholder="${esc((coinCur(d.cur) || [])[2] || "from the currency")}"></label>
+            <label><span class="l">Mint mark</span><input id="k-mint" value="${esc(d.mint || "")}" placeholder="e.g. D, F, G, J"></label>
+            <label><span class="l">Catalogue number</span><input id="k-cat" value="${esc(d.catNo || "")}" placeholder="e.g. Numista 1234, KM# 116"></label>
+          </div></details>
+        <div class="row"><button class="primary" id="k-save">${c ? "Save changes" : "Save coin"}</button>${c ? '<button class="danger" id="k-del">Delete</button>' : ""}</div>
+      </div>`;
+  },
+  bind() {
+    const c = S.coinId ? (S.coins || []).find(x => x.id === S.coinId) : null;
+    const back = () => { if (c && S.coinEdit) { S.coinEdit = false; S.coinDraft = null; render(); window.scrollTo(0, 0); return; } S.coinDraft = null; S.colTab = "coins"; nav("collection"); };
+    $("#coinback") && ($("#coinback").onclick = back);
+    if (!S.coinEdit) {
+      $("#coinedit") && ($("#coinedit").onclick = () => { S.coinEdit = true; S.coinDraft = Object.assign({}, c); render(); window.scrollTo(0, 0); });
+      return;
+    }
+    const d = S.coinDraft;
+    const num = v => { const t = String(v || "").trim().replace(",", "."); if (!t) return ""; const n = parseFloat(t); return isFinite(n) ? n : ""; };
+    const grab = () => {
+      d.cur = coinCurFrom($("#k-cur").value); d.denom = $("#k-denom").value.trim(); d.year = $("#k-year").value.trim();
+      d.qty = Math.max(1, parseInt($("#k-qty").value, 10) || 1); d.source = $("#k-source").value.trim();
+      d.paid = num($("#k-paid").value); d.paidCur = $("#k-paidcur").value; d.paidDate = $("#k-paiddate").value;
+      d.value = num($("#k-value").value); d.notes = $("#k-notes").value.trim();
+      d.grade = $("#k-grade").value; d.finish = $("#k-finish").value; d.country = $("#k-country").value.trim(); d.mint = $("#k-mint").value.trim(); d.catNo = $("#k-cat").value.trim();
+    };
+    $("#k-photo").onclick = () => $("#k-photofile").click();
+    $("#k-photofile").onchange = async e => { const f = e.target.files[0]; if (!f) return; grab(); try { d.photo = await photoToCover(f); toast("Photo added: tap Save to keep it"); render(); } catch (x) { toast("That photo couldn't be read"); } };
+    $("#k-photodel") && ($("#k-photodel").onclick = () => { grab(); d.photo = ""; render(); });
+    $("#k-cur").onchange = () => { grab(); const i = $("#k-country"); if (i) i.placeholder = (coinCur(d.cur) || [])[2] || "from the currency"; };
+    $("#k-save").onclick = async () => {
+      grab();
+      if (!d.cur && !d.denom) { toast("Give at least the currency or the denomination"); return; }
+      const now = new Date().toISOString(), out = Object.assign({}, d, { id: d.id || newId(), updatedAt: now, createdAt: d.createdAt || now });
+      Object.keys(out).forEach(k => { if (out[k] === "" || out[k] == null) delete out[k]; });
+      S.coins = (S.coins || []).filter(x => x.id !== out.id).concat([out]);
+      try { await saveCoins(); } catch (x) { toast(errText(x)); return; }
+      toast(c ? "Saved" : "Coin added"); S.coinId = out.id; S.coinEdit = false; S.coinDraft = null; render(); window.scrollTo(0, 0);
+    };
+    $("#k-del") && ($("#k-del").onclick = async () => {
+      if (!confirm("Delete this coin?")) return;
+      S.coins = S.coins.filter(x => x.id !== c.id); S.coinsDel = Object.assign({}, S.coinsDel, { [c.id]: new Date().toISOString() });
+      try { await saveCoins(); await setConfig("coinsDeleted", S.coinsDel); } catch (x) { toast(errText(x)); return; }
+      toast("Coin deleted"); S.coinId = null; S.coinEdit = false; S.coinDraft = null; S.colTab = "coins"; nav("collection");
+    });
+  }
+};
+function coinPageHtml(c) {
+  const row = (k, v) => v || v === 0 ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : "";
+  const f = coinFace(c), r = coinRate(c.cur), old = (coinCur(c.cur) || [])[3];
+  const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (r ? ` <span class="muted">≈ CHF ${fmt2(f * r)}${old ? ", at the fixed euro rate" : ""}</span>` : "") : "";
+  const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
+  return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
+      <div class="row"><button id="coinback">Back</button><button class="primary" id="coinedit">Edit</button></div></div>
+    <div class="card stack">
+      ${c.photo ? `<img src="${esc(c.photo)}" alt="Photo of the coin" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;justify-self:start">` : ""}
+      <dl class="facts">${[row("Currency", esc(coinCurLabel(c.cur))), row("Denomination", esc(c.denom)), row("Year", esc(c.year)), row("How many", coinQty(c) > 1 ? coinQty(c) : ""),
+        row("Face value", face), row("Country", esc(coinCountry(c))), row("Where it came from", esc(c.source)), row("Paid", paid),
+        row("Value now", typeof c.value === "number" ? "CHF " + fmt2(c.value) + (coinQty(c) > 1 ? " each, CHF " + fmt2(c.value * coinQty(c)) + " together" : "") : ""),
+        row("Condition", esc((COIN_GRADES.find(g => g[0] === c.grade) || [])[1] || "")), row("Finish", esc(c.finish ? (COIN_FINISH.find(g => g[0] === c.finish) || [])[1] : "")),
+        row("Mint mark", esc(c.mint)), row("Catalogue number", esc(c.catNo)), row("Notes", esc(c.notes))].join("")}</dl>
+    </div>`;
+}
+
+// ---- Stats › Collection: the Coins card ----
+function coinStatsCard(card) {
+  const all = S.coins || []; if (!all.length) return "";
+  const n = coinSum(all), curs = {}, decades = {}, faces = {};
+  all.forEach(c => {
+    const q = coinQty(c), k = c.cur || ""; curs[k] = (curs[k] || 0) + q;
+    if (/^\d{4}$/.test(String(c.year || ""))) { const d = String(c.year).slice(0, 3) + "0s"; decades[d] = (decades[d] || 0) + q; }
+    const f = coinFace(c); if (f != null && k) faces[k] = (faces[k] || 0) + f * q;
+  });
+  const val = all.map(coinValueChf).filter(v => v != null), paid = all.map(coinPaidChf).filter(v => v != null);
+  const free = coinSum(all.filter(coinFree)), noVal = coinSum(all.filter(c => coinValueChf(c) == null));
+  const bars = list => { const max = Math.max(1, ...list.map(x => x[1])); return '<div class="hbars">' + list.map(([l, v]) => `<div class="hbar" title="${esc(l)}: ${v}"><span class="lab">${esc(l)}</span><span class="track"><span class="fill owned" style="width:${(v / max * 100).toFixed(1)}%"></span></span><span class="small">${v}</span></div>`).join("") + "</div>"; };
+  const curRows = Object.entries(curs).sort((a, b) => b[1] - a[1]).map(([k, v]) => [coinCurName(k), v]);
+  const decRows = Object.entries(decades).sort((a, b) => a[0].localeCompare(b[0]));
+  let faceChf = 0, faceAll = true;
+  const faceRows = Object.entries(faces).sort((a, b) => coinCurName(a[0]).localeCompare(coinCurName(b[0]), "de")).map(([k, v]) => {
+    const r = coinRate(k), old = (coinCur(k) || [])[3]; if (r) faceChf += v * r; else faceAll = false;
+    return `<tr><td>${esc(coinCurName(k))}</td><td>${esc(k)} ${fmt2(v)}</td><td>${r ? "CHF " + fmt2(v * r) : "–"}${old ? " *" : ""}</td></tr>`; });
+  const tile = (big, small) => `<div class="stat"><div class="v">${big}</div><div class="k">${small}</div></div>`;
+  return card("Coins", n + (n === 1 ? " coin" : " coins"), `
+    <div class="row" style="gap:18px">${tile(n, n === 1 ? "coin" : "coins")}${tile(Object.keys(curs).length, "currencies")}${tile(new Set(all.map(coinCountry).filter(Boolean)).size, "countries")}
+      ${tile("CHF " + fmt2(val.reduce((a, b) => a + b, 0)), "value now" + (noVal ? ` (${noVal} without a value)` : ""))}${tile("CHF " + fmt2(paid.reduce((a, b) => a + b, 0)), "paid · " + free + " free")}</div>
+    <div class="two"><div><div class="small"><strong>By currency</strong></div>${bars(curRows)}</div>${decRows.length ? `<div><div class="small"><strong>By decade</strong></div>${bars(decRows)}</div>` : ""}</div>
+    ${faceRows.length ? `<details class="small"><summary><strong>Face value</strong> ≈ CHF ${fmt2(faceChf)}${faceAll ? "" : " (some currencies without a rate)"}</summary><div class="tablewrap"><table class="moneytab"><thead><tr><th>Currency</th><th>Face value</th><th>≈ CHF</th></tr></thead><tbody>${faceRows.join("")}</tbody></table></div>
+      <p class="muted" style="margin:4px 0 0">What the coins say on them, added up: a curiosity, not what they're worth. * Replaced by the euro: worked out at the fixed rate at which the currency was changed into euros. Face value comes from the denomination ("50 Pfennig" = DM 0.50).</p></details>` : ""}`);
+}
+// Stats › Money › Spending: what was paid for coins, by month of the date paid (CHF)
+function coinSpentByMonth() { const per = {}; (S.coins || []).forEach(c => { const p = coinPaidChf(c), d = String(c.paidDate || "").slice(0, 7); if (p && d.length === 7) per[d] = (per[d] || 0) + p; }); return per; }
+
+// ---- backup ----
+// restore: a coin from the backup comes in when it's missing here or newer; one deleted here after it was saved stays deleted
+async function restoreCoins(b) {
+  if (!Array.isArray(b.coins) && !(b.coinsDeleted && typeof b.coinsDeleted === "object")) return 0;
+  const del = Object.assign({}, b.coinsDeleted || {}, S.coinsDel || {}), by = new Map((S.coins || []).map(x => [x.id, x])); let n = 0;
+  (b.coins || []).forEach(x => {
+    if (!x || !x.id) return;
+    if (del[x.id] && del[x.id] >= String(x.updatedAt || "")) return;
+    const h = by.get(x.id); if (!h || String(x.updatedAt || "") > String(h.updatedAt || "")) { by.set(x.id, x); n++; }
+  });
+  [...by.keys()].forEach(id => { const h = by.get(id); if (del[id] && del[id] >= String(h.updatedAt || "")) by.delete(id); });
+  S.coins = [...by.values()]; S.coinsDel = del;
+  await saveCoins(); await setConfig("coinsDeleted", del);
+  return n;
+}

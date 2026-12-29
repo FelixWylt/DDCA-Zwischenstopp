@@ -157,12 +157,18 @@ VIEWS.collection = {
     const f = S.filters;
     if (S.colTab == null) { try { S.colTab = localStorage.getItem("da-coltab") || "comics"; } catch (e) { S.colTab = "comics"; } }
     if (S.col && S.col.p) S.colTab = S.col.p === NOVEL_PUB ? "books" : "comics";
+    if (S.colTab === "coins") { const t = /<div class="subtabs[^"]*"[\s\S]*?<\/div>/.exec(VIEWS.collection._head())[0]; return coinsTabHtml(t); }   // da-v268
+    return VIEWS.collection._rest(f);
+  },
+  _head() { return this._rest(S.filters, true); },
+  _rest(f, headOnly) {
     const head = `
       <div class="row between"><div><h2>Collection</h2><p class="lede hide-phone">Browse by universe, group and series, or search everything at once.</p></div>
       <button class="primary" id="new">Add</button></div>
-      <div class="subtabs" role="tablist" aria-label="Show">
+      <div class="subtabs three" role="tablist" aria-label="Show">
         <button role="tab" type="button" data-ctab="comics" aria-selected="${(S.colTab || "comics") === "comics"}">Comics <span class="muted" id="ctc">${S.comics.filter(c => !isNovel(c) && statusMatch(c)).length}</span></button>
         <button role="tab" type="button" data-ctab="books" aria-selected="${S.colTab === "books"}">Books <span class="muted" id="ctb">${S.comics.filter(c => isNovel(c) && statusMatch(c)).length}</span></button>
+        <button role="tab" type="button" data-ctab="coins" aria-selected="${S.colTab === "coins"}">Coins <span class="muted" id="ctk">${coinSum(S.coins || [])}</span></button>
       </div>
       <div class="filters two-col">
         <label class="q"><span class="l">Search</span><input id="fq" type="search" placeholder="${S.colTab === "books" ? "Title, author, ISBN" : "e.g. Don Rosa, Scarpa, Phantomias, ISBN"}" value="${esc(f.q)}"></label>
@@ -180,7 +186,8 @@ VIEWS.collection = {
       <div class="row sortrow">
         <label class="inline"><span class="l">Sort</span><select id="fsort">${[["series", "Series order"], ["value", "Value (highest first)"], ["rating", "My rating"], ["bought", "Purchase date (newest)"], ["added", "Date added (newest)"]].map(([k, l]) => `<option value="${k}"${(S.colSort || "series") === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <div class="seg small" role="group" aria-label="View"><button type="button" data-cview="list" aria-pressed="${colView() === "list"}">List</button><button type="button" data-cview="grid" aria-pressed="${colView() === "grid"}">Covers</button></div>
-      </div>` + coverBar();
+      </div>` + (headOnly ? "" : coverBar());
+    if (headOnly) return head;
     if (!S.comics.length) {
       return head + `<div class="empty"><h3>Your archive is empty</h3><p>Add your first comic or book, or load a backup under Backup.</p>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="primary" id="new2">Add comic or book</button><button id="gobk">Go to Backup</button></div></div>`;
@@ -194,6 +201,7 @@ VIEWS.collection = {
       try { localStorage.setItem("da-coltab", S.colTab); } catch (e) {}
       render();
     });
+    if (S.colTab === "coins") { bindBackupNag(); bindCoinsTab(); return; }   // da-v268
     const go = () => {
       S.editing = null; S.draft = null;
       const c = S.col || {};
