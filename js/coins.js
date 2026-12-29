@@ -113,9 +113,9 @@ const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
 const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
 const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coinRate(c.paidCur || "CHF") : null;
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
-// Numista (da-v269; German pages since da-v270): the coin's own page when a Numista number is typed into Catalogue number, else a search for denomination, year and country
+// Numista (da-v269; German pages since da-v270): the coin's own page when a Numista number (plain, or with "Numista"/"N#") is typed into Catalogue number, else a search for denomination, year and country
 function numistaUrl(c) {
-  const m = /(?:numista|\bn\s*#?)\s*:?\s*(\d{2,7})\b/i.exec(String(c.catNo || ""));
+  const cat = String(c.catNo || "").trim(), m = /^#?\s*(\d{1,7})$/.exec(cat) || /(?:numista|(?<!\p{L})n)\s*#?\s*:?\s*(\d{1,7})\b/iu.exec(cat); // a plain number = Numista (da-v275)
   if (m) return "https://de.numista.com/catalogue/pieces" + m[1] + ".html";
   const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
   return "https://de.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
@@ -206,7 +206,7 @@ VIEWS.coin = {
             <div class="wide small card stack" id="k-gradeguide" hidden style="gap:6px;padding:12px">${COIN_GRADE_GUIDE}</div>
             <label><span class="l">Country</span><input id="k-country" value="${esc(d.country || "")}" placeholder="${esc((coinCur(d.cur) || [])[2] || "from the currency")}"></label>
             <label><span class="l">Mint mark</span><input id="k-mint" value="${esc(d.mint || "")}" placeholder="e.g. D, F, G, J"></label>
-            <label><span class="l">Catalogue number</span><input id="k-cat" value="${esc(d.catNo || "")}" placeholder="e.g. Numista 1234, KM# 116"></label>
+            <label><span class="l">Catalogue number</span><input id="k-cat" value="${esc(d.catNo || "")}" placeholder="Numista number, e.g. 1234 (or KM# 116)"></label>
             <div class="wide" id="k-catsugg">${coinCatSuggHtml(d)}</div>
           </div></details>
         <div class="row"><button class="primary" id="k-save">${c ? "Save changes" : "Save coin"}</button><button id="k-saveadd" type="button">Save and add another</button>${c ? '<button class="danger" id="k-del">Delete</button>' : ""}</div>

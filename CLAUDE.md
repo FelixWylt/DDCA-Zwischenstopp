@@ -201,6 +201,8 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v274 (published 2026-12-29 19:08, check run coin-form + visit: no errors):** more coin currencies: ISK, RON, RSD, BAM (EUR/1.95583), MKD, ALL, UAH, RUB, CNY, HKD, INR, THB, SGD, KRW, IDR, MYR, PHP, NZD, ZAR,
   MXN, BRL, ILS, EGP, MAD, TND, AED (USD/3.6725); old: BGN (euro rate), XEU (ECU = 1 €), DDM, YUD, SUR, CSK (no rate). RATE_MORE has all ECB ones (refresh now checks r.ISK, so phones fetch again);
   SUBUNIT + aurar, eyrir, kopek, fils, satang, paise, fen, bani, para, qindarka, agorot, piastres, sen; COIN_DENOMS + ISK, DDM, CZK, HUF, PLN, TRY.
+- **da-v275 (committed 2026-12-29, unpublished; check on publish: visit only):** numistaUrl: a plain number in Catalogue number ("1530", "#1530") = Numista number (the user confirmed: all
+  their plain numbers are Numista's) → the coin's page; KM#/Schön/other text still searches ("Schön 45" was wrongly read as N 45: \b is ASCII only). Placeholder says so. No data changed.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
