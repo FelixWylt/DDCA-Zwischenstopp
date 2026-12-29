@@ -21,7 +21,8 @@ const COIN_GRADES = [["s", "s · Fine"], ["s+", "s+ · Fine+"], ["ss", "ss · Ve
 const COIN_FINISH = [["", "Normal"], ["PP", "PP · Proof (Polierte Platte)"], ["BU", "BU · Brilliant uncirculated (Stempelglanz)"]];
 const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
 // small units: 50 Pfennig = 0.50 DM
-const SUBUNIT = /\b(pfennig|pfennige|cent|cents|centime|centimes|centesimi|centesimo|rappen|öre|øre|ore|pence|penny|pennies|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\w*|sent|senti|santims?|centas|centai|lipa|lipe|halier\w*|haléř\w*|grosz\w*|kuru[sş]|mils?)\b/i;
+// (letters around the word checked with \p{L}: \b only knows a–z, so "50 øre" was missed; review 2026-12-29)
+const SUBUNIT = /(?:^|[^\p{L}])(pfennig|pfennige|pf|cent|cents|ct|c|centime|centimes|centesimi|centesimo|rappen|rp|öre|øre|ore|pence|penny|pennies|p|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\p{L}*|sent|senti|santims?|centas|centai|lipa|lipe|halier\p{L}*|haléř\p{L}*|grosz\p{L}*|kuru[sş]|mils?)(?![\p{L}])/iu;
 
 const coinCur = code => COIN_CURRENCIES.find(x => x[0] === code);
 const coinCurName = code => { const k = coinCur(code); return k ? k[1] : code || "No currency"; };
@@ -36,6 +37,7 @@ const coinCurLabel = code => { const k = coinCur(code); return k ? k[1] + " (" +
 // CHF for one unit of the currency: today's rates, the euro rate fixed for old currencies, KYD tied to the US dollar
 function coinRate(code) {
   const k = coinCur(code); if (!code) return 0;
+  if (code === "CHF") return 1;
   if (k && k[3]) return rateOf("EUR") / k[3];
   if (code === "KYD") return 1.2 * rateOf("USD");
   return rateOf(code);
@@ -52,7 +54,7 @@ const coinQty = c => Math.max(1, parseInt(c.qty, 10) || 1);
 const coinCountry = c => c.country || (coinCur(c.cur) || [])[2] || "";
 const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
 const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
-const coinPaidChf = c => typeof c.paid === "number" ? toCHF(c.paid * coinQty(c), c.paidCur || "CHF") : null;
+const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coinRate(c.paidCur || "CHF") : null;
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
 const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
 async function saveCoins() { await setConfig("coins", S.coins); }
@@ -154,12 +156,14 @@ VIEWS.coin = {
     $("#k-photodel") && ($("#k-photodel").onclick = () => { grab(); d.photo = ""; render(); });
     $("#k-cur").onchange = () => { grab(); const i = $("#k-country"); if (i) i.placeholder = (coinCur(d.cur) || [])[2] || "from the currency"; };
     $("#k-save").onclick = async () => {
+      const btn = $("#k-save"); if (btn.disabled) return;
       grab();
       if (!d.cur && !d.denom) { toast("Give at least the currency or the denomination"); return; }
-      const now = new Date().toISOString(), out = Object.assign({}, d, { id: d.id || newId(), updatedAt: now, createdAt: d.createdAt || now });
+      d.id = d.id || newId(); btn.disabled = true;   // a second tap while saving must not make a second coin
+      const now = new Date().toISOString(), out = Object.assign({}, d, { updatedAt: now, createdAt: d.createdAt || now });
       Object.keys(out).forEach(k => { if (out[k] === "" || out[k] == null) delete out[k]; });
       S.coins = (S.coins || []).filter(x => x.id !== out.id).concat([out]);
-      try { await saveCoins(); } catch (x) { toast(errText(x)); return; }
+      try { await saveCoins(); } catch (x) { btn.disabled = false; toast(errText(x)); return; }
       toast(c ? "Saved" : "Coin added"); S.coinId = out.id; S.coinEdit = false; S.coinDraft = null; render(); window.scrollTo(0, 0);
     };
     $("#k-del") && ($("#k-del").onclick = async () => {
@@ -216,6 +220,12 @@ function coinStatsCard(card) {
 // Stats › Money › Spending: what was paid for coins, by month of the date paid (CHF)
 function coinSpentByMonth() { const per = {}; (S.coins || []).forEach(c => { const p = coinPaidChf(c), d = String(c.paidDate || "").slice(0, 7); if (p && d.length === 7) per[d] = (per[d] || 0) + p; }); return per; }
 
+// a Stats list of what you bought in one month: the coins paid for then are named under it (they aren't comics or books)
+function coinPickNote(pick) {
+  const m = /^added\|(\d{4}(?:-\d{2})?)\|a$/.exec(String(pick || "")); if (!m) return "";
+  const list = (S.coins || []).filter(c => coinPaidChf(c) && String(c.paidDate || "").startsWith(m[1])); if (!list.length) return "";
+  return `<p class="small" style="margin:0 0 8px">Also bought then: ${list.map(c => esc(coinTitle(c) + " (" + coinCurName(c.cur) + ")")).join(", ")}, CHF ${fmt2(list.reduce((a, c) => a + coinPaidChf(c), 0))}, in Collection › Coins.</p>`;
+}
 // ---- backup ----
 // restore: a coin from the backup comes in when it's missing here or newer; one deleted here after it was saved stays deleted
 async function restoreCoins(b) {

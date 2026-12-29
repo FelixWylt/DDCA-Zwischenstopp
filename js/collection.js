@@ -157,6 +157,7 @@ VIEWS.collection = {
     const f = S.filters;
     if (S.colTab == null) { try { S.colTab = localStorage.getItem("da-coltab") || "comics"; } catch (e) { S.colTab = "comics"; } }
     if (S.col && S.col.p) S.colTab = S.col.p === NOVEL_PUB ? "books" : "comics";
+    if (S.colTab === "coins" && S.col && (S.col.pick || S.col.s || S.col.g)) S.colTab = String(S.col.pick || "").endsWith("|b") ? "books" : "comics";   // a jump from Stats or a saved comic
     if (S.colTab === "coins") { const t = /<div class="subtabs[^"]*"[\s\S]*?<\/div>/.exec(VIEWS.collection._head())[0]; return coinsTabHtml(t); }   // da-v268
     return VIEWS.collection._rest(f);
   },
@@ -345,7 +346,7 @@ function drawResults() {
     // a To do list (da-v237): each entry can be marked "Can't be done" (you can't know it), in the marked list undone again
     const skipRows = xs => '<div class="list">' + xs.map(c => `<div class="skiprow">${itemHtml(c)}<button type="button" class="ghost tiny" data-skip="${esc(c.id)}">${pk.skipMode ? "Undo" : "Can't be done"}</button></div>`).join("") + "</div>";
     const skipAll = pk.skipKey && list.length ? ` <button class="link" id="skipall" type="button">${pk.skipMode ? "Undo all shown" : "Mark all shown as can't be done"}</button>` : "";
-    html = crumbs([{ label: "All", col: {} }, { label: "From Stats" }]) + `<p class="muted small" style="margin:0 0 8px">${list.length} ${esc(pk.label)} · ${esc(valueTag(list) || "")} <button class="link" id="pickback" type="button">Back to Stats</button>${skipAll}</p>` +
+    html = crumbs([{ label: "All", col: {} }, { label: "From Stats" }]) + `<p class="muted small" style="margin:0 0 8px">${list.length} ${esc(pk.label)} · ${esc(valueTag(list) || "")} <button class="link" id="pickback" type="button">Back to Stats</button>${skipAll}</p>` + (typeof coinPickNote === "function" ? coinPickNote(col.pick) : "") +
       (pk.skipKey && list.length ? `<p class="small muted" style="margin:0 0 8px">${pk.skipMode ? "Undo puts an entry back on its To do list." : "“Can't be done” takes an entry off this list when you can't find out (no idea when you read it, price long forgotten). It stays on the other lists."}</p>` : "") +
       (list.length ? (pk.skipKey ? skipRows(list.slice(0, S.shown)) : entriesHtml(list.slice(0, S.shown))) : `<div class="empty"><h3>Nothing left here</h3><p>${pk.skipMode ? "Nothing is marked as can't be done here." : "Everything in this list has been filled in."}</p></div>`) + more(list.length);
   } else if (srt) {

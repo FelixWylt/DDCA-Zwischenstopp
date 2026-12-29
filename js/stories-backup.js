@@ -609,7 +609,7 @@ function backupData() {
     groupKeep: S.groupKeep, priceBatchDone: S.priceBatchDone || [], storyKinds: S.storyKinds || {}, todoHidden: S.todoHidden || [], barcodes: S.barcodes, barcodeYears: S.barcodeYears, recentSeries: S.recentSeries, lastSeries: S.lastSeries, rates: S.rates, coins: S.coins || [], coinsDeleted: S.coinsDel || {} };
 }
 // entries changed or added since the last backup
-function changedSinceBackup() { const t = S.lastBackup || ""; return S.comics.filter(c => !t || String(c.updatedAt || c.createdAt || "") > t).length; }
+function changedSinceBackup() { const t = S.lastBackup || "", nw = c => !t || String(c.updatedAt || c.createdAt || "") > t; return S.comics.filter(nw).length + (S.coins || []).filter(nw).length; }   // coins too (da-v268)
 // what a backup holds next to what is on this phone, so you can see a restore brings everything back
 function backupCompare(b) {
   const n = x => Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : 0;

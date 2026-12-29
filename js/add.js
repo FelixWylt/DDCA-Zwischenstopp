@@ -656,7 +656,7 @@ VIEWS.match = {
         R.files.forEach(({ se, file, entry }) => { if (seriesFromCatalogue(se, file, entry)) sChanged = true; });
         if (sChanged) await saveSeries();
         toast("Matched " + R.items.filter(x => x.label).length + " comics with INDUCKS");
-        S.matchRun = null; S.col = {}; nav("collection");
+        S.matchRun = null; S.col = {}; if (S.colTab === "coins") S.colTab = "comics"; nav("collection");
       } catch (e) { toast(errText(e)); btn.disabled = false; }
     });
   }

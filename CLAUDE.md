@@ -177,6 +177,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Coins card (counts, value, paid, free, by currency, by decade, face value ≈ CHF with fixed euro rates, * marked). Stats › Money › Spending (Both): coin payments
   by paidDate added to Spent ("of which CHF … for coins"). Rates: refreshRates also fetches NOK GBP USD DKK CAD AUD JPY CZK PLN HUF TRY (RATE_MORE, kept with manual
   EUR/SEK); KYD = 1.2 USD. Check run screens: coins, coin-page, coin-form (+ stats-collection shows the card). Tested here in Chrome: list, page, edit, add, card, spending, backup round trip.
+  Review 2026-12-29 (independent): first try failed, 3 bugs + 3 small points, all fixed (go 16:40): SUBUNIT used \b (ASCII only) so "50 øre" = NOK 50 → \p{L} with u flag,
+  + short forms p/pf/ct/c/rp; paid in KYD counted 0 (toCHF) → coinRate; double tap on Save made 2 coins → id first + button off; backup reminder counts coins
+  (changedSinceBackup); Stats month list names coins bought then (coinPickNote); INDUCKS banner hidden on Coins; jumps with S.col.pick/s/g leave the Coins tab. Retested in Chrome.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
@@ -296,6 +299,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   publishing; ~2 min. Check each finding against the code yourself before reporting it.
 - **Failures** (count per problem): da-v255 comic-book merge: first try failed (review 2026-12-01: restoring an older backup would have made
   duplicate series), fixed on the second try (retest with a simulated restore).
+  da-v268 coins: first try failed (review 2026-12-29: øre not a small unit, KYD price = 0, double save), fixed on the second try (retest in Chrome).
 - **New chat (the user's wish, 2026-11-20):** say on your own when it's time for a new chat: when the chat has grown long
   (many replies, this file re-sent many times) or answers slow down, and best at a quiet moment (nothing local, nothing waiting).
 - Bundle changes. Ask before bigger changes. Keep the climate impact low (few test runs, no needless searches).
