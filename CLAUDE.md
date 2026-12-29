@@ -185,7 +185,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   from here (robots), so the link formats are untested against the site: the user tests on the phone.
 - **da-v270 published 2026-12-29 17:30 (check run coin-form + visit: no errors; shot shows the guide):** coin form › More details › Condition: "? How to judge" (#k-gradehelp) opens #k-gradeguide (COIN_GRADE_GUIDE: highest points,
   unz/stgl … s and "+", not wear: scratches, cleaning, toning, spots and rust → Notes; never clean). Numista links now de.numista.com (the user's wish).
-- **da-v271 (go 2026-12-29 18:01, publish said 17:44):** Stats switch Comics · Books · Coins · All (scope "k"; "Both" → "All"; word under All = "comics and books").
+- **da-v271 published 2026-12-29 18:04 (check run coin-form,stats-coins,stats-spend + visit: no errors; shots OK):** Stats switch Comics · Books · Coins · All (scope "k"; "Both" → "All"; word under All = "comics and books").
   scope k → coinStatsTab(tab, card, note) in coins.js: Overview = coin card + Added last; Collection = coin card + Most valuable; Money = Spent on coins
   (timeBars, no pick) + Bought from (data-coinsrc → Collection › Coins searched) + Free coins; Reading/Stories = "Not for coins". Coins get "Bought from" (seller,
   datalist from coin sellers + comic sources), on the coin page and in the Coins search. Stats › Money › Spending › Bought from under All counts coins (t.e = comic/book
