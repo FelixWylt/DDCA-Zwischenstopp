@@ -131,35 +131,99 @@ const coinCatSuggHtml = d => { if (String(d.catNo || "").trim()) return ""; cons
   return `<div class="small row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="muted">From your other ${esc(d.denom)} coins:</span>${l.map(x => `<button type="button" class="ghost tiny" data-catsugg="${esc(x.cat)}">Use ${esc(x.cat)}?</button><span class="muted">(${esc(x.years.join(", "))})</span>`).join("")}<span class="muted">Check on Numista that it's the same type.</span></div>`; };
 const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
 async function saveCoins() { await setConfig("coins", S.coins); }
-async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDel = await getConfig("coinsDeleted") || {}; }
+async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDel = await getConfig("coinsDeleted") || {}; const v = await getConfig("coinView") || {}; S.coinView = { sort: COIN_SORTS.some(x => x[0] === v.sort) ? v.sort : "cur", fold: v.fold || {} }; }
 
-// ---- Collection › Coins ----
+// ---- Collection › Coins ---- (da-v276: same coins together, sort, filter buttons, values, denomination dots, currencies fold)
+const COIN_SORTS = [["cur", "Currency"], ["year", "Year"], ["value", "Value"], ["added", "Added last"]];
+const COIN_FILL = { photo: ["no photo", c => !c.photo], value: ["no value", c => typeof c.value !== "number"], cat: ["no catalogue number", c => !String(c.catNo || "").trim()] };
+const coinView = () => S.coinView = S.coinView || { sort: "cur", fold: {} };
+const saveCoinView = () => setConfig("coinView", S.coinView).catch(() => {});   // only how the tab looks, not in the backup
+const coinSrcKey = c => String(c.source || "").trim().toLowerCase();
+const coinCount = n => n + (n === 1 ? " coin" : " coins");
+const coinWorth = list => { const v = list.map(coinValueChf).filter(x => x != null); return v.length ? "CHF " + fmt2(v.reduce((a, b) => a + b, 0)) : ""; };
+// the round picture: the photo, else the denomination ("50" over "øre")
+function coinDot(c) {
+  if (c.photo) return `<img src="${esc(c.photo)}" alt="">`;
+  const m = /^\s*([\d.,\/½¼¾]+(?:\s*[½¼¾])?)\s*(.*)$/.exec(String(c.denom || ""));
+  if (!m) return '<span class="coinph" aria-hidden="true">●</span>';
+  const u = m[2].trim();
+  return `<span class="coinph" aria-hidden="true"><b>${esc(m[1].slice(0, 6))}</b>${u ? `<i>${esc(u.length > 8 ? u.slice(0, 6) + "." : u)}</i>` : ""}</span>`;
+}
+// filter buttons: only those that would make the list shorter (and the ones switched on, so they can be switched off)
+function coinFilterHtml(all) {
+  const f = S.coinF = S.coinF || {}, total = all.length;
+  const chip = (kind, key, label, list) => { const on = f[kind] === key; return on || (list.length && list.length < total)
+    ? `<button type="button" class="chipbtn${on ? " on" : ""}" aria-pressed="${on}" data-coinf="${kind}" data-key="${esc(key)}">${esc(label)} ${coinSum(list)}</button>` : ""; };
+  const group = (kind, keyOf, nameOf) => {
+    const by = {}; all.forEach(c => { const k = keyOf(c); if (k) (by[k] = by[k] || []).push(c); });
+    if (f[kind] && !by[f[kind]]) by[f[kind]] = [];
+    const keys = Object.keys(by).sort((a, b) => coinSum(by[b]) - coinSum(by[a]) || a.localeCompare(b, "de"));
+    const few = S.coinAllF || keys.length <= 9 ? keys : keys.filter((k, i) => i < 8 || k === f[kind]);
+    return few.map(k => chip(kind, k, by[k].length ? nameOf(by[k][0]) : k, by[k])).join("") + (few.length < keys.length ? `<button type="button" class="link small" data-coinallf>${keys.length - few.length} more</button>` : "");
+  };
+  const line = (label, html) => html ? `<div class="row small" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="muted">${label}</span>${html}</div>` : "";
+  return line("Country", group("land", coinCountry, coinCountry)) + line("From", group("src", coinSrcKey, c => String(c.source).trim()))
+    + line("To fill in", Object.entries(COIN_FILL).map(([k, [l, test]]) => chip("fill", k, l, all.filter(test))).join(""));
+}
 function coinsTabHtml(tabs) {
-  const q = norm(S.coinQ || ""), all = S.coins || [];
-  const hit = c => !q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.seller, c.notes, c.mint, c.catNo].join(" ")).includes(q);
-  const list = all.filter(hit);
-  const groups = {}; list.forEach(c => (groups[c.cur || ""] = groups[c.cur || ""] || []).push(c));
-  const keys = Object.keys(groups).sort((a, b) => coinCurName(a).localeCompare(coinCurName(b), "de"));
+  const q = norm(S.coinQ || ""), all = S.coins || [], f = S.coinF = S.coinF || {}, view = coinView();
+  const hit = c => (!q || norm([c.denom, c.year, coinCurName(c.cur), c.cur, coinCountry(c), c.source, c.seller, c.notes, c.mint, c.catNo].join(" ")).includes(q))
+    && (!f.land || coinCountry(c) === f.land) && (!f.src || coinSrcKey(c) === f.src) && (!f.fill || COIN_FILL[f.fill][1](c));
+  const list = all.filter(hit), narrowed = !!(q || f.land || f.src || f.fill);
   const curs = new Set(all.map(c => c.cur || "")), lands = new Set(all.map(coinCountry).filter(Boolean));
-  const row = c => {
-    const v = coinValueChf(c), extra = [(COIN_GRADES.find(g => g[0] === c.grade) || [])[0] === "unz" ? "unz/stgl" : c.grade, c.finish, c.source].filter(Boolean).join(" · ");
-    return `<button type="button" class="coinrow" data-coin="${esc(c.id)}">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : '<span class="coinph" aria-hidden="true">●</span>'}
+  const row = (c, withCur) => {
+    const v = coinValueChf(c), extra = [withCur ? coinCurName(c.cur) : "", c.grade === "unz" ? "unz/stgl" : c.grade, c.finish, c.source].filter(Boolean).join(" · ");
+    return `<button type="button" class="coinrow" data-coin="${esc(c.id)}">${coinDot(c)}
       <span class="ct"><strong>${esc(coinTitle(c))}</strong>${coinQty(c) > 1 ? ` <span class="chip">×${coinQty(c)}</span>` : ""}${extra ? `<span class="small muted"> ${esc(extra)}</span>` : ""}</span>
       <span class="small muted">${v != null ? "CHF " + fmt2(v) : ""}</span></button>`;
   };
-  const sort = (a, b) => (+a.year || 0) - (+b.year || 0) || (coinFace(a) || 0) - (coinFace(b) || 0) || String(a.denom || "").localeCompare(String(b.denom || ""));
+  // several entries of one denomination: one block, a button per year
+  const block = l => {
+    const years = {}; l.forEach(c => years[c.year || ""] = (years[c.year || ""] || 0) + 1);
+    const btn = c => { const t = (c.year || "no year") + (years[c.year || ""] > 1 && c.grade ? " " + c.grade : "") + (coinQty(c) > 1 ? " ×" + coinQty(c) : "");
+      return `<button type="button" class="chipbtn" data-coin="${esc(c.id)}" aria-label="${esc((c.denom || "Coin") + " " + t)}">${esc(t)}</button>`; };
+    return `<div class="coinrow">${coinDot(l.find(c => c.photo) || l[0])}
+      <span class="ct"><strong>${esc(String(l[0].denom || "").trim() || "No denomination")}</strong> <span class="small muted">${coinCount(coinSum(l))}</span><span class="coinyears">${l.map(btn).join("")}</span></span>
+      <span class="small muted">${coinWorth(l)}</span></div>`;
+  };
+  const byYear = (a, b) => (+a.year || 9999) - (+b.year || 9999);
+  let body;
+  if (view.sort === "cur") {
+    const groups = {}; list.forEach(c => (groups[c.cur || ""] = groups[c.cur || ""] || []).push(c));
+    body = Object.keys(groups).sort((a, b) => coinCurName(a).localeCompare(coinCurName(b), "de")).map(k => {
+      const den = {}; groups[k].forEach(c => { const x = denKey(c.denom); (den[x] = den[x] || []).push(c); });
+      const parts = Object.values(den).sort((a, b) => (coinFace(a[0]) ?? 1e9) - (coinFace(b[0]) ?? 1e9) || String(a[0].denom || "").localeCompare(String(b[0].denom || "")));
+      const shut = !narrowed && !!view.fold[k], sum = `<span class="muted small">${[coinCount(coinSum(groups[k])), coinWorth(groups[k])].filter(Boolean).join(" · ")}</span>`;
+      const head = narrowed ? `<div class="cardhead"><h3>${esc(coinCurName(k))}</h3>${sum}</div>`
+        : `<h3 class="coinhead"><button type="button" data-coinfold="${esc(k)}" aria-expanded="${!shut}"><span><span class="tri" aria-hidden="true">${shut ? "▸" : "▾"}</span> ${esc(coinCurName(k))}</span>${sum}</button></h3>`;
+      return `<div class="card stack coingroup" style="gap:4px">${head}${shut ? "" : parts.map(l => l.length > 1 ? block(l.sort(byYear)) : row(l[0])).join("")}</div>`;
+    }).join("");
+  } else {
+    const by = { year: byYear, value: (a, b) => (coinValueChf(b) ?? -1) - (coinValueChf(a) ?? -1), added: (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) }[view.sort];
+    body = list.length ? `<div class="card stack coingroup" style="gap:4px">${list.slice().sort((a, b) => by(a, b) || byYear(a, b)).map(c => row(c, true)).join("")}</div>` : "";
+  }
   return `<div class="row between"><div><h2>Collection</h2><p class="lede hide-phone">Coins that came your way: from trips, gifts and change.</p></div>
       <button class="primary" id="newcoin">Add coin</button></div>${tabs}
-    ${all.length ? `<p class="small" style="margin:0"><strong>${coinSum(all)}</strong> ${coinSum(all) === 1 ? "coin" : "coins"} · ${curs.size} ${curs.size === 1 ? "currency" : "currencies"} · ${lands.size} ${lands.size === 1 ? "country" : "countries"} <span class="muted">· more in Stats (pick Coins)</span></p>
-      <div class="filters"><label class="q"><span class="l">Search</span><input id="coinq" type="search" placeholder="e.g. Mark, 1971, Malta, gift" value="${esc(S.coinQ || "")}"></label></div>
-      <div id="coinlist" class="stack" style="gap:12px">${keys.map(k => `<div class="card stack coingroup" style="gap:4px"><div class="cardhead"><h3>${esc(coinCurName(k))}</h3><span class="muted small">${coinSum(groups[k])}</span></div>${groups[k].slice().sort(sort).map(row).join("")}</div>`).join("") || '<p class="muted">No coin matches.</p>'}</div>`
+    ${all.length ? `<p class="small" style="margin:0"><strong>${coinSum(all)}</strong> ${coinSum(all) === 1 ? "coin" : "coins"} · ${curs.size} ${curs.size === 1 ? "currency" : "currencies"} · ${lands.size} ${lands.size === 1 ? "country" : "countries"}${coinWorth(all) ? ` · <strong>${coinWorth(all)}</strong>` : ""} <span class="muted">· more in Stats (pick Coins)</span></p>
+      <div class="filters two-col"><label class="q"><span class="l">Search</span><input id="coinq" type="search" placeholder="e.g. Mark, 1971, Malta, gift" value="${esc(S.coinQ || "")}"></label>
+        <label><span class="l">Sort by</span><select id="coinsort">${COIN_SORTS.map(([k, l]) => `<option value="${k}"${view.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      ${coinFilterHtml(all)}
+      ${narrowed ? `<p class="small" style="margin:0">Showing <strong>${coinSum(list)}</strong> of ${coinCount(coinSum(all))}${coinWorth(list) ? " · " + coinWorth(list) : ""} · <button type="button" class="link" id="coinclear">Show all</button></p>` : ""}
+      <div id="coinlist" class="stack" style="gap:12px">${body || '<p class="muted">No coin matches.</p>'}</div>`
     : `<div class="empty"><h3>No coins yet</h3><p>Add the coins you have: currency, denomination and year are enough.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="primary" id="newcoin2">Add coin</button></div></div>`}`;
 }
 function bindCoinsTab() {
   const add = () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, cur: coinLastCur() }; nav("coin"); };
   $("#newcoin") && ($("#newcoin").onclick = add); $("#newcoin2") && ($("#newcoin2").onclick = add);
-  const bindRows = () => document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; S.coinUndo = null; nav("coin"); });
-  bindRows();
+  document.querySelectorAll("[data-coin]").forEach(b => b.onclick = () => { S.coinId = b.dataset.coin; S.coinEdit = false; S.coinUndo = null; nav("coin"); });
+  document.querySelectorAll("[data-coinf]").forEach(b => b.onclick = () => { const k = b.dataset.coinf; S.coinF[k] = S.coinF[k] === b.dataset.key ? "" : b.dataset.key; renderKeep(); });
+  document.querySelectorAll("[data-coinfold]").forEach(b => b.onclick = () => {
+    const k = b.dataset.coinfold, v = coinView(); if (v.fold[k]) delete v.fold[k]; else v.fold[k] = true;
+    saveCoinView(); renderKeep(); const n = [...document.querySelectorAll("[data-coinfold]")].find(x => x.dataset.coinfold === k); if (n) n.focus({ preventScroll: true });
+  });
+  const more = document.querySelector("[data-coinallf]"); if (more) more.onclick = () => { S.coinAllF = true; renderKeep(); };
+  $("#coinsort") && ($("#coinsort").onchange = e => { coinView().sort = e.target.value; saveCoinView(); renderKeep(); });
+  $("#coinclear") && ($("#coinclear").onclick = () => { S.coinQ = ""; S.coinF = {}; render(); });
   $("#coinq") && ($("#coinq").oninput = e => {
     S.coinQ = e.target.value; const pos = e.target.selectionStart;
     render(); const i = $("#coinq"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} }

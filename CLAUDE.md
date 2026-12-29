@@ -203,6 +203,11 @@ except typing the reply itself. Say in the report that the reply writing and Git
   SUBUNIT + aurar, eyrir, kopek, fils, satang, paise, fen, bani, para, qindarka, agorot, piastres, sen; COIN_DENOMS + ISK, DDM, CZK, HUF, PLN, TRY.
 - **da-v275 (committed 2026-12-29, unpublished; check on publish: visit only):** numistaUrl: a plain number in Catalogue number ("1530", "#1530") = Numista number (the user confirmed: all
   their plain numbers are Numista's) → the coin's page; KM#/Schön/other text still searches ("Schön 45" was wrongly read as N 45: \b is ASCII only). Placeholder says so. No data changed.
+- **da-v276 (committed 2026-12-29, unpublished; check on publish: coins + visit):** Collection › Coins rebuilt (the user's go on 6 points): entries of one denomination (denKey) = one block with a
+  button per year (grade added when a year is there twice); Sort by Currency/Year/Value/Added last (#coinsort; the last three = one flat list); filter buttons (data-coinf land/src/fill, S.coinF; only
+  shown when they'd shorten the list, so "no photo" and "From" stay hidden while they fit every coin); values at the top and per currency; coinDot() = photo, else denomination in the circle;
+  currency headings fold (data-coinfold; ignored while searching/filtering). Sort + folds in config "coinView" (not in the backup). data-coinsrc jumps clear S.coinF. Tested in Chrome with the
+  user's 17 entries + odd coins (no currency/denomination/year, ½, same year twice): no errors, coin data unchanged.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

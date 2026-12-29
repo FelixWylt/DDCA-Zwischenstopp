@@ -430,4 +430,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | backup of 20:17 looked through; found: plain catalogue numbers don't open the Numista page | under 1 min | 0–1 min (20:19 → 20:19:53) |
 | 2026-12-29 | da-v275: plain catalogue numbers open the Numista page + link test | 1–2 min | 0–1 min (20:21 → 20:21:34, before publishing) |
 | 2026-12-29 | plan for a better Coins tab (code + backup looked through, nothing changed) | under 1 min | 0–1 min (20:23 → 20:23:45) |
+| 2026-12-29 | da-v276: Coins tab rebuilt (same coins together, sort, filters, values, dots, folding) + browser test | 3–5 min | 2–3 min (20:26 → 20:29:03, before publishing) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
