@@ -190,6 +190,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   (timeBars, no pick) + Bought from (data-coinsrc → Collection › Coins searched) + Free coins; Reading/Stories = "Not for coins". Coins get "Bought from" (seller,
   datalist from coin sellers + comic sources), on the coin page and in the Coins search. Stats › Money › Spending › Bought from under All counts coins (t.e = comic/book
   entries; coin-only sellers open Coins via data-coinsrc; mixed sellers open the list + coinPickNote "Also from there"). coinStatsCard split into coinStatsBody.
+- **da-v272 (go + publish 2026-12-29 18:20):** coin form: catalogue number suggestions (coinCatSuggest: other coins with the same cur + norm(denom) and a catNo;
+  #k-catsugg buttons "Use Numista 1234?" with their years; only when Catalogue number is empty; More details opens when there is one; never filled by itself
+  because one denomination can be several coin types). Updates on currency/denomination change and typing in Catalogue number.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

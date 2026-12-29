@@ -64,7 +64,7 @@ catch (e) {
 // a few coins (Collection › Coins, Stats › Collection Coins card, da-v268)
 const coins = [
   { id: "k1", cur: "DEM", denom: "2 Mark", year: "1971", qty: 2, source: "Gift", grade: "ss", value: 1.5, updatedAt: "2026-12-01T10:00:00Z" },
-  { id: "k2", cur: "DEM", denom: "50 Pfennig", year: "1990", source: "Change", updatedAt: "2026-12-01T10:00:00Z" },
+  { id: "k2", cur: "DEM", denom: "50 Pfennig", year: "1990", source: "Change", catNo: "Numista 1231", updatedAt: "2026-12-01T10:00:00Z" },
   { id: "k3", cur: "MTL", denom: "1 Lira", year: "1986", seller: "Tradera", paid: 3, paidCur: "EUR", paidDate: new Date().toISOString().slice(0, 7) + "-03", value: 4, updatedAt: "2026-12-01T10:00:00Z" },
   { id: "k4", cur: "KYD", denom: "25 cents", year: "2008", source: "Trip", updatedAt: "2026-12-01T10:00:00Z" },
   { id: "k5", cur: "GBP", denom: "50 pence", year: "1998", finish: "PP", updatedAt: "2026-12-01T10:00:00Z" }];
@@ -124,7 +124,7 @@ await shot("14-value", () => { insuranceRows(); insuranceCsv(); S.statNoVal = tr
 await shot("15-fair", () => { S.fair = true; S.gapTab = "wishlist"; S.wishKind = "comics"; nav("gaps"); document.querySelector("#fairres [data-got]").click(); });
 await shot("40-coins", () => { S.colTab = "coins"; S.col = {}; nav("collection"); });
 await shot("41-coin-page", () => { S.coinId = "k3"; S.coinEdit = false; nav("coin"); });
-await shot("42-coin-form", () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, grade: "ss" }; nav("coin"); setTimeout(() => { const g = document.querySelector("#k-gradehelp"); if (g) g.click(); }, 100); });
+await shot("42-coin-form", () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, grade: "ss", cur: "DEM", denom: "50 Pfennig", year: "1992" }; nav("coin"); setTimeout(() => { const g = document.querySelector("#k-gradehelp"); if (g) g.click(); }, 100); });
 await shot("43-stats-coins", () => { S.statTab = "money"; S.statScope = "k"; S.statRange = "all"; nav("stats"); });
 await shot("16-stats-collection", () => { S.statTab = "collection"; S.statScope = "a"; S.statRange = "all"; nav("stats"); });
 await shot("17-stats-spend", () => { S.statTab = "money"; S.statMoney = "spend"; nav("stats"); });

@@ -72,6 +72,15 @@ function numistaUrl(c) {
   const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
   return "https://de.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
 }
+// catalogue numbers already used on your coins of the same currency and denomination (da-v272): suggestions, never filled in by themselves
+function coinCatSuggest(d) {
+  const den = norm(d.denom || ""); if (!d.cur || !den) return [];
+  const by = {};
+  (S.coins || []).forEach(c => { if (c.id === d.id || c.cur !== d.cur || norm(c.denom || "") !== den || !String(c.catNo || "").trim()) return; const k = c.catNo.trim(); (by[k] = by[k] || []).push(c.year || "?"); });
+  return Object.entries(by).map(([cat, years]) => ({ cat, years: [...new Set(years)].sort() }));
+}
+const coinCatSuggHtml = d => { if (String(d.catNo || "").trim()) return ""; const l = coinCatSuggest(d); if (!l.length) return "";
+  return `<div class="small row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="muted">From your other ${esc(d.denom)} coins:</span>${l.map(x => `<button type="button" class="ghost tiny" data-catsugg="${esc(x.cat)}">Use ${esc(x.cat)}?</button><span class="muted">(${esc(x.years.join(", "))})</span>`).join("")}<span class="muted">Check on Numista that it's the same type.</span></div>`; };
 const coinFree = c => !(typeof c.paid === "number" && c.paid > 0);
 async function saveCoins() { await setConfig("coins", S.coins); }
 async function loadCoins() { S.coins = await getConfig("coins") || []; S.coinsDel = await getConfig("coinsDeleted") || {}; }
@@ -119,7 +128,7 @@ VIEWS.coin = {
     S.coinDraft = d;
     const opt = (list, cur) => list.map(([k, l]) => `<option value="${esc(k)}"${(cur || "") === k ? " selected" : ""}>${esc(l)}</option>`).join("");
     const payCurs = [...new Set(["CHF", "EUR", "SEK", "NOK", "GBP", "USD", "DKK"].concat(d.cur && coinCur(d.cur) && !coinCur(d.cur)[3] ? [d.cur] : []).concat(d.paidCur ? [d.paidCur] : []))];
-    const more = d.grade || d.finish || d.country || d.mint || d.catNo;
+    const more = d.grade || d.finish || d.country || d.mint || d.catNo || coinCatSuggest(d).length;
     return `<div class="row between"><div><h2>${c ? "Edit coin" : "Add coin"}</h2><p class="lede">Currency, denomination and year are enough; everything else is up to you.</p></div><button id="coinback">Back</button></div>
       <div class="card stack">
         <div class="grid-form">
@@ -149,6 +158,7 @@ VIEWS.coin = {
             <label><span class="l">Country</span><input id="k-country" value="${esc(d.country || "")}" placeholder="${esc((coinCur(d.cur) || [])[2] || "from the currency")}"></label>
             <label><span class="l">Mint mark</span><input id="k-mint" value="${esc(d.mint || "")}" placeholder="e.g. D, F, G, J"></label>
             <label><span class="l">Catalogue number</span><input id="k-cat" value="${esc(d.catNo || "")}" placeholder="e.g. Numista 1234, KM# 116"></label>
+            <div class="wide" id="k-catsugg">${coinCatSuggHtml(d)}</div>
           </div></details>
         <div class="row"><button class="primary" id="k-save">${c ? "Save changes" : "Save coin"}</button>${c ? '<button class="danger" id="k-del">Delete</button>' : ""}</div>
       </div>`;
@@ -176,7 +186,13 @@ VIEWS.coin = {
     $("#k-photo").onclick = () => $("#k-photofile").click();
     $("#k-photofile").onchange = async e => { const f = e.target.files[0]; if (!f) return; grab(); try { d.photo = await photoToCover(f); toast("Photo added: tap Save to keep it"); render(); } catch (x) { toast("That photo couldn't be read"); } };
     $("#k-photodel") && ($("#k-photodel").onclick = () => { grab(); d.photo = ""; render(); });
-    $("#k-cur").onchange = () => { grab(); const i = $("#k-country"); if (i) i.placeholder = (coinCur(d.cur) || [])[2] || "from the currency"; };
+    const catSugg = () => { const box = $("#k-catsugg"); if (!box) return; box.innerHTML = coinCatSuggHtml(d);
+      if (box.innerHTML) { const det = box.closest("details"); if (det) det.open = true; }
+      box.querySelectorAll("[data-catsugg]").forEach(b => b.onclick = () => { $("#k-cat").value = b.dataset.catsugg; grab(); catSugg(); }); };
+    catSugg();
+    $("#k-denom").addEventListener("change", () => { grab(); catSugg(); });
+    $("#k-cat").addEventListener("input", () => { grab(); catSugg(); });
+    $("#k-cur").onchange = () => { grab(); catSugg(); const i = $("#k-country"); if (i) i.placeholder = (coinCur(d.cur) || [])[2] || "from the currency"; };
     $("#k-save").onclick = async () => {
       const btn = $("#k-save"); if (btn.disabled) return;
       grab();
