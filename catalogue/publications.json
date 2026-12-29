@@ -605,6 +605,12 @@
       "country": "de",
       "code": "de/HD",
       "title": "Der Donaldist"
+    },
+    {
+      "series": "FIB:s gyllene böcker",
+      "country": "se",
+      "code": "se/FIB",
+      "title": "FIB:s gyllene böcker"
     }
   ]
 }
