@@ -165,6 +165,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Restore file book-series-cleanup-2026-12-12.json (from the 2026-12-12 10:14 backup; sent in chat, not committed): 12 books lose their series (the 9 above, both Sagen spellings,
   Deutsche Kurzgeschichten), 19 series details dropped (those + 7 leftovers). Kept by the user: Insel-Bücherei, Guinness; Earthsea quartet not moved. Review: nothing serious;
   Deutsche Kurzgeschichten loses its 3 € value from the book-series range (told: type it into Value).
+- **da-v267 (go + publish 2026-12-29 14:22):** Edit series › "Show every number" (data-k allNums, checkbox; shown when sparseCandidate(s) or already ticked):
+  sparseRun() returns null for allNums, so Gaps and How complete show/count every number First–Latest. For se/FIB (FIB:s gyllene böcker: INDUCKS lists only
+  the 68 Disney books, from Libris; the user doesn't collect the others but wants them shown, all squares alike). grab() in series.js saves checkboxes as true/deleted.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

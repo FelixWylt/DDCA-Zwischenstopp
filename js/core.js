@@ -1365,7 +1365,7 @@ async function applyCoverBatch() {
   await markRun("covers"); return n;
 }
 // this app's build number (the number in APP_VERSION, sw.js): a waiting list can need a newer app ("minApp")
-const APP_BUILD = 266;
+const APP_BUILD = 267;
 // a waiting list counts as added once it has been added (by its "added" mark, date, text and settings), so a corrected list shows up again
 const batchKey = e => { const sg = (S.priceSugg || {})[e.sugg] || {}; return e.id + "|" + (e.added || "") + "|" + (sg.date || "") + "|" + String(sg.text || "").length + "|" + JSON.stringify(e.patch || {}).length; };
 const batchTooNew = e => +e.minApp > APP_BUILD;
@@ -1433,11 +1433,18 @@ const catEntryByFile = file => (S.catalogue && Object.values(S.catalogue.series 
 // numbered series whose INDUCKS list has big jumps (Topolibri: 3629, 3642 … numbered after the Topolino issue they came with, da-v253):
 // count and show only the listed numbers, plus numbers of your own comics above the list's last one. null = an ordinary run.
 // { loading: entry } while the catalogue file isn't loaded yet.
-function sparseRun(se, mine) {
+// does INDUCKS list far fewer numbers than First–Latest issue? (Topolibri; FIB:s gyllene böcker = only the Disney books)
+function sparseCandidate(se) {
   if (!se || se.numbering === "year") return null;
   const e = catEntry(se); if (!e || !+e.issues) return null;
   const first = Math.max(1, +se.first || 1), latest = +se.latest || 0;
   if (!latest || +e.issues * 1.5 + 3 >= latest - first + 1) return null;
+  return e;
+}
+function sparseRun(se, mine) {
+  if (!se || se.allNums) return null;   // da-v267: "Show every number" ticked in Edit series
+  const e = sparseCandidate(se); if (!e) return null;
+  const first = Math.max(1, +se.first || 1), latest = +se.latest || 0;
   const f = S.catCache[e.file]; if (!f) return { loading: e };
   const nums = new Set(Object.keys(f.issues || {}).filter(k => /^\d+$/.test(k)).map(Number).filter(n => n >= first && n <= latest));
   if (!nums.size) return null;
