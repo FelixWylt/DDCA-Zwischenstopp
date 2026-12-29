@@ -404,4 +404,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-25 | Lookups: Musse Pigg köper julklappar (series, stjärnböcker, INDUCKS code) | 1–2 min each | 0–2 min each |
 | 2026-12-29 | Lookup + plan: show every number in sparse INDUCKS series | 1–2 min | 0–1 min (14:14 → 14:14:52) |
 | 2026-12-29 | da-v267: Show every number in Edit series | 2–3 min (including about 1 min of waiting) | 1–2 min (14:22 → 14:23:35, before publishing) |
+| 2026-12-29 | da-v267 with publishing + check run (series + visit: no errors) | 2–3 min (including about 1 min of waiting) | 3–4 min, including about 1 min of waiting (14:22 → 14:25:05) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
