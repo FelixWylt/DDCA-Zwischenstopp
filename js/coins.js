@@ -58,7 +58,56 @@ const COIN_DENOMS = {
   HUF: ["5 forint", "10 forint", "20 forint", "50 forint", "100 forint", "200 forint"],
   PLN: ["1 grosz", "2 grosze", "5 groszy", "10 groszy", "20 groszy", "50 groszy", "1 złoty", "2 złote", "5 złotych"],
   TRY: ["1 kuruş", "5 kuruş", "10 kuruş", "25 kuruş", "50 kuruş", "1 lira"],
-  EUR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 euro", "2 euro"]
+  EUR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 euro", "2 euro"],
+  // the other currencies (da-v277), from general coin knowledge; only suggestions, anything can be typed
+  CYP: ["½ cent", "1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "5 mils", "25 mils", "50 mils", "100 mils", "500 mils"],
+  ITL: ["1 lira", "2 lire", "5 lire", "10 lire", "20 lire", "50 lire", "100 lire", "200 lire", "500 lire", "1000 lire"],
+  ESP: ["50 céntimos", "1 peseta", "5 pesetas", "10 pesetas", "25 pesetas", "50 pesetas", "100 pesetas", "200 pesetas", "500 pesetas"],
+  NLG: ["1 cent", "5 cents", "10 cents", "25 cents", "1 gulden", "2½ gulden", "5 gulden"],
+  BEF: ["25 centimes", "50 centimes", "1 franc", "5 francs", "10 francs", "20 francs", "50 francs"],
+  LUF: ["25 centimes", "1 franc", "5 francs", "10 francs", "20 francs", "50 francs"],
+  FIM: ["1 penni", "5 penniä", "10 penniä", "20 penniä", "50 penniä", "1 markka", "5 markkaa", "10 markkaa"],
+  IEP: ["½ penny", "1 penny", "2 pence", "5 pence", "10 pence", "20 pence", "50 pence", "1 pound"],
+  PTE: ["50 centavos", "1 escudo", "2½ escudos", "5 escudos", "10 escudos", "20 escudos", "25 escudos", "50 escudos", "100 escudos", "200 escudos"],
+  GRD: ["10 lepta", "20 lepta", "50 lepta", "1 drachma", "2 drachmas", "5 drachmas", "10 drachmas", "20 drachmas", "50 drachmas", "100 drachmas"],
+  SIT: ["10 stotinov", "20 stotinov", "50 stotinov", "1 tolar", "2 tolarja", "5 tolarjev", "10 tolarjev", "20 tolarjev", "50 tolarjev"],
+  SKK: ["10 halierov", "20 halierov", "50 halierov", "1 koruna", "2 koruny", "5 korún", "10 korún"],
+  EEK: ["5 senti", "10 senti", "20 senti", "50 senti", "1 kroon", "5 krooni"],
+  LVL: ["1 santīms", "2 santīmi", "5 santīmi", "10 santīmu", "20 santīmu", "50 santīmu", "1 lats", "2 lati"],
+  LTL: ["1 centas", "2 centai", "5 centai", "10 centų", "20 centų", "50 centų", "1 litas", "2 litai", "5 litai"],
+  HRK: ["1 lipa", "2 lipa", "5 lipa", "10 lipa", "20 lipa", "50 lipa", "1 kuna", "2 kune", "5 kuna"],
+  BGN: ["1 stotinka", "2 stotinki", "5 stotinki", "10 stotinki", "20 stotinki", "50 stotinki", "1 lev", "2 leva"],
+  RON: ["1 ban", "5 bani", "10 bani", "50 bani"],
+  RSD: ["50 para", "1 dinar", "2 dinara", "5 dinara", "10 dinara", "20 dinara"],
+  BAM: ["5 feninga", "10 feninga", "20 feninga", "50 feninga", "1 marka", "2 marke", "5 maraka"],
+  MKD: ["50 deni", "1 denar", "2 denari", "5 denari", "10 denari", "50 denari"],
+  ALL: ["1 lek", "5 lekë", "10 lekë", "20 lekë", "50 lekë", "100 lekë"],
+  UAH: ["1 kopiyka", "2 kopiyky", "5 kopiyok", "10 kopiyok", "25 kopiyok", "50 kopiyok", "1 hryvnia", "2 hryvni", "5 hryvni", "10 hryvni"],
+  RUB: ["1 kopeck", "5 kopecks", "10 kopecks", "50 kopecks", "1 rouble", "2 roubles", "5 roubles", "10 roubles"],
+  SUR: ["1 kopeck", "2 kopecks", "3 kopecks", "5 kopecks", "10 kopecks", "15 kopecks", "20 kopecks", "50 kopecks", "1 rouble"],
+  CSK: ["1 haléř", "5 haléřů", "10 haléřů", "20 haléřů", "50 haléřů", "1 koruna", "2 koruny", "5 korun", "10 korun"],
+  YUD: ["5 para", "10 para", "20 para", "25 para", "50 para", "1 dinar", "2 dinara", "5 dinara", "10 dinara", "20 dinara", "50 dinara", "100 dinara"],
+  CAD: ["1 cent", "5 cents", "10 cents", "25 cents", "50 cents", "1 dollar", "2 dollars"],
+  AUD: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 dollar", "2 dollars"],
+  NZD: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 dollar", "2 dollars"],
+  HKD: ["5 cents", "10 cents", "20 cents", "50 cents", "1 dollar", "2 dollars", "5 dollars", "10 dollars"],
+  SGD: ["1 cent", "5 cents", "10 cents", "20 cents", "50 cents", "1 dollar"],
+  JPY: ["1 yen", "5 yen", "10 yen", "50 yen", "100 yen", "500 yen"],
+  CNY: ["1 fen", "2 fen", "5 fen", "1 jiao", "5 jiao", "1 yuan"],
+  INR: ["5 paise", "10 paise", "20 paise", "25 paise", "50 paise", "1 rupee", "2 rupees", "5 rupees", "10 rupees", "20 rupees"],
+  THB: ["25 satang", "50 satang", "1 baht", "2 baht", "5 baht", "10 baht"],
+  KRW: ["1 won", "5 won", "10 won", "50 won", "100 won", "500 won"],
+  IDR: ["25 rupiah", "50 rupiah", "100 rupiah", "200 rupiah", "500 rupiah", "1000 rupiah"],
+  MYR: ["1 sen", "5 sen", "10 sen", "20 sen", "50 sen", "1 ringgit"],
+  PHP: ["1 sentimo", "5 sentimo", "10 sentimo", "25 sentimo", "1 peso", "5 pesos", "10 pesos", "20 pesos"],
+  ZAR: ["1 cent", "2 cents", "5 cents", "10 cents", "20 cents", "50 cents", "1 rand", "2 rand", "5 rand"],
+  MXN: ["5 centavos", "10 centavos", "20 centavos", "50 centavos", "1 peso", "2 pesos", "5 pesos", "10 pesos", "20 pesos"],
+  BRL: ["1 centavo", "5 centavos", "10 centavos", "25 centavos", "50 centavos", "1 real"],
+  ILS: ["1 agora", "5 agorot", "10 agorot", "½ shekel", "1 shekel", "2 shekels", "5 shekels", "10 shekels"],
+  EGP: ["5 piastres", "10 piastres", "20 piastres", "25 piastres", "50 piastres", "1 pound"],
+  MAD: ["5 centimes", "10 centimes", "20 centimes", "½ dirham", "1 dirham", "2 dirhams", "5 dirhams", "10 dirhams"],
+  TND: ["5 millimes", "10 millimes", "20 millimes", "50 millimes", "100 millimes", "200 millimes", "½ dinar", "1 dinar", "2 dinars", "5 dinars"],
+  AED: ["25 fils", "50 fils", "1 dirham"]
 };
 // key for comparing denominations: norm() drops ø/ö and ½, so "10 øre" ≠ "10 ore" and "½ franc" = "franc" (review 2026-12-29)
 const denKey = s => norm(String(s || "").toLowerCase().replace(/½/g, " 0.5 ").replace(/¼/g, " 0.25 ").replace(/¾/g, " 0.75 ").replace(/[øöó]/g, "o").replace(/[æä]/g, "a").replace(/(\d)[.,](\d)/g, "$1p$2"))
@@ -77,7 +126,7 @@ const coinLastCur = () => { let best = null; (S.coins || []).forEach(c => { if (
 const COIN_SOURCES = ["Trip", "Gift", "Change", "Bought", "Found", "Inherited"];
 // small units: 50 Pfennig = 0.50 DM
 // (letters around the word checked with \p{L}: \b only knows a–z, so "50 øre" was missed; review 2026-12-29)
-const SUBUNIT = /(?:^|[^\p{L}])(pfennig|pfennige|pf|cent|cents|ct|c|centime|centimes|centesimi|centesimo|rappen|rp|öre|øre|ore|pence|penny|pennies|p|groschen|penni|pennia|c[ée]ntimos?|centavos?|lepta|stotin\p{L}*|sent|senti|santims?|centas|centai|lipa|lipe|halier\p{L}*|haléř\p{L}*|grosz\p{L}*|kuru[sş]|mils?|aurar|eyrir|kop[eé]?[ck]\p{L}*|kopiy\p{L}*|fils|satang|paise|paisa|fen|bani|ban|para|qindar\p{L}*|agorot|agora|piastres?|qirsh|sen)(?![\p{L}])/iu;
+const SUBUNIT = /(?:^|[^\p{L}])(pfennig|pfennige|pf|cent|cents|ct|c|centime|centimes|centesimi|centesimo|rappen|rp|öre|øre|ore|pence|penny|pennies|p|groschen|penni\p{L}*|c[ée]ntimos?|centavos?|lepta|stotin\p{L}*|sent|senti|sant[iī]m\p{L}*|sentimos?|centas|centai|centų|lipa|lipe|halier\p{L}*|haléř\p{L}*|grosz\p{L}*|kuru[sş]|aurar|eyrir|kop[eé]?[ck]\p{L}*|kopiy\p{L}*|fils|satang|paise|paisa|fening\p{L}*|deni|fen|bani|ban|para|qindar\p{L}*|agorot|agora|piastres?|qirsh|sen)(?![\p{L}])/iu;
 
 const coinCur = code => COIN_CURRENCIES.find(x => x[0] === code);
 const coinCurName = code => { const k = coinCur(code); return k ? k[1] : code || "No currency"; };
@@ -101,12 +150,13 @@ function coinRate(code) {
   return rateOf(code);
 }
 // face value of one coin in its currency's main unit, from the denomination text ("2 Mark" = 2, "50 Pfennig" = 0.5, "½ Penny" = 0.005)
+const THOUSANDTH = /(?:^|[^\p{L}])(mils?|millim\p{L}*|milli[eè]mes?)(?!\p{L})/iu, TENTH = /(?:^|[^\p{L}])jiao(?!\p{L})/iu;   // 1000 mils = 1 pound, 10 jiao = 1 yuan (da-v277)
 function coinFace(c) {
-  const t = String(c.denom || "").replace(/½/g, "0.5").replace(/¼/g, "0.25").replace(/¾/g, "0.75");
+  const t = String(c.denom || "").replace(/(\d)\s*½/g, "$1.5").replace(/½/g, "0.5").replace(/¼/g, "0.25").replace(/¾/g, "0.75");
   const m = /(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(t); if (!m) return null;
   let n = parseFloat(m[1].replace(",", ".")); if (m[2]) n = n / +m[2];
   if (!isFinite(n)) return null;
-  return SUBUNIT.test(t) ? n / 100 : n;
+  return THOUSANDTH.test(t) ? n / 1000 : SUBUNIT.test(t) ? n / 100 : TENTH.test(t) ? n / 10 : n;
 }
 const coinQty = c => Math.max(1, parseInt(c.qty, 10) || 1);
 const coinCountry = c => c.country || (coinCur(c.cur) || [])[2] || "";

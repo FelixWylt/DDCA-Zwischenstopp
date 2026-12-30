@@ -437,4 +437,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-30 | how to tell the French 1 franc types apart (web lookup) | under 1 min | 0–1 min (00:21 → 00:22:17) |
 | 2026-12-30 | 5 francs 1970 nickel pre-series: how to recognise it (web lookup) | under 1 min | 0–1 min (01:28 → 01:29:09) |
 | 2026-12-30 | which coin currencies lack denomination buttons (CYP), plan | under 1 min | 0–1 min (01:48 → 01:48:36) |
+| 2026-12-30 | da-v277: denomination buttons for 48 currencies, face value fixes + tests | 1–2 min | 1–2 min (01:49 → 01:51:00, before publishing) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
