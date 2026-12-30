@@ -445,4 +445,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-30 | 1986 10 yen: Numista price vs. Japanese sold prices | about 1 min | 0–1 min (21:10 → 21:10:29) |
 | 2026-12-30 | 10 yen temple side checked for the 1986 variety (zoomed in) | under 1 min | 1–2 min (21:15 → 21:16:14) |
 | 2026-12-30 | 1986 10 yen: second temple photo compared (same coin, stairs, roof) | under 1 min | 0–1 min (21:23 → 21:23:18) |
+| 2026-12-30 | 1980 vs. 1986 10 yen temple sides compared: 1986 has the new design | under 1 min | 0–1 min (21:28 → 21:28:44) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
