@@ -158,6 +158,18 @@ function coinFace(c) {
   if (!isFinite(n)) return null;
   return THOUSANDTH.test(t) ? n / 1000 : SUBUNIT.test(t) ? n / 100 : TENTH.test(t) ? n / 10 : n;
 }
+// currencies that cut zeros under the same name (da-v278): [first year on the new coins, old units per new one, name of the old money]
+const COIN_REFORM = {
+  FRF: [1960, 100, "old francs"], FIM: [1963, 100, "old markkaa"], ISK: [1981, 100, "old krónur"], PLN: [1990, 10000, "old złoty"], TRY: [2005, 1000000, "old lira"],
+  RON: [2005, 10000, "old lei"], RUB: [1997, 1000, "old roubles"], BGN: [1999, 1000, "old leva"], MXN: [1992, 1000, "old pesos"]
+};
+// the reform when the coin is old money, else null; new złoty coins carry years from 1990 on, but their highest was 5 zł
+function coinOld(c) {
+  const r = COIN_REFORM[c.cur], y = +c.year || 0; if (!r || !y) return null;
+  return y < r[0] || (c.cur === "PLN" && y < 1995 && coinFace(c) >= 10) ? r : null;
+}
+const coinFaceRate = c => { const r = coinRate(c.cur), o = coinOld(c); return r && o ? r / o[1] : r; };
+const aboutChf = v => v > 0 && v < 0.005 ? "less than CHF 0.01" : "≈ CHF " + fmt2(v);
 const coinQty = c => Math.max(1, parseInt(c.qty, 10) || 1);
 const coinCountry = c => c.country || (coinCur(c.cur) || [])[2] || "";
 const coinTitle = c => [c.denom || "Coin", c.year].filter(Boolean).join(" ");
@@ -413,8 +425,9 @@ VIEWS.coin = {
 };
 function coinPageHtml(c) {
   const row = (k, v) => v || v === 0 ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : "";
-  const f = coinFace(c), r = coinRate(c.cur), old = (coinCur(c.cur) || [])[3];
-  const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (r ? ` <span class="muted">≈ CHF ${fmt2(f * r)}${old ? ", at the fixed euro rate" : ""}</span>` : "") : "";
+  const f = coinFace(c), r = coinFaceRate(c), old = (coinCur(c.cur) || [])[3], was = coinOld(c), ref = COIN_REFORM[c.cur];
+  const why = [old ? "at the fixed euro rate" : "", was ? fmt2(was[1]).replace(/\.00$/, "") + " " + was[2] + " = 1 new" : ref && !+c.year ? "counted as new money: without a year the app can't tell it from " + ref[2] : ""].filter(Boolean).join("; ");
+  const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (was ? " (" + esc(was[2]) + ")" : "") + (r ? ` <span class="muted">${aboutChf(f * r)}${why ? ", " + esc(why) : ""}</span>` : "") : "";
   const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
   return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
       <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button id="coinplus" type="button" title="One more of this coin">+1</button>${S.coinUndo === c.id && coinQty(c) > 1 ? '<button id="coinundo" type="button" class="ghost">Undo +1</button>' : ""}<button class="primary" id="coinedit">Edit</button></div></div>
@@ -439,7 +452,7 @@ function coinStatsBody(all) {
   all.forEach(c => {
     const q = coinQty(c), k = c.cur || ""; curs[k] = (curs[k] || 0) + q;
     if (/^\d{4}$/.test(String(c.year || ""))) { const d = String(c.year).slice(0, 3) + "0s"; decades[d] = (decades[d] || 0) + q; }
-    const f = coinFace(c); if (f != null && k) faces[k] = (faces[k] || 0) + f * q;
+    const f = coinFace(c); if (f != null && k) { const o = coinOld(c), t = faces[k + (o ? "|old" : "")] = faces[k + (o ? "|old" : "")] || { k, o, n: 0, r: coinFaceRate(c) }; t.n += f * q; }
   });
   const val = all.map(coinValueChf).filter(v => v != null), paid = all.map(coinPaidChf).filter(v => v != null);
   const free = coinSum(all.filter(coinFree)), noVal = coinSum(all.filter(c => coinValueChf(c) == null));
@@ -447,9 +460,9 @@ function coinStatsBody(all) {
   const curRows = Object.entries(curs).sort((a, b) => b[1] - a[1]).map(([k, v]) => [coinCurName(k), v]);
   const decRows = Object.entries(decades).sort((a, b) => a[0].localeCompare(b[0]));
   let faceChf = 0, faceAll = true;
-  const faceRows = Object.entries(faces).sort((a, b) => coinCurName(a[0]).localeCompare(coinCurName(b[0]), "de")).map(([k, v]) => {
-    const r = coinRate(k), old = (coinCur(k) || [])[3]; if (r) faceChf += v * r; else faceAll = false;
-    return `<tr><td>${esc(coinCurName(k))}</td><td>${esc(k)} ${fmt2(v)}</td><td>${r ? "CHF " + fmt2(v * r) : "–"}${old ? " *" : ""}</td></tr>`; });
+  const faceRows = Object.values(faces).sort((a, b) => coinCurName(a.k).localeCompare(coinCurName(b.k), "de") || (a.o ? 1 : 0) - (b.o ? 1 : 0)).map(({ k, o, n: v, r }) => {
+    const old = (coinCur(k) || [])[3]; if (r) faceChf += v * r; else faceAll = false;
+    return `<tr><td>${esc(coinCurName(k))}${o ? " · " + esc(o[2]) : ""}</td><td>${esc(k)} ${fmt2(v)}</td><td>${r ? aboutChf(v * r).replace("≈ ", "") : "–"}${old ? " *" : ""}</td></tr>`; });
   const tile = (big, small) => `<div class="stat"><div class="v">${big}</div><div class="k">${small}</div></div>`;
   return `
     <div class="row" style="gap:18px">${tile(n, n === 1 ? "coin" : "coins")}${tile(Object.keys(curs).length, "currencies")}${tile(new Set(all.map(coinCountry).filter(Boolean)).size, "countries")}
