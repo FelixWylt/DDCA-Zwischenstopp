@@ -213,7 +213,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v277 published 2026-12-30 01:54 (check run coin-form + visit: no errors; shot OK):** denomination buttons for every coin currency except XEU (COIN_DENOMS, general coin knowledge; CYP cents + old mils);
   coinFace: mils/millimes = 1/1000 (THOUSANDTH), jiao = 1/10, "2½" = 2.5; SUBUNIT + penniä (was read as markka: the user's 10 Penniä 1963 counted as FIM 10), santīmi, centų, feninga, deni, sentimo.
   Only the calculated face value changes, no stored data. Old francs: see v278.
-- **da-v278 (committed 2026-12-30, unpublished; check on publish: coin-page,stats-coins + visit):** face value of old money under the same currency code: COIN_REFORM (first year on new coins, old units per new
+- **da-v278 published 2026-12-30 02:12 (check run coin-page,stats-coins + visit: no errors; the stats-coins shot shows Money, not the face value table):** face value of old money under the same currency code: COIN_REFORM (first year on new coins, old units per new
   one, name) for FRF 1960, FIM 1963, ISK 1981, PLN 1990 (1990–94 with 10 zł or more = old), TRY/RON 2005, RUB 1997, BGN 1999, MXN 1992; coinOld(c), coinFaceRate(c). Coin page says "old francs" + why; no year =
   counted as new, with a note; tiny amounts "less than CHF 0.01"; Stats face value table has own lines for old money. Only calculated values, no stored data. Tested in Chrome with the user's coins (none old).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.

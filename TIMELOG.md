@@ -440,4 +440,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-30 | da-v277: denomination buttons for 48 currencies, face value fixes + tests | 1–2 min | 1–2 min (01:49 → 01:51:00, before publishing) |
 | 2026-12-30 | da-v277 publish + check run (coin-form + visit: no errors) | 1–2 min (including about 1 min of waiting) | 1–2 min, including about 1.5 min of waiting (01:54 → 01:56:11) |
 | 2026-12-30 | da-v278: face value of old money (old francs and 8 other currencies) + browser test | 1–2 min | 0–1 min (02:08 → 02:08:47, before publishing) |
+| 2026-12-30 | da-v278 publish + check run (coin-page,stats-coins + visit: no errors) | 1–2 min (including about 1 min of waiting) | 1–2 min, including about 2 min of waiting (02:12 → 02:14:44) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
