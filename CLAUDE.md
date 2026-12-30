@@ -210,7 +210,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   user's 17 entries + odd coins (no currency/denomination/year, ½, same year twice): no errors, coin data unchanged.
   Review 2026-12-29 (independent): nothing serious; fixed (go 23:27): year buttons add mint/finish/country/grade where the same year differs, else "(2)"; denKey() keeps Cyrillic/Greek letters;
   coinShowNew(): a coin just added drops a filter/search that hides it and opens its currency; numistaUrl also reads pasted links, "Numista Nr. 99", "1530 (ss)"; focus kept after sort/filter. Retested in Chrome.
-- **da-v277 (committed 2026-12-30, unpublished; check on publish: coin-form + visit):** denomination buttons for every coin currency except XEU (COIN_DENOMS, general coin knowledge; CYP cents + old mils);
+- **da-v277 published 2026-12-30 01:54 (check run coin-form + visit: no errors; shot OK):** denomination buttons for every coin currency except XEU (COIN_DENOMS, general coin knowledge; CYP cents + old mils);
   coinFace: mils/millimes = 1/1000 (THOUSANDTH), jiao = 1/10, "2½" = 2.5; SUBUNIT + penniä (was read as markka: the user's 10 Penniä 1963 counted as FIM 10), santīmi, centų, feninga, deni, sentimo.
   Only the calculated face value changes, no stored data. Known: FRF before 1960 (old francs) shows 100 times too much face value (told 2026-12-30, not changed).
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.

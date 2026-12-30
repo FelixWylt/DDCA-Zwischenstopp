@@ -438,4 +438,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-30 | 5 francs 1970 nickel pre-series: how to recognise it (web lookup) | under 1 min | 0–1 min (01:28 → 01:29:09) |
 | 2026-12-30 | which coin currencies lack denomination buttons (CYP), plan | under 1 min | 0–1 min (01:48 → 01:48:36) |
 | 2026-12-30 | da-v277: denomination buttons for 48 currencies, face value fixes + tests | 1–2 min | 1–2 min (01:49 → 01:51:00, before publishing) |
+| 2026-12-30 | da-v277 publish + check run (coin-form + visit: no errors) | 1–2 min (including about 1 min of waiting) | 1–2 min, including about 1.5 min of waiting (01:54 → 01:56:11) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
