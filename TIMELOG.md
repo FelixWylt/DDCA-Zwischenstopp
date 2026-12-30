@@ -436,4 +436,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-29 | da-v275 + da-v276 publish + check run (coins + visit: no errors) | 1–2 min (including about 1 min of waiting) | 1–2 min, including about 1.5 min of waiting (23:52 → 23:54:28) |
 | 2026-12-30 | how to tell the French 1 franc types apart (web lookup) | under 1 min | 0–1 min (00:21 → 00:22:17) |
 | 2026-12-30 | 5 francs 1970 nickel pre-series: how to recognise it (web lookup) | under 1 min | 0–1 min (01:28 → 01:29:09) |
+| 2026-12-30 | which coin currencies lack denomination buttons (CYP), plan | under 1 min | 0–1 min (01:48 → 01:48:36) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
