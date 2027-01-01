@@ -454,4 +454,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-01 | Test: old exchange rates + Swiss inflation available for "in today's francs" | about 1 min | 0–1 min (23:13 → 23:13:38) |
 | 2027-01-01 | da-v279: face value in today's money (rates 1960–2025 collected, labels, Stats column, tests) | 6–8 min (including about 1 min of waiting when publishing) | 5–6 min, not published yet (23:48 → 23:53:16) |
 | 2027-01-02 | da-v279: labels for pounds and Cayman dollars, two-version years by Numista number (rules and numbers looked up) | 2–3 min | 1–2 min, not published yet (00:00 → 00:01:38) |
+| 2027-01-02 | da-v279 published + screenshot check | 2–3 min (including about 1 min of waiting) | 2–3 min (including about 1.5 min of waiting) (00:18 → 00:20:39) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
