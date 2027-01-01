@@ -452,4 +452,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-01 | Yugoslav 1 dinar 1965 identified + Numista lookup | under 1 min | 0–1 min (23:00 → 23:00:42) |
 | 2027-01-01 | What 1 Yugoslav dinar bought around 1966 (research) | about 1 min | 0–1 min (23:10 → 23:10:58) |
 | 2027-01-01 | Test: old exchange rates + Swiss inflation available for "in today's francs" | about 1 min | 0–1 min (23:13 → 23:13:38) |
+| 2027-01-01 | da-v279: face value in today's money (rates 1960–2025 collected, labels, Stats column, tests) | 6–8 min (including about 1 min of waiting when publishing) | 5–6 min, not published yet (23:48 → 23:53:16) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.

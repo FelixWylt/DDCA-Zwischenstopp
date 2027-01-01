@@ -126,6 +126,9 @@ await shot("40-coins", () => { S.colTab = "coins"; S.col = {}; nav("collection")
 await shot("41-coin-page", () => { S.coinId = "k3"; S.coinEdit = false; nav("coin"); });
 await shot("42-coin-form", () => { S.coinId = null; S.coinEdit = true; S.coinDraft = { qty: 1, grade: "ss", cur: "DEM", denom: "50 Pfennig", year: "1992" }; nav("coin"); setTimeout(() => { const g = document.querySelector("#k-gradehelp"); if (g) g.click(); }, 100); });
 await shot("43-stats-coins", () => { S.statTab = "money"; S.statScope = "k"; S.statRange = "all"; nav("stats"); });
+// the face value table opened, and the dinar's coin page (da-v279)
+await shot("44-coin-worth", () => { S.coins = S.coins.filter(x => x.id !== "yu1").concat({ id: "yu1", cur: "YUD", denom: "1 dinar", year: "1965", qty: 1, grade: "ss", value: 0.18, catNo: "2004" }); S.coinId = "yu1"; S.coinEdit = false; nav("coin"); });
+await shot("45-coin-faces", () => { S.statTab = "collection"; S.statScope = "k"; S.statRange = "all"; nav("stats"); document.querySelectorAll("details").forEach(d => { if (/Face value/.test(d.textContent)) d.open = true; }); });
 await shot("16-stats-collection", () => { S.statTab = "collection"; S.statScope = "a"; S.statRange = "all"; nav("stats"); });
 await shot("17-stats-spend", () => { S.statTab = "money"; S.statMoney = "spend"; nav("stats"); });
 await shot("18-stats-stories", () => { S.statTab = "stories"; nav("stats"); });

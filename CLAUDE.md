@@ -216,6 +216,11 @@ except typing the reply itself. Say in the report that the reply writing and Git
 - **da-v278 published 2026-12-30 02:12 (check run coin-page,stats-coins + visit: no errors; the stats-coins shot shows Money, not the face value table):** face value of old money under the same currency code: COIN_REFORM (first year on new coins, old units per new
   one, name) for FRF 1960, FIM 1963, ISK 1981, PLN 1990 (1990–94 with 10 zł or more = old), TRY/RON 2005, RUB 1997, BGN 1999, MXN 1992; coinOld(c), coinFaceRate(c). Coin page says "old francs" + why; no year =
   counted as new, with a note; tiny amounts "less than CHF 0.01"; Stats face value table has own lines for old money. Only calculated values, no stored data. Tested in Chrome with the user's coins (none old).
+- **da-v279 (committed locally 2027-01-02, NOT published yet):** face value in today's money (the user's wish): coin page "Face value" = amount + "In 1966 about CHF 0.35, in today's money
+  about CHF 1.25" (coinThen: rate of the coin's year × Swiss consumer prices to the last full year) + coinUse label (still valid / can still be exchanged / no longer exchangeable; null = not known, no label;
+  rules looked up 2027-01-01, per year and denomination for NOK, SEK, DKK, ISK, JPY, CHF, ATS). Stats › Coins face value table: column "Today, CHF" + total. js/coin-rates.js (62 currencies, 1960–2025) is
+  made by scripts/build_coin_rates.py from World Bank data fetched on cors-test (probe-books.mjs there); YUD from numizmatika.net. Update once a year (new data about July). No amount: no year, before 1960,
+  eastern currencies before about 1990, DDM/SUR/CSK. No stored data changed. Tested in Chrome, totals recalculated separately. Check run: coin-page,coin-worth,coin-faces + visit.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):
@@ -357,7 +362,7 @@ except typing the reply itself. Say in the report that the reply writing and Git
   `gh api -X POST repos/FelixWylt/DDCA-Zwischenstopp/actions/workflows/screens.yml/dispatches -f ref=main -f 'inputs[screens]=wishlist,copy-picker'`
   (`gh workflow run` is blocked here). Add `-f 'inputs[visit]=1'` to open every screen without pictures, only to catch errors (names: collection, group-ltb,
   series-ltb-copies, group-singles, series-tools (also taps Add all), stories (same story twice in one comic = once), stats-singles, wishlist, wishlist-books, edit-comic, new-comic, stats, series, copy-picker,
-  price-suggestion, trade, person, value, fair, coins, coin-page, coin-form, stats-coins, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
+  price-suggestion, trade, person, value, fair, coins, coin-page, coin-form, coin-worth, coin-faces, stats-coins, stats-collection, stats-spend, stats-stories, stats-reading, story-series, todo-list; `prices` = check that every list in catalogue/prices.json reads). It always records JavaScript
   errors. Results on the `screens` branch: `*.png` and `errors.txt`. No run for invisible changes.
   **Timing (measured 2026-11-29): a run takes about 35 s** (browser install ~15 s, shots ~7 s). Start it RIGHT after the push (it serves the app
   from the code, so don't wait for GitHub Pages), then check every 15 s (`gh run list --workflow screens.yml -L 1 --json status,conclusion`)

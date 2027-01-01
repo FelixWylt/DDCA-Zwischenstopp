@@ -161,7 +161,8 @@ function coinFace(c) {
 // currencies that cut zeros under the same name (da-v278): [first year on the new coins, old units per new one, name of the old money]
 const COIN_REFORM = {
   FRF: [1960, 100, "old francs"], FIM: [1963, 100, "old markkaa"], ISK: [1981, 100, "old krónur"], PLN: [1990, 10000, "old złoty"], TRY: [2005, 1000000, "old lira"],
-  RON: [2005, 10000, "old lei"], RUB: [1997, 1000, "old roubles"], BGN: [1999, 1000, "old leva"], MXN: [1992, 1000, "old pesos"]
+  RON: [2005, 10000, "old lei"], RUB: [1997, 1000, "old roubles"], BGN: [1999, 1000, "old leva"], MXN: [1992, 1000, "old pesos"],
+  YUD: [1965, 100, "old dinars"]
 };
 // the reform when the coin is old money, else null; new złoty coins carry years from 1990 on, but their highest was 5 zł
 function coinOld(c) {
@@ -169,6 +170,68 @@ function coinOld(c) {
   return y < r[0] || (c.cur === "PLN" && y < 1995 && coinFace(c) >= 10) ? r : null;
 }
 const coinFaceRate = c => { const r = coinRate(c.cur), o = coinOld(c); return r && o ? r / o[1] : r; };
+// ---- what the face value was worth (da-v279) ----
+// coins struck ahead of their currency's first year: [earliest year on them]; they count from that first year on (the 1965 dinar from 1966)
+const COIN_AHEAD = { YUD: 1965, EEK: 1991, LTL: 1991, LVL: 1992, HRK: 1993, UAH: 1992, MKD: 1993, BRL: 1994, ILS: 1985 };
+// CHF for one unit of the currency in a year (js/coin-rates.js), 0 = no usable rate
+function fxIn(code, y) {
+  if (code === "CHF") return 1;
+  const t = COIN_FX[code]; if (!t) return 0;
+  if (y >= t[0] && t[1][y - t[0]]) return t[1][y - t[0]];
+  const fixed = (coinCur(code) || [])[3];   // euro already there, old coins still struck (FRF 1999–2001)
+  return fixed && y >= t[0] ? fxIn("EUR", y) / fixed : 0;
+}
+// { y: year counted, then: CHF back then, now: in today's money } for the whole face value of one coin, or null (no year, before 1960, no rate)
+function coinThen(c) {
+  const f = coinFace(c), first = CHF_PRICES[0], last = first + CHF_PRICES[1].length - 1; let y = /^\d{4}$/.test(String(c.year || "")) ? +c.year : 0;
+  if (f == null || !c.cur || !y) return null;
+  const t = COIN_FX[c.cur]; if (t && y < t[0] && y >= (COIN_AHEAD[c.cur] || 9999)) y = t[0];
+  if (c.cur === "PLN" && y >= 1990 && y < 1995 && !coinOld(c)) y = 1995;   // new złoty dated 1990–94 only came out in 1995
+  if (y < first) return null;
+  const was = coinOld(c), cur = coinCur(c.cur), r = y > last ? (cur && cur[3] || COIN_GONE.includes(c.cur) ? 0 : coinRate(c.cur)) : fxIn(c.cur, y); if (!r) return null;
+  const then = f * r / (was ? was[1] : 1);
+  return { y, then, now: y > last ? then : then * CHF_PRICES[1][last - first] / CHF_PRICES[1][y - first] };
+}
+// can the coin still be used? Looked up 2027-01-01 (ECB table, Norges Bank, Riksbank, Danmarks Nationalbank, Central Bank of Iceland, Japan's Ministry of
+// Finance, OeNB, Banco de España). "ok" = still valid, "ex" = the central bank still exchanges it, "no" = neither; null = not known, so nothing is said
+const COIN_GONE = ["DDM", "YUD", "SUR", "CSK"];
+const COIN_ENDED = { BEF: 2005, LUF: 2005, CYP: 2010, HRK: 2026, FIM: 2012, FRF: 2005, GRD: 2004, ITL: 2011, MTL: 2010, NLG: 2007, PTE: 2003, SKK: 2014, SIT: 2017, ESP: 2021 };   // the year from which nobody takes them
+function coinUse(c) {
+  const k = c.cur, f = coinFace(c), y = /^\d{4}$/.test(String(c.year || "")) ? +c.year : 0, is = s => ({ s }); if (!k) return null;
+  if (COIN_GONE.includes(k)) return { s: "no", why: "the currency no longer exists" };
+  if (COIN_ENDED[k]) return coinOld(c) ? is("no") : { s: "no", since: COIN_ENDED[k] };
+  if (k === "EUR" || k === "USD") return is("ok");
+  if (["EEK", "LVL", "LTL"].includes(k)) return is("ex");
+  if (f == null || !y) return null;
+  if (k === "DEM") return f === 2 && y === 1951 ? null : is("ex");
+  if (k === "IEP") return y >= 1971 && f >= 0.01 ? is("ex") : null;
+  if (k === "BGN") return y >= 1999 ? is("ex") : null;
+  if (k === "ATS") return f >= 0.02 && f <= 20 && (y >= 1974 || y >= 1959 && f <= 1) ? is("ex") : null;
+  if (k === "CHF") return y >= 1981 ? is(f >= 0.05 ? "ok" : "no") : null;
+  if (k === "JPY") return y >= 1955 ? is("ok") : null;
+  if (k === "ISK") return is(y >= 1981 && f >= 1 ? "ok" : "no");
+  if (k === "DKK") return is(f >= 0.5 ? "ok" : "no");
+  if (k === "SEK") return f < 1 ? is("no") : f <= 5 ? is(y >= 2016 ? "ok" : "no") : f === 10 && y >= 1991 ? is("ok") : null;
+  if (k === "NOK") {
+    if (f < 0.5) return is("no");
+    if (f === 0.5) return y > 1996 ? is("ex") : y < 1996 ? is("no") : null;
+    if (f === 1) return is(y >= 1997 ? "ok" : "no");
+    if (f === 5) return y >= 1998 ? is("ok") : y >= 1963 ? is("ex") : null;
+    if (f === 10) return y >= 1995 ? is("ok") : y >= 1983 ? is("ex") : null;
+    return f === 20 && y >= 1994 ? is("ok") : null;
+  }
+  return null;
+}
+// the lines under the face value on the coin page
+function coinWorthLines(c) {
+  const f = coinFace(c), t = coinThen(c), u = coinUse(c), r = coinFaceRate(c), now = f != null && r && c.cur !== "CHF" ? aboutChf(f * r) : "", a = v => aboutChf(v).replace("≈", "about"), last = CHF_PRICES[0] + CHF_PRICES[1].length - 1, out = [];
+  if (t && t.y <= last) out.push(c.cur === "CHF" ? "in today's money " + a(t.now) : "in " + t.y + " " + a(t.then) + ", in today's money " + a(t.now));
+  if (u && u.s === "ok") out.push("still valid money" + (now ? ", " + now + " at today's rate" : ""));
+  else if (u && u.s === "ex") out.push("can still be exchanged at the central bank" + (now ? ", " + now : ""));
+  else if (u) out.push("no longer exchangeable" + (u.since ? " (since " + u.since + " at the latest)" : u.why ? " (" + u.why + ")" : ""));
+  else if (now && !(coinCur(c.cur) || [])[3] && !coinOld(c)) out.push(now + " at today's rate");
+  return out;
+}
 const aboutChf = v => v > 0 && v < 0.005 ? "less than CHF 0.01" : "≈ CHF " + fmt2(v);
 const coinQty = c => Math.max(1, parseInt(c.qty, 10) || 1);
 const coinCountry = c => c.country || (coinCur(c.cur) || [])[2] || "";
@@ -425,9 +488,9 @@ VIEWS.coin = {
 };
 function coinPageHtml(c) {
   const row = (k, v) => v || v === 0 ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : "";
-  const f = coinFace(c), r = coinFaceRate(c), old = (coinCur(c.cur) || [])[3], was = coinOld(c), ref = COIN_REFORM[c.cur];
-  const why = [old ? "at the fixed euro rate" : "", was ? fmt2(was[1]).replace(/\.00$/, "") + " " + was[2] + " = 1 new" : ref && !+c.year ? "counted as new money: without a year the app can't tell it from " + ref[2] : ""].filter(Boolean).join("; ");
-  const face = f != null ? esc((c.cur || "") + " " + fmt2(f)) + (was ? " (" + esc(was[2]) + ")" : "") + (r ? ` <span class="muted">${aboutChf(f * r)}${why ? ", " + esc(why) : ""}</span>` : "") : "";
+  const f = coinFace(c), was = coinOld(c), ref = COIN_REFORM[c.cur];
+  const why = was ? fmt2(was[1]).replace(/\.00$/, "") + " " + was[2] + " = 1 new" : ref && !+c.year ? "counted as new money: without a year the app can't tell it from " + ref[2] : "";
+  const face = f != null ? [esc((c.cur || "") + " " + fmt2(f)) + (was ? " (" + esc(was[2]) + ")" : "")].concat(coinWorthLines(c).concat(why || []).map(x => `<span class="muted">${esc(x[0].toUpperCase() + x.slice(1))}</span>`)).join("<br>") : "";
   const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
   return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
       <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button id="coinplus" type="button" title="One more of this coin">+1</button>${S.coinUndo === c.id && coinQty(c) > 1 ? '<button id="coinundo" type="button" class="ghost">Undo +1</button>' : ""}<button class="primary" id="coinedit">Edit</button></div></div>
@@ -452,24 +515,24 @@ function coinStatsBody(all) {
   all.forEach(c => {
     const q = coinQty(c), k = c.cur || ""; curs[k] = (curs[k] || 0) + q;
     if (/^\d{4}$/.test(String(c.year || ""))) { const d = String(c.year).slice(0, 3) + "0s"; decades[d] = (decades[d] || 0) + q; }
-    const f = coinFace(c); if (f != null && k) { const o = coinOld(c), t = faces[k + (o ? "|old" : "")] = faces[k + (o ? "|old" : "")] || { k, o, n: 0, r: coinFaceRate(c) }; t.n += f * q; }
+    const f = coinFace(c); if (f != null && k) { const o = coinOld(c), t = faces[k + (o ? "|old" : "")] = faces[k + (o ? "|old" : "")] || { k, o, n: 0, now: 0, with: 0, no: 0 }, w = coinThen(c); t.n += f * q; if (w) { t.now += w.now * q; t.with += q; } else t.no += q; }
   });
   const val = all.map(coinValueChf).filter(v => v != null), paid = all.map(coinPaidChf).filter(v => v != null);
   const free = coinSum(all.filter(coinFree)), noVal = coinSum(all.filter(c => coinValueChf(c) == null));
   const bars = list => { const max = Math.max(1, ...list.map(x => x[1])); return '<div class="hbars">' + list.map(([l, v]) => `<div class="hbar" title="${esc(l)}: ${v}"><span class="lab">${esc(l)}</span><span class="track"><span class="fill owned" style="width:${(v / max * 100).toFixed(1)}%"></span></span><span class="small">${v}</span></div>`).join("") + "</div>"; };
   const curRows = Object.entries(curs).sort((a, b) => b[1] - a[1]).map(([k, v]) => [coinCurName(k), v]);
   const decRows = Object.entries(decades).sort((a, b) => a[0].localeCompare(b[0]));
-  let faceChf = 0, faceAll = true;
-  const faceRows = Object.values(faces).sort((a, b) => coinCurName(a.k).localeCompare(coinCurName(b.k), "de") || (a.o ? 1 : 0) - (b.o ? 1 : 0)).map(({ k, o, n: v, r }) => {
-    const old = (coinCur(k) || [])[3]; if (r) faceChf += v * r; else faceAll = false;
-    return `<tr><td>${esc(coinCurName(k))}${o ? " · " + esc(o[2]) : ""}</td><td>${esc(k)} ${fmt2(v)}</td><td>${r ? aboutChf(v * r).replace("≈ ", "") : "–"}${old ? " *" : ""}</td></tr>`; });
+  let faceChf = 0, faceNo = 0;
+  const faceRows = Object.values(faces).sort((a, b) => coinCurName(a.k).localeCompare(coinCurName(b.k), "de") || (a.o ? 1 : 0) - (b.o ? 1 : 0)).map(({ k, o, n: v, now, with: w, no }) => {
+    faceChf += now; faceNo += no;
+    return `<tr><td>${esc(coinCurName(k))}${o ? " · " + esc(o[2]) : ""}</td><td>${esc(k)} ${fmt2(v)}</td><td>${w ? (now < 0.005 ? "&lt; 0.01" : fmt2(now)) + (no ? ` <span class="muted">(${no} not counted)</span>` : "") : "–"}</td></tr>`; });
   const tile = (big, small) => `<div class="stat"><div class="v">${big}</div><div class="k">${small}</div></div>`;
   return `
     <div class="row" style="gap:18px">${tile(n, n === 1 ? "coin" : "coins")}${tile(Object.keys(curs).length, "currencies")}${tile(new Set(all.map(coinCountry).filter(Boolean)).size, "countries")}
       ${tile("CHF " + fmt2(val.reduce((a, b) => a + b, 0)), "value now" + (noVal ? ` (${noVal} without a value)` : ""))}${tile("CHF " + fmt2(paid.reduce((a, b) => a + b, 0)), "paid · " + free + " free")}</div>
     <div class="two"><div><div class="small"><strong>By currency</strong></div>${bars(curRows)}</div>${decRows.length ? `<div><div class="small"><strong>By decade</strong></div>${bars(decRows)}</div>` : ""}</div>
-    ${faceRows.length ? `<details class="small"><summary><strong>Face value</strong> ≈ CHF ${fmt2(faceChf)}${faceAll ? "" : " (some currencies without a rate)"}</summary><div class="tablewrap"><table class="moneytab"><thead><tr><th>Currency</th><th>Face value</th><th>≈ CHF</th></tr></thead><tbody>${faceRows.join("")}</tbody></table></div>
-      <p class="muted" style="margin:4px 0 0">What the coins say on them, added up: a curiosity, not what they're worth. * Replaced by the euro: worked out at the fixed rate at which the currency was changed into euros. Face value comes from the denomination ("50 Pfennig" = DM 0.50).</p></details>` : ""}`;
+    ${faceRows.length ? `<details class="small"><summary><strong>Face value</strong> in today's money: ${aboutChf(faceChf)}${faceNo ? ` (${faceNo} ${faceNo === 1 ? "coin" : "coins"} not counted)` : ""}</summary><div class="tablewrap"><table class="moneytab"><thead><tr><th>Currency</th><th>Face value</th><th>Today, CHF</th></tr></thead><tbody>${faceRows.join("")}</tbody></table></div>
+      <p class="muted" style="margin:4px 0 0">What the coins say on them, added up: a curiosity, not what they're worth. Each coin is changed into francs at the rate of the year on it, then Swiss inflation up to ${CHF_PRICES[0] + CHF_PRICES[1].length - 1} is added: what that money would buy in Switzerland today. Not counted: coins without a year, from before 1960 or without a usable old rate. Face value comes from the denomination ("50 Pfennig" = DM 0.50).</p></details>` : ""}`;
 }
 // ---- Stats with "Coins" picked (da-v271): every tab gets its own coin view ----
 function coinStatsTab(tab, card, note) {
