@@ -451,4 +451,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2026-12-30 | 100 yen 1974 identified + Numista prices for all years 1968–1988 | under 1 min | 0–1 min (23:00 → 23:00:37) |
 | 2027-01-01 | Yugoslav 1 dinar 1965 identified + Numista lookup | under 1 min | 0–1 min (23:00 → 23:00:42) |
 | 2027-01-01 | What 1 Yugoslav dinar bought around 1966 (research) | about 1 min | 0–1 min (23:10 → 23:10:58) |
+| 2027-01-01 | Test: old exchange rates + Swiss inflation available for "in today's francs" | about 1 min | 0–1 min (23:13 → 23:13:38) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
