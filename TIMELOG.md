@@ -13,4 +13,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | da-v279 published + screenshot check | 2–3 min (including about 1 min of waiting) | 2–3 min (including about 1.5 min of waiting) (00:18 → 00:20:39) |
 | 2027-01-02 | Backup check: 10 new coins against the advice given + catalogue numbers looked up (no estimate given first: a mistake) | none given | 1–2 min (00:28 → 00:29:29) |
 | 2027-01-02 | TIMELOG.md: November (340 rows) and December (105 rows) replaced by one summary row each | 0–1 min | 0–1 min (00:40 → 00:40:30) |
+| 2027-01-02 | Singapore 10 cents 2014 identified + Numista lookup | under 1 min | 0–1 min (00:43 → 00:43:48) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
