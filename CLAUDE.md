@@ -221,6 +221,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   rules looked up 2027-01-01, per year and denomination for NOK, SEK, DKK, ISK, JPY, CHF, ATS). Stats › Coins face value table: column "Today, CHF" + total. js/coin-rates.js (62 currencies, 1960–2025) is
   made by scripts/build_coin_rates.py from World Bank data fetched on cors-test (probe-books.mjs there); YUD from numizmatika.net. Update once a year (new data about July). No amount: no year, before 1960,
   eastern currencies before about 1990, DDM/SUR/CSK. No stored data changed. Tested in Chrome, totals recalculated separately. Check run: coin-page,coin-worth,coin-faces + visit.
+  Added 2027-01-02 (go 00:00, the user's idea: the catalogue number tells which version): KYD = valid; coinUseGbp (withdrawn sizes "old" = UK banks often still take them; before 1971 "gone"; not for Guernsey,
+  Jersey …); COIN_TWO = years with two versions (5p 1990, 10p 1992, 50p 1997, £1 2016, 50 øre 1996) decided by the Numista number (coinNumista(c), shared with numistaUrl), no number = asks for it;
+  "1 shilling" = GBP 0.05 (was 1.00). Other currencies without a label (PLN, CZK, CAD …): look up when the user has such coins.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

@@ -156,6 +156,7 @@ function coinFace(c) {
   const m = /(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(t); if (!m) return null;
   let n = parseFloat(m[1].replace(",", ".")); if (m[2]) n = n / +m[2];
   if (!isFinite(n)) return null;
+  if (["GBP", "IEP"].includes(c.cur) && /shilling/i.test(t)) return n / 20;   // 20 shillings = 1 pound (da-v279)
   return THOUSANDTH.test(t) ? n / 1000 : SUBUNIT.test(t) ? n / 100 : TENTH.test(t) ? n / 10 : n;
 }
 // currencies that cut zeros under the same name (da-v278): [first year on the new coins, old units per new one, name of the old money]
@@ -193,16 +194,46 @@ function coinThen(c) {
   return { y, then, now: y > last ? then : then * CHF_PRICES[1][last - first] / CHF_PRICES[1][y - first] };
 }
 // can the coin still be used? Looked up 2027-01-01 (ECB table, Norges Bank, Riksbank, Danmarks Nationalbank, Central Bank of Iceland, Japan's Ministry of
-// Finance, OeNB, Banco de España). "ok" = still valid, "ex" = the central bank still exchanges it, "no" = neither; null = not known, so nothing is said
+// Finance, OeNB, Banco de España, Cayman Islands Monetary Authority, Royal Mint). "ok" = still valid, "ex" = the central bank still exchanges it, "no" = neither; "old", "gone": see coinUseGbp; "ask" = the Numista number is needed; null = not known, so nothing is said
 const COIN_GONE = ["DDM", "YUD", "SUR", "CSK"];
 const COIN_ENDED = { BEF: 2005, LUF: 2005, CYP: 2010, HRK: 2026, FIM: 2012, FRF: 2005, GRD: 2004, ITL: 2011, MTL: 2010, NLG: 2007, PTE: 2003, SKK: 2014, SIT: 2017, ESP: 2021 };   // the year from which nobody takes them
+// years with two versions of the same coin: the Numista number (Catalogue number) tells which one (checked on numista.com 2027-01-02)
+const COIN_TWO = {
+  "GBP|0.05|1990": { ok: ["875", "43787", "79145"], old: ["874", "43785"] }, "GBP|0.1|1992": { ok: ["879", "44725", "102723"], old: ["17902", "44724"] },
+  "GBP|0.5|1997": { ok: ["20700", "56363"], old: ["866", "41311"] }, "GBP|1|2016": { ok: ["100658"], old: ["79032", "70554", "87321", "87361"] },
+  "NOK|0.5|1996": { ex: ["1442"], no: ["1439"] }
+};
+// British coins (looked up 2027-01-02): "old" = withdrawn, but UK banks often still take it; "gone" = no longer valid
+function coinUseGbp(c, f, y) {
+  const is = s => ({ s }), d = String(c.denom || "");
+  if (!/^(united kingdom|uk|great britain|england|scotland|wales|)$/i.test(coinCountry(c).trim())) return null;   // Guernsey, Jersey, Isle of Man … have their own coins
+  if (y < 1971) {
+    if (y >= 1968 && [0.05, 0.1, 0.5].includes(f) && !/shilling|florin|crown/i.test(d)) return is("old");
+    if (/sovereign|guinea/i.test(d) || /crown/i.test(d) && !/half|½|1\/2/i.test(d) || [0.02, 0.04].includes(f) && /penn|pence|\dp\b/i.test(d)) return null;   // crowns, gold and Maundy money are a case of their own
+    return /shilling|florin|crown|farthing|half-?\s?penn|penn|pence|\dd\b/i.test(d) ? is("gone") : null;
+  }
+  if (f == null) return null;
+  if (f === 0.005) return is("old");
+  if (f === 0.01 || f === 0.02) return is("ok");
+  if (f === 0.05) return is(y > 1990 ? "ok" : "old");
+  if (f === 0.1) return is(y > 1992 ? "ok" : "old");
+  if (f === 0.2) return y >= 1982 ? is("ok") : null;
+  if (f === 0.5) return is(y > 1997 ? "ok" : "old");
+  if (f === 1) return y >= 2017 ? is("ok") : y >= 1983 ? is("old") : null;
+  return f === 2 && y >= 1998 ? is("ok") : null;
+}
 function coinUse(c) {
   const k = c.cur, f = coinFace(c), y = /^\d{4}$/.test(String(c.year || "")) ? +c.year : 0, is = s => ({ s }); if (!k) return null;
   if (COIN_GONE.includes(k)) return { s: "no", why: "the currency no longer exists" };
   if (COIN_ENDED[k]) return coinOld(c) ? is("no") : { s: "no", since: COIN_ENDED[k] };
   if (k === "EUR" || k === "USD") return is("ok");
+  if (k === "KYD") return is("ok");   // Cayman Islands Monetary Authority: no coin has lost its value
   if (["EEK", "LVL", "LTL"].includes(k)) return is("ex");
-  if (f == null || !y) return null;
+  if (!y) return null;
+  const two = COIN_TWO[k + "|" + f + "|" + y];
+  if (two && (k !== "GBP" || coinUseGbp(c, f, y))) { const no = coinNumista(c), s = no && Object.keys(two).find(x => two[x].includes(no)); return s ? is(s) : no ? null : is("ask"); }
+  if (k === "GBP") return coinUseGbp(c, f, y);
+  if (f == null) return null;
   if (k === "DEM") return f === 2 && y === 1951 ? null : is("ex");
   if (k === "IEP") return y >= 1971 && f >= 0.01 ? is("ex") : null;
   if (k === "BGN") return y >= 1999 ? is("ex") : null;
@@ -228,6 +259,9 @@ function coinWorthLines(c) {
   if (t && t.y <= last) out.push(c.cur === "CHF" ? "in today's money " + a(t.now) : "in " + t.y + " " + a(t.then) + ", in today's money " + a(t.now));
   if (u && u.s === "ok") out.push("still valid money" + (now ? ", " + now + " at today's rate" : ""));
   else if (u && u.s === "ex") out.push("can still be exchanged at the central bank" + (now ? ", " + now : ""));
+  else if (u && u.s === "old") out.push("no longer valid, but many UK banks still take it from their customers" + (now ? ", " + now : ""));
+  else if (u && u.s === "gone") out.push("no longer valid");
+  else if (u && u.s === "ask") out.push("two versions were made that year: add the Numista number under Catalogue number to see whether yours is still money");
   else if (u) out.push("no longer exchangeable" + (u.since ? " (since " + u.since + " at the latest)" : u.why ? " (" + u.why + ")" : ""));
   else if (now && !(coinCur(c.cur) || [])[3] && !coinOld(c)) out.push(now + " at today's rate");
   return out;
@@ -240,9 +274,13 @@ const coinSum = list => list.reduce((a, c) => a + coinQty(c), 0);
 const coinPaidChf = c => typeof c.paid === "number" ? c.paid * coinQty(c) * coinRate(c.paidCur || "CHF") : null;
 const coinValueChf = c => typeof c.value === "number" ? c.value * coinQty(c) : null;
 // Numista (da-v269; German pages since da-v270): the coin's own page when a Numista number (plain, or with "Numista"/"N#") is typed into Catalogue number, else a search for denomination, year and country
-function numistaUrl(c) {
+function coinNumista(c) {
   const cat = String(c.catNo || "").trim(), m = /numista\.com\/(?:\w+\/pieces)?(\d{1,7})\b/i.exec(cat) || /^#?\s*(\d{1,7})(?:\s*\(.*\))?$/.exec(cat) || /(?:numista(?:\s*(?:nr|no)\b\.?)?|(?<!\p{L})n)\s*#?\s*:?\s*(\d{1,7})\b/iu.exec(cat); // a plain number or a pasted link = Numista (da-v275/276)
-  if (m) return "https://de.numista.com/catalogue/pieces" + m[1] + ".html";
+  return m ? m[1] || m[2] || m[3] || "" : "";
+}
+function numistaUrl(c) {
+  const no = coinNumista(c);
+  if (no) return "https://de.numista.com/catalogue/pieces" + no + ".html";
   const land = coinCountry(c), q = [c.denom, c.year, land || (coinCur(c.cur) ? coinCurName(c.cur).replace(/\s*\(.*\)/, "") : c.cur)].filter(Boolean).join(" ");
   return "https://de.numista.com/catalogue/index.php?r=" + encodeURIComponent(q).replace(/%20/g, "+");
 }
@@ -490,7 +528,7 @@ function coinPageHtml(c) {
   const row = (k, v) => v || v === 0 ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : "";
   const f = coinFace(c), was = coinOld(c), ref = COIN_REFORM[c.cur];
   const why = was ? fmt2(was[1]).replace(/\.00$/, "") + " " + was[2] + " = 1 new" : ref && !+c.year ? "counted as new money: without a year the app can't tell it from " + ref[2] : "";
-  const face = f != null ? [esc((c.cur || "") + " " + fmt2(f)) + (was ? " (" + esc(was[2]) + ")" : "")].concat(coinWorthLines(c).concat(why || []).map(x => `<span class="muted">${esc(x[0].toUpperCase() + x.slice(1))}</span>`)).join("<br>") : "";
+  const face = f != null ? [esc((c.cur || "") + " " + fmt2(f)) + (was ? " (" + esc(was[2]) + ")" : "")].concat(coinWorthLines(c).concat(why || []).map(x => `<span class="muted">${esc(x[0].toUpperCase() + x.slice(1))}</span>`)).join("<br>") : coinWorthLines(c).map(x => esc(x[0].toUpperCase() + x.slice(1))).join("<br>");
   const paid = typeof c.paid === "number" ? esc(money(c.paid, c.paidCur || "CHF")) + (coinQty(c) > 1 ? " each" : "") + (c.paidDate ? ` <span class="muted">(${esc(niceDate(c.paidDate))})</span>` : "") : "nothing (free)";
   return `<div class="row between"><div><h2>${esc(coinTitle(c))}</h2><p class="lede">${esc([coinCurName(c.cur), coinCountry(c)].filter(Boolean).join(" · "))}</p></div>
       <div class="row"><button id="coinback">Back</button><button id="coinnumista" type="button">Look up on Numista</button><button id="coinplus" type="button" title="One more of this coin">+1</button>${S.coinUndo === c.id && coinQty(c) > 1 ? '<button id="coinundo" type="button" class="ghost">Undo +1</button>' : ""}<button class="primary" id="coinedit">Edit</button></div></div>
