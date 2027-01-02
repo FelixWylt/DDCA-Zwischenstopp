@@ -241,6 +241,8 @@ function coinUse(c) {
   if (k === "CHF") return y >= 1981 ? is(f >= 0.05 ? "ok" : "no") : null;
   if (k === "JPY") return y >= 1955 ? is("ok") : null;
   if (k === "SGD") return y >= 1967 ? is("ok") : null;   // Monetary Authority of Singapore (looked up 2027-01-02): all its notes and coins since 1967 are legal tender
+  if (k === "INR") return y < 1957 ? null : f < 0.3 ? is("no") : f >= 0.5 && f <= 20 ? is("ok") : null;   // Reserve Bank of India (2027-01-02): 25 paise and less ended 30 June 2011, 50 paise to 20 rupees are legal tender
+  if (k === "HKD") return y >= 1955 && f > 0.09 ? is("ok") : null;   // Hong Kong Monetary Authority (2027-01-02): flower coins, Queen's portrait coins and commemoratives are legal tender
   if (k === "ISK") return is(y >= 1981 && f >= 1 ? "ok" : "no");
   if (k === "DKK") return is(f >= 0.5 ? "ok" : "no");
   if (k === "SEK") return f < 1 ? is("no") : f <= 5 ? is(y >= 2016 ? "ok" : "no") : f === 10 && y >= 1991 ? is("ok") : null;
