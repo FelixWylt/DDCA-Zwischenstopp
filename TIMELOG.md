@@ -24,4 +24,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Indian 5 rupees 2012 (Vaishno Devi) identified + Numista lookup | about 1 min | 0–1 min (01:37 → 01:37:58) |
 | 2027-01-02 | Hong Kong 20 cents 1998 identified + Numista lookup + still valid? | about 1 min | 0–1 min (01:59 → 01:59:54) |
 | 2027-01-02 | Hong Kong 50 cents 1997 identified (normal one, not the ox) + Numista lookup | about 1 min | 0–1 min (02:06 → 02:06:51) |
+| 2027-01-02 | Hong Kong 1 dollar 1994 identified + Numista lookup | under 1 min | 1–2 min (02:31 → 02:32:12) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
