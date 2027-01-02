@@ -19,4 +19,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Singapore 50 cents 1987 identified + Numista lookup + still valid? | under 1 min | 1–2 min (00:58 → 00:59:28) |
 | 2027-01-02 | da-v280: "still valid" label for Singapore dollars + browser test | 0–1 min | 1–2 min (01:02 → 01:03:13, before publishing) |
 | 2027-01-02 | Indian 2 rupees 2013 identified + mint mark + Numista lookup | 1–2 min | 1–2 min (01:20 → 01:21:26) |
+| 2027-01-02 | Rules for Indian coins looked up + plan for the label | under 1 min | 0–1 min (01:27 → 01:27:30) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
