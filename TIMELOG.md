@@ -22,4 +22,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Rules for Indian coins looked up + plan for the label | under 1 min | 0–1 min (01:27 → 01:27:30) |
 | 2027-01-02 | Second Indian 2 rupees 2013 identified | under 1 min | 0–1 min (01:33 → 01:33:55) |
 | 2027-01-02 | Indian 5 rupees 2012 (Vaishno Devi) identified + Numista lookup | about 1 min | 0–1 min (01:37 → 01:37:58) |
+| 2027-01-02 | Hong Kong 20 cents 1998 identified + Numista lookup + still valid? | about 1 min | 0–1 min (01:59 → 01:59:54) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
