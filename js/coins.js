@@ -240,6 +240,7 @@ function coinUse(c) {
   if (k === "ATS") return f >= 0.02 && f <= 20 && (y >= 1974 || y >= 1959 && f <= 1) ? is("ex") : null;
   if (k === "CHF") return y >= 1981 ? is(f >= 0.05 ? "ok" : "no") : null;
   if (k === "JPY") return y >= 1955 ? is("ok") : null;
+  if (k === "SGD") return y >= 1967 ? is("ok") : null;   // Monetary Authority of Singapore (looked up 2027-01-02): all its notes and coins since 1967 are legal tender
   if (k === "ISK") return is(y >= 1981 && f >= 1 ? "ok" : "no");
   if (k === "DKK") return is(f >= 0.5 ? "ok" : "no");
   if (k === "SEK") return f < 1 ? is("no") : f <= 5 ? is(y >= 2016 ? "ok" : "no") : f === 10 && y >= 1991 ? is("ok") : null;

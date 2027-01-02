@@ -17,4 +17,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Test: can Numista show CHF without an account | about 1 min | 0–1 min (00:48 → 00:48:43) |
 | 2027-01-02 | Singapore 20 cents 1990 identified + Numista lookup | under 1 min | 1–2 min (00:54 → 00:55:16) |
 | 2027-01-02 | Singapore 50 cents 1987 identified + Numista lookup + still valid? | under 1 min | 1–2 min (00:58 → 00:59:28) |
+| 2027-01-02 | da-v280: "still valid" label for Singapore dollars + browser test | 0–1 min | 1–2 min (01:02 → 01:03:13, before publishing) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
