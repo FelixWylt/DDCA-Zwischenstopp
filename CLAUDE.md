@@ -224,9 +224,9 @@ except typing the reply itself. Say in the report that the reply writing and Git
   Added 2027-01-02 (go 00:00, the user's idea: the catalogue number tells which version): KYD = valid; coinUseGbp (withdrawn sizes "old" = UK banks often still take them; before 1971 "gone"; not for Guernsey,
   Jersey …); COIN_TWO = years with two versions (5p 1990, 10p 1992, 50p 1997, £1 2016, 50 øre 1996) decided by the Numista number (coinNumista(c), shared with numistaUrl), no number = asks for it;
   "1 shilling" = GBP 0.05 (was 1.00). Other currencies without a label (PLN, CZK, CAD …): look up when the user has such coins.
-- **da-v280 (local, not published; go 2027-01-02 01:02):** coinUse: SGD coins from 1967 on = "ok" (MAS: all notes and coins issued since 1967 are legal tender). No stored data changed.
+- **da-v280 published 2027-01-02 03:02 (check run visit: no errors; go 01:02):** coinUse: SGD coins from 1967 on = "ok" (MAS: all notes and coins issued since 1967 are legal tender). No stored data changed.
   Added (go 03:00): INR from 1957: 50 paise to 20 rupees "ok", 25 paise and less "no" (ended 30 June 2011), others null; HKD from 1955: 10 cents and up "ok", others null.
-  Tested in Chrome (coin page shows "Still valid money"). When publishing: check run visit only. More currencies follow in small batches as the user finds coins.
+  Tested in Chrome (coin page shows "Still valid money"). More currencies follow in small batches as the user finds coins.
 - App version: since da-v258 at the bottom of the More menu ("App da-vNNN"); before that only in the update message.
 - Not wanted / don't repeat: GCD covers (pictures never load in the app); webcomic page reader ("not yet"); idea 40 of the bug hunt.
 - **HISTORY.md**: open it only when a job touches an older feature or a past decision. Index (version → feature):

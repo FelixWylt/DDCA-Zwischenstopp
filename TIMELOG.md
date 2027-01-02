@@ -29,4 +29,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Hong Kong 2 dollars 1995 identified + prices for all years of the type | under 1 min | 0–1 min (02:42 → 02:42:50) |
 | 2027-01-02 | Hong Kong 5 dollars 1998 identified + prices for all years of the type | under 1 min | 0–1 min (02:48 → 02:48:47) |
 | 2027-01-02 | da-v280: labels for Indian rupees and Hong Kong dollars + browser test | 0–1 min | 1–2 min (03:00 → 03:01:02, before publishing) |
+| 2027-01-02 | da-v280 published + check run (visit: no errors) | 2–3 min (including 1–2 min of waiting) | 1–2 min, including about 1.5 min of waiting (03:02 → 03:03:51) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
