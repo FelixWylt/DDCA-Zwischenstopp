@@ -26,4 +26,5 @@ Rules: see "Time estimates" in CLAUDE.md.
 | 2027-01-02 | Hong Kong 50 cents 1997 identified (normal one, not the ox) + Numista lookup | about 1 min | 0–1 min (02:06 → 02:06:51) |
 | 2027-01-02 | Hong Kong 1 dollar 1994 identified + Numista lookup | under 1 min | 1–2 min (02:31 → 02:32:12) |
 | 2027-01-02 | Hong Kong 2 dollars 1993 identified + Numista lookup | under 1 min | 1–2 min (02:35 → 02:36:08) |
+| 2027-01-02 | Hong Kong 2 dollars 1995 identified + prices for all years of the type | under 1 min | 0–1 min (02:42 → 02:42:50) |
 Keep the log short: at the end of each month, replace that month's rows by one summary row.
